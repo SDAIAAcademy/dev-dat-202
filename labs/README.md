@@ -41,7 +41,7 @@ computed from your own seed and never print the expected value.
 | `kit/lab.py`, `kit/checks.py`, `kit/truth.py` | Start and check labs; independent figures from the raw extracts |
 | `solutions/<lab>/` | The reference work of each lab (public: labs are for learning) |
 | `solutions/run.py` | Runs every lab's reference work end to end and checks it |
-| `_tools/` | How the course made its files (semantic YAML stages, the 60 questions); not published |
+| `_tools/` | How the course made its files: semantic YAML stages, the 60 questions, the practice bank, the decks' figures and interval figures |
 
 ## Running the reference work
 
