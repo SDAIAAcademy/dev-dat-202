@@ -76,7 +76,7 @@ def capstone_extracts(seed: int, orders: list, lines: list, refunds: list, selle
         promised = local_day + timedelta(days=PROMISE_DAYS[zone])
         carrier = rnd.choices(["C1", "C2", "C3"], [0.5, 0.35, 0.15])[0]
         shipped = placed + timedelta(hours=rnd.randint(4, 40), minutes=rnd.randint(0, 59))
-        if rnd.random() < 0.02:  # a failed first attempt, shipped again
+        if rnd.random() < 0.02:
             s_id += 1
             shipments.append([f"SHP-{s_id:07d}", oid, carrier, promised.isoformat(), shipped.strftime("%Y-%m-%d %H:%M:%S"), ""])
             shipped = shipped + timedelta(days=rnd.randint(1, 3), hours=rnd.randint(0, 10))
@@ -113,7 +113,7 @@ def capstone_extracts(seed: int, orders: list, lines: list, refunds: list, selle
         k = (seller, month)
         due[k] = due.get(k, 0.0) - float(r[3]) * (1 - rate[seller])
     keys = sorted(k for k in due if k[1] < "2026-06")
-    twice = set(rnd.sample(keys, 4))  # short by a deduction the rule does not explain
+    twice = set(rnd.sample(keys, 4))
     for n, k in enumerate(keys, 1):
         amt = due[k]
         if k in twice:
