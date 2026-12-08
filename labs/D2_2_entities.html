@@ -1,0 +1,62 @@
+<article class="lab" data-lab="2.2">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Four architecture descriptions classified with the sentence that decides each, buyer and seller dimensions joined through declared entities, and net sales by seller tier and refunds by buyer segment answered by the semantic layer.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The course environment active; the lab's folder from the kit (the reference of Lab 2.1 and <code>architecture/four_descriptions.md</code>)</li>
+    <li>AI policy: <b>tutor</b>. Classify the four descriptions before you ask anything</li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and classify the four architecture descriptions <span class="min">7 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">python labs/kit/lab.py start 2.2
+cd ../dd202-labs/2.2</code></pre>
+    <p>In <code>architecture/four_descriptions.md</code>, mark each description S (semantic layer), D (dimensional model only) or B (a BI tool's internal model), and copy the sentence that decided it.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write stg_buyers, dim_buyers and dim_sellers <span class="min">8 min</span></h3>
+    <p>One row per buyer and per seller. Keep the commission rate out of <code>dim_sellers</code>: it is a term of the seller's contract. Keep e-mail, district and birth year in <code>dim_buyers</code> for now; Lab 2.3 classifies them.</p>
+  </div>
+
+  <div class="step">
+    <h3>Declare the buyer and seller entities on the facts <span class="min">8 min</span></h3>
+    <p>Give <code>dim_buyers</code> and <code>dim_sellers</code> semantic models with <code>buyer</code> and <code>seller</code> as primary entities, and add them as foreign entities where the facts carry the keys. <code>fct_refunds</code> does not carry them yet: add <code>buyer_id</code> and <code>seller_id</code> through the refunded line and its order.</p>
+  </div>
+
+  <div class="step">
+    <h3>Query by seller tier and buyer segment; read the SQL <span class="min">8 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">dbt build
+python tools/sl.py query --metrics net_sales --group-by seller__tier --month 2026-03 --explain
+python tools/sl.py query --metrics refunds --group-by buyer__segment</code></pre>
+    <p>In the SQL, find the join MetricFlow chose and the key it joined on. Every join it writes follows an entity you declared, from the many side to the one side.</p>
+  </div>
+
+  <div class="step">
+    <h3>Run the check and commit <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">git add -A
+git commit -m "Buyer and seller dimensions through declared entities"
+python labs/kit/lab.py check 2.2     # in the course folder</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Group refunds by <code>order_line__order__zone</code> and explain the path the engine took.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Which description would give three different figures for one metric soonest, and why?</li>
+    <li>If <code>dim_sellers</code> had two rows for one seller, which test fails, and what would the join do to net sales by tier?</li>
+    <li>Why add the seller to <code>fct_refunds</code> rather than join it in each query?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference: <code>labs/solutions/2_2/</code>. The four descriptions are LO1's evidence: three of four matching the reference passes. Description 4 is mixed on purpose (S for notebooks, B for the main dashboard); accept either label with the drift risk stated.</p>
+    <p>Traps: declaring <code>buyer</code> as primary on a fact (MetricFlow then treats the fact as one row per buyer); a dimension named the same on two models without the entity prefix in queries; the internal test account in <code>dim_buyers</code> (harmless: no real fact points to it).</p>
+  </details>
+</article>

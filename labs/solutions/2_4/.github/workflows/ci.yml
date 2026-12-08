@@ -1,0 +1,28 @@
+# Continuous integration of the analytics repository: every pull request and every push to
+# main runs these steps. tools/ci_local.py runs the same `run:` lines on your computer.
+name: analytics-ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the pinned tools
+        run: pip install -r requirements.txt
+      - name: Synthetic data (only when data/raw is missing)
+        run: python tools/gen_data.py data/raw --if-missing
+      - name: Build the models and run every test, the reconciliation tests included
+        run: dbt build
+      - name: Every metric owned and described, every dimension classified
+        run: python tools/sl.py validate
+      - name: Rebuild the rollups from the fresh tables
+        run: python tools/sl.py preagg build
+      - name: Each role gets its reference figures and its refusals
+        run: python tools/sl.py test

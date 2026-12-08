@@ -1,0 +1,69 @@
+<article class="lab" data-lab="2.4">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Measured query costs, a rollup that answers monthly sums by category and zone, a test that proves it returns the detail tables' figures for both roles, and notes on what it cannot answer and when it goes stale.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The course environment active; the lab's folder from the kit (the reference of Lab 2.3 and <code>performance/notes.md</code>)</li>
+    <li>Times printed by the tools depend on the machine, and others share it: compare runs made one after the other</li>
+    <li>AI policy: <b>tutor</b></li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab; measure three queries without cache or rollup <span class="min">6 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">python labs/kit/lab.py start 2.4
+cd ../dd202-labs/2.4
+dbt build
+python tools/sl.py query --metrics net_sales --group-by metric_time__month,order_line__category --cost --no-cache
+python tools/sl.py query --metrics net_sales --group-by metric_time__month,order_line__category --cost</code></pre>
+    <p><code>--cost</code> prints the time and the rows in the tables the SQL read. Run the first command twice and the second once: the cache answers the repeat.</p>
+  </div>
+
+  <div class="step">
+    <h3>Declare the rollup and build it <span class="min">6 min</span></h3>
+    <p>Write <code>preaggs.yml</code>: one rollup of <code>net_sales</code>, <code>merchandise_value</code> and <code>refunds</code> by day, category and zone.</p>
+    <pre class="code" data-file="preaggs.yml"><code class="language-yaml">pre_aggregations:
+  - name: daily_example          # name yours
+    metrics: [merchandise_value]
+    group_by: [metric_time__day, order__channel]</code></pre>
+    <pre class="code" data-file="terminal"><code class="language-bash">python tools/sl.py preagg build</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Measure again and compare with the cache <span class="min">6 min</span></h3>
+    <p>Rerun the first query with <code>--no-cache</code>: its source is now the rollup. Then try <code>net_revenue</code>, <code>orders</code> and <code>average_order_value</code> by month: which go to the rollup, and why not the others?</p>
+  </div>
+
+  <div class="step">
+    <h3>Pin rollup against detail in a test; CI rebuilds it <span class="min">7 min</span></h3>
+    <p>Add two expectations with <code>compare_without_preagg: true</code>, one per role, to <code>tests/semantic_expectations.yml</code>. In CI, rebuild the rollups after <code>dbt build</code> and before the test.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write the notes and commit <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">python tools/ci_local.py
+git add -A
+git commit -m "A daily rollup, proven equal to the detail tables"
+python labs/kit/lab.py check 2.4     # in the course folder</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Say what the helper would need to know to serve <code>net_revenue</code> from the rollup.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Which number in your measurements does not depend on the machine?</li>
+    <li>Why can daily distinct counts not be added into a monthly one?</li>
+    <li>After a new <code>dbt build</code>, what does the rollup hold until it is rebuilt?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference: <code>labs/solutions/2_4/</code>. Rows read are fixed by the seed; times are not, and on a loaded shared machine the rollup is not always faster on a table this small. Say so: the lesson is rows read and correctness, and the gap grows with the data.</p>
+    <p>Traps: a rollup without <code>order_line__category</code>, which the books role's row filter needs (its queries then go to the detail tables, correctly); declaring <code>orders</code> in the rollup (the helper refuses: not a sum); forgetting to rebuild after <code>dbt build</code>.</p>
+  </details>
+</article>

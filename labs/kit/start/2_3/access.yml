@@ -1,0 +1,5 @@
+# Who may see what through the semantic layer (read by tools/sl.py on every query).
+# A role lists the classification labels it may not see (deny_classifications) and an optional
+# row filter added to every query (row_filter, written as a where clause of the semantic layer).
+# Fill in the two roles of the lab page. Until a role is written here, sl.py --role refuses it.
+roles: {}

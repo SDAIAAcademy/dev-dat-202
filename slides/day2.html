@@ -1,158 +1,459 @@
-<section class="slide title" id="title" data-auto="title">
-  <aside class="notes">REPLACE: welcome; introduce yourself; one question to the room that calibrates the pace; the rhythm of the day</aside>
+<section class="slide title" id="title" data-auto="title" data-minutes="1">
+  <aside class="notes"><p>Collect the evening task: one figure that two reports give differently, and the rule each participant suspects. Keep three on the board; by the end of Session 1 each should have a test that would catch it.</p></aside>
 </section>
 
-<section class="slide" id="agenda" data-auto="agenda"></section>
+<section class="slide" id="agenda" data-auto="agenda" data-minutes="1">
+  <aside class="notes"><p>Yesterday: one definition per metric, as code, at a stated grain. Today: tests that tie those metrics to the source, a semantic model that knows how tables join, access rules that refuse rather than leak, and the cost of a query.</p></aside>
+</section>
+
+<section class="slide" id="review-day1" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Review of Day 1</div>
+  <h2>Which statement about the support desk's metrics is true?</h2>
+  <div class="quiz" data-type="single" data-lo="LO2">
+    <p class="lead">The desk defines tickets_opened and tickets_resolved as simple metrics on its ticket mart, and resolution share as resolved over opened.</p>
+    <div class="opts">
+      <div class="opt" data-why="The average of the queues' shares weighs a small queue like a large one; it is a different figure">The share by month equals the average of the three queues' monthly shares</div>
+      <div class="opt" data-ok>The share stays right by queue or by day, because both sums are taken at the grain asked</div>
+      <div class="opt" data-why="Joining messages repeats each ticket once per message, so both counts would grow">Joining messages to the mart leaves both counts unchanged</div>
+      <div class="opt" data-why="A metric's filter is part of its definition; a dashboard that repeats it can also forget it">Each dashboard should add the resolved filter itself</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A ratio metric divides two sums at whatever grain is requested, so it adds up by any dimension.</div>
+  </div>
+  <aside class="notes"><p>Answer: the ratio stays right at any grain. The bridge into today: a metric that is right at every grain still needs a test that ties it to the source.</p></aside>
+</section>
 
 <!-- Session 1 -->
 
-<section class="slide section" id="s1" data-auto="section" data-session="1"></section>
+<section class="slide section" id="s1" data-auto="section" data-session="1" data-minutes="1"></section>
 
-<section class="slide" id="s1-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
+<section class="slide" id="debrief-1-4" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Lab 1.4 debrief</div>
+  <h2>A key that parses is not a key that arrives</h2>
   <div class="cols cols-2">
     <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
+      <li>dbt-core 1.12.8 accepts <code>fill_nulls_with: 0</code> on a simple metric</li>
+      <li>The compiled semantic manifest shows <code>"fill_nulls_with": null</code>: the empty days stayed empty</li>
+      <li>The reference puts refunds on the calendar, then a derived metric applies <code>coalesce(..., 0)</code></li>
     </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
+    <div class="callout warn"><b>Habit.</b> After every change, find your metric in <code>target/semantic_manifest.json</code>. Recheck on each upgrade: a later version may carry the key.</div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+  <aside class="notes"><p>Ask who found it, and how. This is the course's own finding, against the pinned version; it is the reason Day 1 ended on reading the compiled artifact. Also ask which test would have stopped the payments fan-out: a unique test on the payment key.</p></aside>
 </section>
 
-<section class="slide" id="s1-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
+<section class="slide" id="reconcile-idea" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Reconciliation tests</div>
+  <h2>A reconciliation test recomputes a total from the source and compares, month by month</h2>
   <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+    <div class="step c-teal"><b>Source side</b>from the raw extract, its own casts and filters</div>
+    <div class="arrow">→</div><div class="step c-cyan"><b>Mart side</b>the same total from the model</div>
+    <div class="arrow">→</div><div class="step c-coral"><b>Compare</b>any month that differs is a failing row</div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <p class="lead mt">In dbt, a test is a query that returns the rows that are wrong; no rows, the test passes.</p>
+  <aside class="notes"><p>A singular test in <code>tests/</code> is the simplest form. The lab writes three: net sales, refunds and cash collected, each against its raw extract.</p></aside>
+</section>
+
+<section class="slide" id="independent-source" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Independence</div>
+  <h2>The source side must not reuse the model it is testing</h2>
+  <div class="cols cols-2">
+    <div class="card c-coral"><h4>Tests nothing</h4><p class="small mb0">Source side selects from the staging model: both sides share its casts and filters, so a mistake there is on both sides and cancels out.</p></div>
+    <div class="card c-teal"><h4>Tests the model</h4><p class="small mb0">Source side reads the raw extract, casts and filters on its own, and states each rule again in plain SQL.</p></div>
+  </div>
+  <div class="callout warn mt"><b>What goes wrong.</b> An inner join between the two sides hides a month that is missing from one of them. Use a full join.</div>
+  <aside class="notes"><p>Ask: what does the test report when a month is missing from the mart? With a full join, a row with an empty side. With an inner join, nothing: the test passes.</p></aside>
+</section>
+
+<section class="slide" id="prove-it-fails" data-lo="LO2" data-minutes="3">
+  <div class="kicker">A test must be able to fail</div>
+  <h2>Break the model on purpose, and watch the test catch it</h2>
+  <pre class="code s" data-file="terminal"><code class="language-text">fct_tickets: 0 months differ
+fct_tickets_broken: 3 months differ
+  2026-03: source 653, mart 694
+  2026-04: source 632, mart 659
+  2026-05: source 44, mart 45</code></pre>
+  <p class="lead mt">The desk's mart with its test-ticket filter removed: every month with test tickets fails.</p>
+  <aside class="notes"><p>Real output of <code>labs/_tools/slide_examples.py reconcile</code>. The lab's check does the same to the participant's repository: it puts test orders back and expects a reconciliation test to fail. A test that cannot fail is decoration.</p></aside>
+</section>
+
+<section class="slide" id="tolerance" data-lo="LO2" data-minutes="2">
+  <div class="kicker">Tolerances</div>
+  <h2>Money reconciles to the cent; anything looser is a stated decision</h2>
+  <ul class="bullets">
+    <li>Sums of decimals from the same rows give the same cents: compare exactly</li>
+    <li>A tolerance hides small errors that recur every month; write one only with its reason</li>
+    <li>Counts reconcile exactly too</li>
+  </ul>
+  <aside class="notes"><p>Floating-point drift is the usual reason given for a tolerance. Casting money to a decimal type, as staging does, removes it.</p></aside>
+</section>
+
+<section class="slide" id="owners-in-ci" data-lo="LO2" data-minutes="2">
+  <div class="kicker">Ownership</div>
+  <h2>Every metric has an owner and a description, and CI refuses one without</h2>
+  <pre class="code" data-file="terminal"><code class="language-bash">python tools/sl.py validate    # every metric owned and described</code></pre>
+  <ul class="bullets mt">
+    <li>Owners are roles (the finance lead), never a person's name: the repository is shared</li>
+    <li>The owner approves changes to the definition; the author never approves their own</li>
+  </ul>
+  <aside class="notes"><p>The lab adds the validate step to the CI file. The owner field is what makes Day 3's review possible: it says who must read a change.</p></aside>
+</section>
+
+<section class="slide" id="check-reconcile" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Why does this test pass while the mart is wrong?</h2>
+  <div class="quiz" data-type="single" data-lo="LO2">
+    <p class="lead">The desk's test compares resolved tickets by month: source side <code>from stg_tickets where not is_test</code>, mart side from <code>fct_tickets</code>. A cast in <code>stg_tickets</code> drops the time of day, so late tickets land in the wrong month.</p>
+    <div class="opts">
+      <div class="opt" data-why="The count is exact; there is no tolerance in the test to hide anything">The tolerance is too wide</div>
+      <div class="opt" data-why="The test would fail on any mismatch in any month; a time-of-day error moves tickets between months">The error affects too few tickets to show</div>
+      <div class="opt" data-why="A full join would still show nothing: both sides have the same wrong month">The test needs a full join</div>
+      <div class="opt" data-ok>Both sides read stg_tickets, so they share the same wrong cast</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A test whose two sides share a step cannot see an error in that step. The source side must cast and filter the raw extract on its own.</div>
+  </div>
+  <aside class="notes"><p>Answer: both sides share the cast. Ask what the source side should read instead: the raw extract.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-2-1" data-auto="lab" data-lab="2.1">
-  <aside class="notes">REPLACE: what to watch for while participants work, the typical problems, and the fallback for anyone who did not finish an earlier lab</aside>
+  <aside class="notes"><p>AI-tutor. Participants start from the reference of Lab 1.4. The check puts test orders back into the participant's repository and expects at least one reconciliation test to fail; a test that never fails does not count.</p><p>Watch for source sides that select from staging, and for owners written as names.</p></aside>
 </section>
 
 <!-- Session 2 -->
 
-<section class="slide section" id="s2" data-auto="section" data-session="2"></section>
+<section class="slide section" id="s2" data-auto="section" data-session="2" data-minutes="1"></section>
 
-<section class="slide" id="s2-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
-  <div class="cols cols-2">
-    <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
-    </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
-  </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+<section class="slide" id="three-models" data-lo="LO1" data-minutes="4">
+  <div class="kicker">Three things called a model</div>
+  <h2>A semantic layer, a dimensional model and a BI tool's model hold definitions in different places</h2>
+  <table class="t small">
+    <tr><th>Kind</th><th>Where the metric's definition lives</th><th>Who can use it</th></tr>
+    <tr><td>Dimensional model</td><td>Nowhere: tables at a stated grain; each query sums its own way</td><td>Anyone with SQL, each in their own way</td></tr>
+    <tr><td>BI tool's internal model</td><td>Inside one tool's files</td><td>That tool's users only</td></tr>
+    <tr><td>Semantic layer</td><td>In one place outside every tool, compiled to SQL on request</td><td>Every tool, notebook and query service, by name</td></tr>
+  </table>
+  <aside class="notes"><p>The three are not rivals: a semantic layer sits on a dimensional model, and a BI tool can read the semantic layer instead of keeping its own definitions. LO1 is the ability to tell them apart from a description.</p></aside>
 </section>
 
-<section class="slide" id="s2-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
-  <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+<section class="slide" id="deciding-sentence" data-lo="LO1" data-minutes="3">
+  <div class="kicker">Reading a description</div>
+  <h2>One question sorts a description: where is the metric defined, and who else can ask for it?</h2>
+  <div class="cols cols-2">
+    <div class="card c-navy"><h4>A parallel description</h4><p class="small mb0">"The support desk's staffing workbook has a calculated field for handling time; the quality team rebuilt the same field in their own workbook last quarter."</p></div>
+    <div class="card c-teal frag"><h4>The deciding sentence</h4><p class="small mb0">"Rebuilt ... in their own workbook": the definition lives inside each tool's files, so each team keeps its own. A BI tool's internal model, with the drift risk that comes with it.</p></div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <aside class="notes"><p>The lab gives four other descriptions; each participant writes the deciding sentence for each. Ask the room which sentence in this one decides it, then press to reveal the right card.</p></aside>
+</section>
+
+<section class="slide" id="entities" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Entities</div>
+  <h2>Entities tell the engine which keys join, and in which direction</h2>
+  <pre class="code" data-file="models/marts/support.yml"><code class="language-yaml">- name: fct_tickets
+  columns:
+  - name: ticket_id
+    entity: {type: primary, name: ticket}
+  - name: buyer_id
+    entity: {type: foreign, name: buyer}
+- name: dim_buyers
+  columns:
+  - name: buyer_id
+    entity: {type: primary, name: buyer}</code></pre>
+  <aside class="notes"><p>Primary: one row per value in this model. Foreign: many rows may point at one primary. From these two facts the engine knows that tickets to buyers is many-to-one and safe to join for a dimension.</p></aside>
+</section>
+
+<section class="slide" id="join-paths" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Join paths</div>
+  <h2>A dimension one or two joins away is named by its path</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>credit</b>the metric's model</div>
+    <div class="arrow">→</div><div class="step c-cyan"><b>ticket</b>foreign to primary</div>
+    <div class="arrow">→</div><div class="step c-purple"><b>buyer</b>foreign to primary</div>
+    <div class="arrow">→</div><div class="step c-amber"><b>segment</b><code>buyer__segment</code></div>
+  </div>
+  <p class="lead mt">Ask for credits by <code>buyer__segment</code>; the engine plans both joins, each many-to-one.</p>
+  <aside class="notes"><p>The double underscore names the entity, then the dimension. The engine refuses a path it cannot make many-to-one, which is the protection: no fan-out from a dimension request.</p></aside>
+</section>
+
+<section class="slide" id="entities-prevent" data-lo="LO3" data-minutes="3">
+  <div class="kicker">What it prevents</div>
+  <h2>The engine aggregates each metric at its own grain before it joins</h2>
+  <ul class="bullets">
+    <li>Two metrics from two models are summed separately, then joined on the requested dimensions</li>
+    <li>The Day 1 fan-out and chasm traps cannot be written by a consumer who asks by name</li>
+    <li>A wrong entity type still breaks it: a fact marked primary on a key that repeats</li>
+  </ul>
+  <div class="callout warn mt"><b>What goes wrong.</b> Declaring buyer as primary on a fact table: the engine then believes the fact has one row per buyer.</div>
+  <aside class="notes"><p>Read <code>--explain</code> output for a two-metric query once with the room: two subqueries, one per model, then a join. That is the shape that prevents the traps.</p></aside>
+</section>
+
+<section class="slide" id="dims-on-facts" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Modelling for the layer</div>
+  <h2>Put the keys a metric needs on its fact, not in every query</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>Credits get <code>buyer_id</code> from their ticket, once, in the mart</li>
+      <li>Then credits by buyer segment is one hop shorter and one join safer</li>
+      <li>Dimension tables get a key test: one row per buyer, or every join fans out</li>
+    </ul>
+    <div class="card c-teal"><h4>Rule of thumb</h4><p class="small mb0">If two consumers would write the same join, the join belongs in the model.</p></div>
+  </div>
+  <aside class="notes"><p>The lab adds the seller and buyer to refunds for the same reason. A dimension table with two rows for one key is the most common way a semantic layer still fans out.</p></aside>
+</section>
+
+<section class="slide" id="query-by-path" data-lo="LO3" data-minutes="2">
+  <div class="kicker">Querying</div>
+  <h2>One request, any reachable dimension</h2>
+  <pre class="code" data-file="terminal"><code class="language-bash">python tools/sl.py query --metrics refunds --group-by buyer__segment --month 2026-03
+python tools/sl.py query --metrics net_sales --group-by seller__tier --explain</code></pre>
+  <aside class="notes"><p>Run the second command with <code>--explain</code> after the lab, not before: the lab asks participants to make both paths work. Here only show that the request names the path.</p></aside>
+</section>
+
+<section class="slide" id="check-models" data-lo="LO1" data-minutes="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which kind is this description?</h2>
+  <div class="quiz" data-type="single" data-lo="LO1">
+    <p class="lead">"Handling time is defined once in a repository. The staffing workbook, the quality notebook and the desk's chat assistant each ask a query service for it by name, and the service writes the SQL."</p>
+    <div class="opts">
+      <div class="opt" data-ok>A semantic layer</div>
+      <div class="opt" data-why="A dimensional model holds tables; it has no named metric a tool can ask for">A dimensional model</div>
+      <div class="opt" data-why="A BI tool's model serves only that tool's users; here three different tools ask">A BI tool's internal model</div>
+      <div class="opt" data-why="The definition is in one place and served by name, not copied into each consumer">Three copies of one definition</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> "Defined once" and "each ask a query service for it by name" decide it: one definition, outside the tools, served to all of them.</div>
+  </div>
+  <aside class="notes"><p>Answer: a semantic layer. Ask which sentence decided it; that sentence is what the lab asks for.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-2-2" data-auto="lab" data-lab="2.2">
-  <aside class="notes">REPLACE: what to watch for while participants work, the typical problems, and the fallback for anyone who did not finish an earlier lab</aside>
+  <aside class="notes"><p>AI-tutor. The four descriptions are LO1's evidence; three of four matching the reference passes. Participants start from the reference of Lab 2.1.</p><p>Watch for buyer declared primary on a fact, and for dimension tables without a key test.</p></aside>
 </section>
 
 <!-- Session 3 -->
 
-<section class="slide section" id="s3" data-auto="section" data-session="3"></section>
+<section class="slide section" id="s3" data-auto="section" data-session="3" data-minutes="1"></section>
 
-<section class="slide" id="s3-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
+<section class="slide" id="national-levels" data-lo="LO3" data-minutes="3">
+  <div class="kicker">National reference</div>
+  <h2>The Data Classification Policy sets four levels for government data</h2>
   <div class="cols cols-2">
     <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
+      <li>Top Secret, Secret, Restricted, Public</li>
+      <li>Issued by the National Data Management Office (NDMO) of SDAIA, version 1, 2020, as published on SDAIA's website when this course was written</li>
+      <li>It binds government entities; private companies often borrow its levels</li>
     </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
+    <div class="card c-navy"><h4>Also named by the catalog</h4><p class="small mb0">NDMO Data Management and Personal Data Protection Standards, Business Intelligence and Analytics domain. Read it before applying these labs at work.</p></div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+  <aside class="notes"><p>Both texts are listed with their addresses in the README. Quote the levels as the policy names them. Check on SDAIA's website which version is in force before quoting it at work.</p></aside>
 </section>
 
-<section class="slide" id="s3-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
-  <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+<section class="slide" id="case-labels" data-lo="LO3" data-minutes="3">
+  <div class="kicker">The case organisation's own rule</div>
+  <h2>The marketplace labels every field: public or restricted, and personal or not</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>public</h4><p class="small mb0">Anyone with the analytics tools: category, zone, channel.</p></div>
+    <div class="card c-amber"><h4>restricted</h4><p class="small mb0">Roles that need it: seller contract terms, identifiers.</p></div>
+    <div class="card c-coral"><h4>personal</h4><p class="small mb0">About an identifiable buyer: e-mail, birth year, district. Never a report dimension.</p></div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <p class="lead mt">This register is the marketplace's own rule, borrowing two of the national level names. It is not a national text.</p>
+  <aside class="notes"><p>The distinction between national guidance and the case's own rule is a "check yourself" question in the lab. Say it plainly here: the marketplace is a private company in the case; its labels are its own.</p></aside>
+</section>
+
+<section class="slide" id="labels-in-meta" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Labels as code</div>
+  <h2>Each label sits on the field, so every tool reads the same one</h2>
+  <pre class="code" data-file="models/marts/support.yml"><code class="language-yaml">- name: contact_email
+  config:
+    meta: {classification: restricted, personal: true}
+- name: queue
+  config:
+    meta: {classification: public}
+  dimension: {type: categorical}</code></pre>
+  <aside class="notes"><p>The desk's fields, not the lab's. <code>sl.py validate</code> refuses an unlabelled dimension or identifier once the repository has an access file. Ask: what label does an identifier get? Restricted: it identifies a person or a business.</p></aside>
+</section>
+
+<section class="slide" id="role-rules" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Role rules</div>
+  <h2>A role is a row filter plus the labels it may not see</h2>
+  <pre class="code" data-file="access.yml"><code class="language-yaml">roles:
+  queue_q3_lead:
+    description: The lead of queue Q3. Q3 rows only; no personal data.
+    row_filter: "{{ Dimension('ticket__queue') }} = 'Q3'"
+    deny_classifications: [personal]</code></pre>
+  <p class="lead mt">Every query runs as a role. The filter is added to it; a request that names a denied field is refused.</p>
+  <aside class="notes"><p>MetricFlow has no access rules of its own; the course helper <code>tools/sl.py</code> applies them in the open, so participants can read every line. Products with a semantic layer and access control do the same job in their own syntax.</p></aside>
+</section>
+
+<section class="slide" id="fail-closed" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Failing closed</div>
+  <h2>When a row filter cannot apply, the answer is a refusal, not every row</h2>
+  <div class="cols cols-2">
+    <div class="card c-coral"><h4>Fails open</h4><p class="small mb0">A metric on messages has no queue dimension; the filter is skipped; the Q3 lead sees every queue's messages.</p></div>
+    <div class="card c-teal"><h4>Fails closed</h4><p class="small mb0">The filter cannot be added, so the request is refused and the refusal is logged with its reason.</p></div>
+  </div>
+  <aside class="notes"><p>Ask which of the marketplace's metrics a books-only filter could not reach. Leave the answer for the lab's "check yourself".</p></aside>
+</section>
+
+<section class="slide" id="pin-in-tests" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Tests per role</div>
+  <h2>Pin each role's figures and refusals in tests that CI runs</h2>
+  <pre class="code" data-file="tests/semantic_expectations.yml"><code class="language-yaml">- name: q3 lead sees only Q3 credits
+  role: queue_q3_lead
+  query: {metrics: [credits], group_by: [metric_time__month]}
+  reference_sql: select ... from stg_credits ... where queue = 'Q3'
+- name: q3 lead cannot group by buyer district
+  role: queue_q3_lead
+  query: {metrics: [credits], group_by: [buyer__district]}
+  expect: refused</code></pre>
+  <aside class="notes"><p>The reference SQL is written by hand on the staging views, not on the marts or the metrics: an expectation that reuses the layer's answer tests nothing. Why staging and not the marts is a "check yourself" question in the lab. The SQL is shortened on the slide; the lab's file has the full form.</p></aside>
+</section>
+
+<section class="slide" id="genai-preview" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Why labels matter on Day 4</div>
+  <h2>The labels decide what a generative AI tool may ever be shown</h2>
+  <ul class="bullets">
+    <li>SDAIA's Generative Artificial Intelligence Guidelines for Government (version 1, May 2025), section 3.5, item 1: refrain from entering data classified restricted or higher</li>
+    <li>For analysing data with generative AI, the same guidelines' first best practice: public or open data only</li>
+    <li>The marketplace applies that limit to its own fields as its own rule: only names and descriptions of public fields, never a row</li>
+  </ul>
+  <aside class="notes"><p>The guidelines are addressed to government entities; the case is a private company that adopts the limit as its own rule. Keep the two apart when participants write their context review on Day 4.</p></aside>
+</section>
+
+<section class="slide" id="check-access" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>The queue Q3 lead asks for messages by day. What should the layer do?</h2>
+  <div class="quiz" data-type="single" data-lo="LO3">
+    <p class="lead">Messages have no queue dimension the Q3 filter can reach.</p>
+    <div class="opts">
+      <div class="opt" data-why="Answering without the filter shows every queue's rows: the layer fails open">Answer without the filter, since it cannot apply</div>
+      <div class="opt" data-why="Zero rows look like a real answer and hide that the request could not be checked">Return an empty result</div>
+      <div class="opt" data-ok>Refuse, and log the reason</div>
+      <div class="opt" data-why="Guessing a join path the model does not declare can fan out or leak; the layer joins only on entities">Join messages to queues by the nearest matching column</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A rule that cannot be applied must stop the request. Refusing with a reason fails closed and leaves a trace.</div>
+  </div>
+  <aside class="notes"><p>Answer: refuse and log. The empty result is the subtle wrong answer: it looks like data.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-2-3" data-auto="lab" data-lab="2.3">
-  <aside class="notes">REPLACE: what to watch for while participants work, the typical problems, and the fallback for anyone who did not finish an earlier lab</aside>
+  <aside class="notes"><p>AI-tutor. Participants start from the reference of Lab 2.2, with the commission field added. Watch for buyer segment classified as personal (it is a public grouping) and for identifiers left without a label.</p><p>The check asks the layer as each role and compares with figures it computes from the raw extracts.</p></aside>
 </section>
 
 <!-- Session 4 -->
 
-<section class="slide section" id="s4" data-auto="section" data-session="4"></section>
+<section class="slide section" id="s4" data-auto="section" data-session="4" data-minutes="1"></section>
 
-<section class="slide" id="s4-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
-  <div class="cols cols-2">
-    <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
-    </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
-  </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+<section class="slide" id="cost-two-numbers" data-lo="LO3" data-minutes="4">
+  <div class="kicker">Query cost</div>
+  <h2>A query has two costs: rows read, which the data fixes, and time, which the machine does</h2>
+  <pre class="code" data-file="terminal"><code class="language-bash">python tools/sl.py query --metrics net_sales --group-by order__zone --month 2026-03 --cost</code></pre>
+  <ul class="bullets mt">
+    <li>Rows in the tables read: the same on every computer for the same data</li>
+    <li>Seconds: depend on the machine, its load and its cache; always labelled so</li>
+  </ul>
+  <aside class="notes"><p>The helper starts the engine before the clock so start-up is not counted. Ask which number belongs in a report to someone on another machine: rows read.</p></aside>
 </section>
 
-<section class="slide" id="s4-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
-  <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+<section class="slide" id="timing-honest" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Measuring honestly</div>
+  <h2>Time a query several times, and say where it ran</h2>
+  <ul class="bullets">
+    <li>The first run pays for reading files; later runs often do not</li>
+    <li>On a small table a rollup may not be faster at all: the gain grows with the data</li>
+    <li>Report the median of a few runs, the machine, and "machine-dependent"</li>
+  </ul>
+  <aside class="notes"><p>On a loaded shared machine the lab's rollup is not always faster. That is fine: the lesson is rows read and correctness. Do not promise a speed-up figure.</p></aside>
+</section>
+
+<section class="slide" id="rollup" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Pre-aggregation</div>
+  <h2>A rollup stores sums at a coarser grain, so a query reads far fewer rows</h2>
+  <pre class="code s" data-file="terminal"><code class="language-text">rows in the tables read: detail 1,744; rollup 101
+March credits: detail 2,159.23; rollup 2,159.23</code></pre>
+  <p class="lead mt">The desk's credits by local day and queue: the same March total from a sixteenth of the rows.</p>
+  <aside class="notes"><p>Real output of <code>labs/_tools/slide_examples.py rollup</code>. The equal totals are the test the lab writes: a rollup that gives a different figure is a bug, however fast.</p></aside>
+</section>
+
+<section class="slide" id="what-rollups-answer" data-lo="LO3" data-minutes="4">
+  <div class="kicker">Which queries a rollup may answer</div>
+  <h2>Sums add up again; distinct counts do not</h2>
+  <pre class="code s" data-file="terminal"><code class="language-text">tickets with a message in March: daily distinct counts added up 929; distinct over the month 807</code></pre>
+  <ul class="bullets mt">
+    <li>A ticket with messages on three days counts three times in the daily counts</li>
+    <li>A rollup may answer a request only at its grain or coarser, with its dimensions, for metrics that are sums</li>
+  </ul>
+  <aside class="notes"><p>The helper refuses to build a rollup of a metric that is not a sum. Ratios are answered by summing the numerator and denominator separately, which only works if both are sums.</p></aside>
+</section>
+
+<section class="slide" id="rollup-and-roles" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Rollups and access</div>
+  <h2>A role's row filter needs its dimension in the rollup</h2>
+  <ul class="bullets">
+    <li>The Q3 lead's filter names <code>ticket__queue</code>: a rollup without queue cannot answer for that role</li>
+    <li>Then the query goes to the detail tables, correctly and more slowly</li>
+    <li>Never the other way: a rollup is not a way round a filter</li>
+  </ul>
+  <aside class="notes"><p>The lab tests the rollup for both roles. A participant who leaves out category will see the books role's queries go to the detail tables; that is the right behaviour.</p></aside>
+</section>
+
+<section class="slide" id="cache-keys" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Caching</div>
+  <h2>A cached answer is safe only while everything it depended on is unchanged</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>The request and the role</li>
+      <li>The compiled semantic manifest</li>
+      <li>The access rules</li>
+      <li>The warehouse file: its size and modification time</li>
+    </ul>
+    <div class="callout warn"><b>What goes wrong.</b> A cache keyed on the request alone serves one role's answer to another role.</div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <aside class="notes"><p>These are the keys of the course helper's cache; read them in the docstring of <code>tools/sl.py</code>. Ask which key protects access: the role, and the access file.</p></aside>
+</section>
+
+<section class="slide" id="stale" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Staleness</div>
+  <h2>A rollup is a copy: it is stale from the next build until it is rebuilt</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>dbt build</b>new rows in the marts</div>
+    <div class="arrow">→</div><div class="step c-coral"><b>Stale</b>the rollup still holds yesterday's sums</div>
+    <div class="arrow">→</div><div class="step c-cyan"><b>Rebuild</b>in the same CI run, after the build</div>
+  </div>
+  <p class="lead mt">The cache clears itself when the warehouse file changes; a rollup does not.</p>
+  <aside class="notes"><p>The lab adds the rollup build to CI right after <code>dbt build</code>. Ask what a dashboard shows between the two steps if they run separately: yesterday's figures with today's date.</p></aside>
+</section>
+
+<section class="slide" id="check-rollup" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which request may the desk's rollup answer?</h2>
+  <div class="quiz" data-type="single" data-lo="LO3">
+    <p class="lead">The rollup holds credits and distinct tickets by local day and queue.</p>
+    <div class="opts">
+      <div class="opt" data-why="Distinct tickets per day cannot be added into a month: a ticket active on several days counts several times">Distinct tickets with credits in March</div>
+      <div class="opt" data-ok>Credits by month and queue</div>
+      <div class="opt" data-why="The rollup has no hour; a finer grain than its own cannot be rebuilt from it">Credits by hour of the day</div>
+      <div class="opt" data-why="Buyer segment is not a dimension of the rollup, so the request needs the detail tables">Credits by buyer segment</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Credits are a sum, month is coarser than day, and queue is in the rollup: all three conditions hold.</div>
+  </div>
+  <aside class="notes"><p>Answer: credits by month and queue. The distinct count is the tempting one; tie it back to the 929 against 807.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-2-4" data-auto="lab" data-lab="2.4">
-  <aside class="notes">REPLACE: what to watch for while participants work, the typical problems, and the fallback for anyone who did not finish an earlier lab</aside>
+  <aside class="notes"><p>AI-tutor. Participants start from the reference of Lab 2.3. Times differ between machines and between runs; rows read do not. If someone's rollup is slower, ask them to report it as measured.</p></aside>
 </section>
 
-<section class="slide" id="wrap-up">
+<section class="slide" id="wrap-up" data-minutes="2">
   <div class="kicker">Day 2 · wrap-up</div>
   <h2>Three things to keep</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>Remember</h4><p class="small mb0">REPLACE: one idea participants keep</p></div>
-    <div class="card c-coral"><h4>Remember</h4><p class="small mb0">REPLACE: one idea participants keep</p></div>
-    <div class="card c-purple"><h4>Remember</h4><p class="small mb0">REPLACE: one idea participants keep</p></div>
+    <div class="card c-teal"><h4>Tests that can fail</h4><p class="small mb0">Reconcile to the raw source, on its own casts, and break the model once to prove it.</p></div>
+    <div class="card c-coral"><h4>Entities plan the joins</h4><p class="small mb0">Each metric summed at its own grain, then joined many-to-one.</p></div>
+    <div class="card c-purple"><h4>Refuse rather than leak</h4><p class="small mb0">Labels on every field, rules per role, and a refusal when a rule cannot apply.</p></div>
   </div>
+  <aside class="notes"><p>Ask each participant for one field at work they would label differently now.</p></aside>
 </section>
 
-<section class="slide dark" id="next" data-label="Next">
+<section class="slide dark" id="next" data-label="Next" data-minutes="1">
   <div class="kicker">Next</div>
-  <h2>Day 3: REPLACE: the theme of this unit, in a few words</h2>
-  <p class="lead">REPLACE: what participants prepare before then; unfinished labs can be finished at home</p>
-  <aside class="notes">REPLACE: accounts, installs or reading participants need before the next unit</aside>
+  <h2>Day 3: the semantic layer as the contract</h2>
+  <p class="lead">Before then (about 30 minutes): finish any lab of today, and skim the front page of the open interchange project listed in the README's sources.</p>
+  <aside class="notes"><p>The reading is short and not marked. Day 3 opens with what a transformation framework exports and what another tool can rebuild from it.</p></aside>
 </section>

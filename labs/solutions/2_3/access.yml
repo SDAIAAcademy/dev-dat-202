@@ -1,0 +1,15 @@
+# Who may see what through the semantic layer (read by tools/sl.py on every query).
+# This is the case organisation's own rule, written for its classification of the fields:
+#   public      may be shown to anyone with access to the analytics tools
+#   restricted  limited to the roles that need it (here: seller contract terms, identifiers of people and businesses)
+#   personal    data about an identifiable buyer; never a dimension of a report
+# A role lists the labels it may not see, and an optional row filter added to every query.
+# A query the row filter cannot be applied to is refused: the layer fails closed.
+roles:
+  finance_analyst:
+    description: The finance team. Every category; seller terms yes; never personal data.
+    deny_classifications: [personal]
+  books_category_manager:
+    description: The books category manager. Books rows only; no seller terms; never personal data.
+    row_filter: "{{ Dimension('order_line__category') }} = 'BOOKS'"
+    deny_classifications: [restricted, personal]
