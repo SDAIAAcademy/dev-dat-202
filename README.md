@@ -134,9 +134,7 @@ Decided before the first commit:
   the rubric marking notes, the capstone areas' planted problems and reference figures, and,
   once written, the supervised check's paper and key. Publishing them would answer graded items.
 - The data generator is public, and its code shows how the capstone extracts were made, their
-  planted problems included: reading it is allowed. The first rubric criterion credits handling
-  each problem in the definitions and the tests, and the live review asks the participant to
-  explain them.
+  planted problems included.
 
 ## Responsible use
 

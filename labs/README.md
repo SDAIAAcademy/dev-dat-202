@@ -11,6 +11,10 @@ uv sync            # Python 3.11 to 3.13, dbt-core, dbt-duckdb, MetricFlow, Duck
 cd ..
 ```
 
+The first `uv sync` needs a network connection and time: besides the packages, dbt-core 1.12
+needs a parser program (dbt-core-experimental-parser) that is fetched while it installs: about
+280 MB on Windows. Run it during the pre-work, not in the first session.
+
 Then, in every new terminal, activate the environment from the course folder:
 
 ```
