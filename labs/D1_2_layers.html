@@ -1,0 +1,64 @@
+<article class="lab" data-lab="1.2">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>The marketplace's models in three layers, staging, intermediate and marts, with the grain of each mart stated and tested, built by dbt and run through the repository's CI on your computer.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The course environment active; the lab's folder from the kit (the base repository with <code>stg_orders</code>, <code>stg_items</code> and <code>stg_sellers</code> written, and the other models as stubs)</li>
+    <li>AI policy: <b>tutor</b>. Ask an assistant to explain a dbt error or a DuckDB function; write the models yourself</li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and build the starting project <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">python labs/kit/lab.py start 1.2
+cd ../dd202-labs/1.2
+dbt build</code></pre>
+    <p>The stubs build, because each selects one dummy column. Read <code>models/staging/stg_orders.sql</code>: types are fixed once, here, and the local date is the UTC time plus three hours.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write stg_order_lines and stg_refunds <span class="min">7 min</span></h3>
+    <p>Cast every column: the raw extracts are all text. Add <code>merch_value</code> (quantity times unit price) to the lines, and <code>refund_date</code> (local) to refunds. Add their tests to <code>models/staging/staging.yml</code>.</p>
+  </div>
+
+  <div class="step">
+    <h3>Join lines to orders, items and sellers in the intermediate model <span class="min">7 min</span></h3>
+    <p>In <code>int_order_lines_enriched.sql</code> every join must be many-to-one: one order per line, one item per line, one seller per line. Count the rows of the model and of <code>stg_order_lines</code>; they must be equal.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">dbt build --select +int_order_lines_enriched
+python tools/sqlrun.py -c "select count(*) from int_order_lines_enriched"</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Write the three marts and test their keys <span class="min">10 min</span></h3>
+    <p><code>fct_order_lines</code>, <code>fct_orders</code> and <code>fct_refunds</code> keep real orders only. State each grain in <code>models/marts/marts.yml</code> and put <code>unique</code> and <code>not_null</code> on the key of that grain.</p>
+  </div>
+
+  <div class="step">
+    <h3>Run the local CI, read it, commit <span class="min">7 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">python tools/ci_local.py
+git switch -c layered-models
+git add models
+git commit -m "Staging, intermediate and mart models with tested grains"</code></pre>
+    <p><code>ci_local.py</code> runs the <code>run:</code> lines of <code>.github/workflows/ci.yml</code>, the same file a hosted service runs on every pull request, and writes <code>ci-logs/latest.log</code>. Run the check from the course folder: <code>python labs/kit/lab.py check 1.2</code>.</p>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Add a relationships test from <code>stg_refunds.line_id</code> to <code>stg_order_lines</code> and run it.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Where are test orders removed, and why there and not in each dashboard?</li>
+    <li>Which test would fail if a join in the intermediate model were one-to-many?</li>
+    <li>What does the CI log show for a failing test, and where?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference: <code>labs/solutions/1_2/models/</code>. On seed 202 the reference build passes 22 nodes (models and tests).</p>
+    <p>Traps: forgetting a cast (DuckDB then compares text, and <code>'10' &lt; '9'</code>); filtering cancelled orders in the mart (they stay, flagged by status: the metric decides); joining <code>stg_items</code> on the line's seller instead of the item. If <code>ci_local.py</code> says "CI FAIL", open <code>ci-logs/latest.log</code> and read from the bottom.</p>
+  </details>
+</article>

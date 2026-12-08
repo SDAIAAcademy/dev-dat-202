@@ -1,0 +1,10 @@
+step,change,figure
+F0,finance dashboard as it runs,1086356.13
+C1,stop deducting refunds,1130088.77
+C2,keep cancelled orders,1173098.24
+C3,stop deducting vouchers,1187286.53
+C4,month by local time (this is the category dashboard),1184105.07
+O2,"payments collected for the same orders, in place of line values",1352166.06
+O3,keep test orders,1360632.38
+O4,month by payment date,1363838.93
+O5,join payments to order lines (this is the operations dashboard),3277070.19

@@ -1,158 +1,499 @@
-<section class="slide title" id="title" data-auto="title">
-  <aside class="notes">REPLACE: welcome; introduce yourself; one question to the room that calibrates the pace; the rhythm of the day</aside>
+<section class="slide title" id="title" data-auto="title" data-minutes="1">
+  <aside class="notes"><p>Welcome the room and introduce yourself. Ask: who has been asked why two reports show different figures for the same month, and how long did the answer take? Keep two or three answers on the board; Session 1 starts from them.</p><p>Rhythm of each day: four one-hour sessions, about 25 minutes of ideas and a lab of 35 minutes (30 and 30 in the last session). Breaks are yours to call (press B).</p></aside>
 </section>
 
-<section class="slide" id="agenda" data-auto="agenda"></section>
+<section class="slide" id="agenda" data-auto="agenda" data-minutes="1">
+  <aside class="notes"><p>Today: one definition of net revenue, written once, as code, with its grain and its calendar. Day 2 tests it and puts a semantic model with access rules on top; Day 3 makes the semantic layer the contract for dashboards; Day 4 measures natural-language querying against it.</p></aside>
+</section>
+
+<section class="slide" id="setup-check" data-minutes="3">
+  <div class="kicker">Before the first lab</div>
+  <h2>One environment for every lab, and one command that proves it works</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li><b>uv</b> installs Python and the pinned tools: dbt with DuckDB, MetricFlow</li>
+      <li><b>git</b> keeps each lab folder's history; Day 3 merges a pull request</li>
+      <li><b>An editor</b> with a terminal beside it</li>
+      <li>A network connection for the first install only</li>
+    </ul>
+    <pre class="code" data-file="terminal"><code class="language-bash">cd dev-dat-202/labs
+uv sync                  # once: the pinned tools
+# activate labs/.venv (labs/README.md)
+cd ..
+python labs/kit/lab.py list</code></pre>
+  </div>
+  <div class="callout tip mt"><b>Proof.</b> <code>lab.py list</code> prints sixteen labs. Each lab starts in its own folder from a reference, so a lab you miss never blocks the next one.</div>
+  <aside class="notes"><p>Do this before Session 1 ends, not during Lab 1.1. The kit writes lab folders into <code>dd202-labs</code> beside the course folder; set <code>DD202_WS</code> to put them elsewhere.</p><p>Common failures: uv not on the path after install (open a new terminal); a proxy blocks the first download (set the proxy variables or install on another network before Day 1); on Windows, long paths (run <code>git config core.longpaths true</code> inside the course folder, never globally).</p></aside>
+</section>
 
 <!-- Session 1 -->
 
-<section class="slide section" id="s1" data-auto="section" data-session="1"></section>
+<section class="slide section" id="s1" data-auto="section" data-session="1" data-minutes="1"></section>
 
-<section class="slide" id="s1-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
+<section class="slide" id="three-figures" data-lo="LO2" data-minutes="3">
+  <div class="kicker">The case</div>
+  <h2>Three dashboards report three figures for the same month's net revenue</h2>
   <div class="cols cols-2">
     <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
+      <li>An online marketplace: independent sellers list books, stationery, toys and hobby supplies</li>
+      <li><b>Finance</b>, the <b>books category team</b> and <b>operations</b> each have a dashboard called net revenue</li>
+      <li>Each was written by a different person, in SQL, at a different time</li>
+      <li>The monthly review spends its first half hour arguing about which one is right</li>
     </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
+    <div class="card c-teal"><h4>What the course builds</h4><p class="small mb0">One definition per metric, written once as code, tested against the source, served by a semantic layer to every dashboard and to a natural-language query tool, and changed only through review.</p></div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+  <aside class="notes"><p>Everything in the case is synthetic: the marketplace has no name, its data is generated from a seed, and every person is a role (the finance lead, the operations lead). Say so once.</p><p>Do not give the three figures: Lab 1.1 starts by running the three queries.</p></aside>
 </section>
 
-<section class="slide" id="s1-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
-  <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+<section class="slide" id="where-figures-diverge" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Where figures part ways</div>
+  <h2>Two queries over the same rows differ in four kinds of rule</h2>
+  <div class="cols cols-2">
+    <div class="card c-navy"><h4>Which rows count</h4><p class="small mb0">Test records, cancelled or spam records, records of another status.</p></div>
+    <div class="card c-cyan"><h4>Which amount</h4><p class="small mb0">Lines or payments; before or after discounts; refunds deducted or not.</p></div>
+    <div class="card c-purple"><h4>Which clock</h4><p class="small mb0">UTC or local time; the date of the order, the payment or the refund.</p></div>
+    <div class="card c-coral"><h4>Which joins</h4><p class="small mb0">A join to a table with several rows per key repeats every amount.</p></div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <aside class="notes"><p>Ask the room which of the four they have met. Most will name joins and time zones. The four kinds are the checklist for Lab 1.1's second step.</p></aside>
+</section>
+
+<section class="slide" id="desk-bridge" data-lo="LO2" data-minutes="3">
+  <div class="kicker">A parallel example: the buyer support desk</div>
+  <h2>A bridge changes one rule per step, so each step has one cause</h2>
+  <table class="t small">
+    <tr><th>Step</th><th>Rule changed</th><th>Tickets</th></tr>
+    <tr><td>D0</td><td>Support desk: real tickets, local month</td><td>610</td></tr>
+    <tr><td>D1</td><td>Keep spam</td><td>653</td></tr>
+    <tr><td>D2</td><td>Month by UTC: the quality dashboard</td><td>654</td></tr>
+    <tr><td>D3</td><td>Keep test tickets</td><td>696</td></tr>
+    <tr><td>D4</td><td>Count rows after joining messages: the staffing dashboard</td><td>1,728</td></tr>
+  </table>
+  <p class="small mt">Tickets resolved in March 2026. Synthetic; from <code>labs/_tools/slide_examples.py bridge</code>.</p>
+  <aside class="notes"><p>The marketplace's support desk counts tickets resolved in March three ways. Walk the table from the top: each row is the one above with one rule changed. The last step is the largest by far and nobody would choose it.</p><p>The lab bridges net revenue, with other rules and other figures; this table is only the shape.</p></aside>
+</section>
+
+<section class="slide" id="bridge-steps" data-lo="LO2" data-minutes="2">
+  <div class="kicker">Step by step</div>
+  <h2>Build a bridge from one figure to the other</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>1 · List</b>every rule on which the two queries differ</div>
+    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · Order</b>start from one figure; change one rule per step</div>
+    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · Land</b>the last step must equal the other figure exactly</div>
+  </div>
+  <div class="callout tip mt frag"><b>Takeaway.</b> If the last step misses, a step changed two rules or none. Go back to where the gap opens.</div>
+  <aside class="notes"><p>Press once per step. The rule that the bridge must land exactly is what makes it evidence rather than a story.</p></aside>
+</section>
+
+<section class="slide" id="choice-or-error" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Sorting the steps</div>
+  <h2>Some differences are choices someone must make; others are plain errors</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>Choices of definition</h4><p class="small mb0">Which clock closes the month; whether spam counts as work done. Both answers are defensible, so a named owner decides and writes it down.</p></div>
+    <div class="card c-coral"><h4>Errors</h4><p class="small mb0">Counting test tickets; counting a ticket once per message. Nobody would choose them, so they are fixed, not decided.</p></div>
+  </div>
+  <div class="callout warn mt"><b>What goes wrong.</b> Calling a whole dashboard wrong. The staffing team may need messages, not tickets: that is another metric, with another name.</div>
+  <aside class="notes"><p>Ask the room for one choice and one error from their own work. The distinction drives the bridge note in Lab 1.1: two lists, for two different conversations.</p></aside>
+</section>
+
+<section class="slide" id="who-decides" data-lo="LO2" data-minutes="2">
+  <div class="kicker">Ownership</div>
+  <h2>The analyst shows the choices; the metric's owner makes them</h2>
+  <ul class="bullets">
+    <li>Each metric has one <b>owner</b> by role: finance metrics, the finance lead; operations metrics, the operations lead</li>
+    <li>The analyst who built the bridge presents the choices and does not decide them</li>
+    <li>The decision is written next to the metric, where a reviewer can check it</li>
+  </ul>
+  <aside class="notes"><p>This is segregation of duties at its smallest: the person who computes a figure is not the person who decides what it means. It comes back on Day 3, when a change to a metric needs a reviewer who did not write it.</p></aside>
+</section>
+
+<section class="slide" id="check-bridge" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which step of the support desk's bridge is a choice of definition?</h2>
+  <div class="quiz" data-type="single" data-lo="LO2">
+    <p class="lead">The bridge runs from the support desk's 610 tickets to the staffing dashboard's 1,728.</p>
+    <div class="opts">
+      <div class="opt" data-why="Test tickets are not work for any reader; nobody would choose to count them">Keep test tickets</div>
+      <div class="opt" data-why="A ticket counted once per message is a join error, not a definition">Count rows after joining messages</div>
+      <div class="opt" data-ok>Close the month by UTC or by local time</div>
+      <div class="opt" data-why="A step that changes two rules cannot be sorted at all; it has to be split first">Keep spam and test tickets in one step</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Either clock is defensible, so the desk's owner must decide which one closes the month. The other options are errors, or a step that cannot be read.</div>
+  </div>
+  <aside class="notes"><p>Answer: the clock. If the room hesitates on spam, agree that spam could be argued too; it was not offered here.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-1-1" data-auto="lab" data-lab="1.1">
-  <aside class="notes">REPLACE: what to watch for while participants work, the typical problems, and the fallback for anyone who did not finish an earlier lab</aside>
+  <aside class="notes"><p>AI-off for the whole lab, and it is graded: assistants closed, the bridge is the evidence that each participant reads SQL rules unaided. Walk the room during the listing step; the common slip is changing two rules in one step.</p><p>Do not say which step is largest or which rules are choices before the debrief at the start of Session 2.</p></aside>
 </section>
 
 <!-- Session 2 -->
 
-<section class="slide section" id="s2" data-auto="section" data-session="2"></section>
+<section class="slide section" id="s2" data-auto="section" data-session="2" data-minutes="1"></section>
 
-<section class="slide" id="s2-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
+<section class="slide" id="debrief-1-1" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Lab 1.1 debrief</div>
+  <h2>The finance lead decided the choices; the errors were simply removed</h2>
   <div class="cols cols-2">
-    <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
-    </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
+    <div class="card c-teal"><h4>Decided</h4><p class="small mb0">Months close in local time. Refunds count when they are paid. Both discounts, the seller's and the marketplace voucher, are deducted. Sales (lines) and cash (payments) are two metrics with two names.</p></div>
+    <div class="card c-coral"><h4>Removed</h4><p class="small mb0">Test orders. Cancelled orders in sales. Payments joined to order lines.</p></div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+  <aside class="notes"><p>Ask two participants to read their largest step and whether they filed it as a choice or an error. On the category side, refunds and cancelled orders were the two large steps; on the operations side, the join to lines was by far the largest.</p><p>These decisions are the input of Lab 1.3. Write them on the board and leave them there.</p></aside>
 </section>
 
-<section class="slide" id="s2-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
+<section class="slide" id="three-layers" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Layers</div>
+  <h2>Each layer has one job, so each mistake has one place to be fixed</h2>
   <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+    <div class="step c-teal"><b>Staging</b>one model per source table: types, names, local dates</div>
+    <div class="arrow">→</div><div class="step c-cyan"><b>Intermediate</b>joins and enrichment, many-to-one only</div>
+    <div class="arrow">→</div><div class="step c-purple"><b>Marts</b>one row per business event, at a stated grain</div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <p class="lead mt">Dashboards and metrics read the marts, never the raw extracts.</p>
+  <aside class="notes"><p>A short recap for those who took DEV-DAT-201: the same layers as the dimensional models there. What is new today is that metrics sit on top of the marts as code, not inside each dashboard.</p></aside>
+</section>
+
+<section class="slide" id="types-once" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Staging</div>
+  <h2>Fix types and dates once, at the edge</h2>
+  <pre class="code" data-file="models/staging/stg_orders.sql"><code class="language-sql">select
+  order_id,
+  cast(placed_at as timestamp)                                 as placed_at_utc,
+  cast(cast(placed_at as timestamp) + interval 3 hour as date) as order_date,
+  status,
+  is_test = '1'                                                as is_test
+from {{ source('raw', 'orders') }}</code></pre>
+  <div class="callout warn mt"><b>What goes wrong.</b> The extracts are text. Compared as text, <code>'10' &lt; '9'</code>, and a sum of text fails or, worse, casts differently in each dashboard.</div>
+  <aside class="notes"><p>This model is given in the lab's starting folder; participants write the other staging models in the same style. Point at the local date: it is computed once, here, and every later model uses it.</p></aside>
+</section>
+
+<section class="slide" id="grain-tested" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Grain</div>
+  <h2>State what one row is, then prove it with two tests</h2>
+  <pre class="code" data-file="models/marts/support.yml"><code class="language-yaml">models:
+  - name: fct_tickets
+    description: "Grain: one row per ticket of a real buyer. Spam stays, flagged."
+    columns:
+      - name: ticket_id
+        data_tests: [unique, not_null]</code></pre>
+  <p class="lead mt">If <code>ticket_id</code> is unique and never null, the model is at ticket grain, whatever its SQL says.</p>
+  <aside class="notes"><p>The support desk again, not the marketplace's marts: participants write those in the lab. Ask: where would a duplicate key come from? Answer: a join that is not many-to-one, which is the next slide.</p></aside>
+</section>
+
+<section class="slide" id="many-to-one" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Intermediate</div>
+  <h2>Every join in the intermediate layer must be many-to-one</h2>
+  <ul class="bullets">
+    <li>Each line has one order, one item and one seller: joining them keeps one row per line</li>
+    <li>Prove it: the joined model has exactly as many rows as the lines it started from</li>
+    <li>A join to payments or messages is one-to-many: it belongs in no enrichment model</li>
+  </ul>
+  <div class="callout tip mt"><b>Quick test.</b> <code>select count(*)</code> on the model and on its first input. Equal or wrong.</div>
+  <aside class="notes"><p>The row count check is one line in the lab. Common failure in the lab: joining items on the line's seller instead of the item, which duplicates rows for sellers with many items.</p></aside>
+</section>
+
+<section class="slide" id="ci-same-file" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Continuous integration</div>
+  <h2>The same workflow file runs on your computer and on every pull request</h2>
+  <div class="cols cols-2">
+    <pre class="code" data-file=".github/workflows/ci.yml"><code class="language-yaml">steps:
+  - run: python tools/gen_data.py data/raw --if-missing
+  - run: dbt build</code></pre>
+    <ul class="bullets">
+      <li><code>tools/ci_local.py</code> runs each <code>run:</code> line in order and stops at the first failure</li>
+      <li>It writes <code>ci-logs/latest.log</code>; read a failure from the bottom</li>
+      <li>A hosted service runs the same file when a pull request opens</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Show one failing run if time allows: break a test on purpose (a unique test on a non-unique column), run <code>ci_local.py</code>, read the log from the bottom, undo the break.</p></aside>
+</section>
+
+<section class="slide" id="review-gate" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Review</div>
+  <h2>A change reaches the main branch only after CI passes and someone else reads it</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>Branch</b>the author's change</div>
+    <div class="arrow">→</div><div class="step c-cyan"><b>CI</b>build and tests pass</div>
+    <div class="arrow">→</div><div class="step c-purple"><b>Review</b>a second person reads the diff</div>
+    <div class="arrow">→</div><div class="step c-amber"><b>Merge</b>by the reviewer, never by the author</div>
+  </div>
+  <aside class="notes"><p>Today the labs commit on a branch; Day 3 completes the loop with a reviewer who merges. In the labs the reviewer is a second git identity; in an organisation it is a second person.</p></aside>
+</section>
+
+<section class="slide" id="check-layers" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Where should the support desk remove test tickets?</h2>
+  <div class="quiz" data-type="single" data-lo="LO2">
+    <p class="lead">Three dashboards and two metrics read the desk's tickets.</p>
+    <div class="opts">
+      <div class="opt" data-ok>Once, in the mart every metric reads</div>
+      <div class="opt" data-why="Each dashboard would repeat the filter, and the next dashboard would forget it">In each dashboard's query</div>
+      <div class="opt" data-why="Staging keeps every source row so tests can compare with the source; removing rows there hides them from those tests">In the staging model, before any test sees them</div>
+      <div class="opt" data-why="A filter on every metric repeats the rule and lets a new metric miss it">In the filter of every metric</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A rule applied once, in the layer every consumer reads, cannot be forgotten by the next consumer.</div>
+  </div>
+  <aside class="notes"><p>Answer: once, in the mart. Ask why staging is not the place: tests that reconcile to the source compare with all its rows (Day 2).</p></aside>
 </section>
 
 <section class="slide lab" id="lab-1-2" data-auto="lab" data-lab="1.2">
-  <aside class="notes">REPLACE: what to watch for while participants work, the typical problems, and the fallback for anyone who did not finish an earlier lab</aside>
+  <aside class="notes"><p>AI-tutor: an assistant may explain a dbt error or a DuckDB function; participants write the models. Everyone starts from the same folder, so nobody depends on Lab 1.1.</p><p>Watch for missing casts and for joins that change the row count. A participant whose CI fails should read <code>ci-logs/latest.log</code> from the bottom before asking.</p></aside>
 </section>
 
 <!-- Session 3 -->
 
-<section class="slide section" id="s3" data-auto="section" data-session="3"></section>
+<section class="slide section" id="s3" data-auto="section" data-session="3" data-minutes="1"></section>
 
-<section class="slide" id="s3-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
+<section class="slide" id="define-once" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Metrics as code</div>
+  <h2>A metric defined once is a name every consumer can ask for</h2>
   <div class="cols cols-2">
     <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
+      <li>The definition lives in YAML beside the models, in version control</li>
+      <li>A dashboard, a notebook or a query tool asks for <code>tickets_resolved</code> by name</li>
+      <li>MetricFlow, the open-source engine of dbt's semantic layer, writes the SQL with the right joins</li>
     </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
+    <div class="card c-teal"><h4>What changes</h4><p class="small mb0">A change to the definition is one reviewed edit, and every consumer moves with it.</p></div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+  <aside class="notes"><p>Name the tools as examples: dbt Core with the DuckDB adapter, MetricFlow. Other semantic layers exist; the ideas carry over. In the lab, <code>tools/sl.py</code> hands requests to MetricFlow and adds access rules and a cache that MetricFlow does not have.</p></aside>
 </section>
 
-<section class="slide" id="s3-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
-  <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+<section class="slide" id="simple-metric" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Simple metrics</div>
+  <h2>A simple metric is an aggregation, an expression and a filter</h2>
+  <pre class="code" data-file="models/marts/support.yml"><code class="language-yaml">- name: fct_tickets
+  semantic_model:
+    enabled: true
+  metrics:
+  - name: tickets_resolved
+    type: simple
+    agg: count_distinct
+    expr: ticket_id
+    filter: "{{ Dimension('ticket__status') }} = 'resolved'"</code></pre>
+  <div class="callout warn mt"><b>What goes wrong.</b> A filter on <code>status</code> without its entity, <code>ticket__</code>: dbt parse refuses it and names the line.</div>
+  <aside class="notes"><p>The support desk's metric, not one of the lab's. The entity prefix is how the engine knows which semantic model the dimension comes from; it matters on Day 2 when there are several.</p></aside>
+</section>
+
+<section class="slide" id="four-types" data-lo="LO2" data-minutes="4">
+  <div class="kicker">Four types</div>
+  <h2>Ratio, derived and cumulative metrics are built from simple ones</h2>
+  <table class="t small">
+    <tr><th>Type</th><th>Desk example</th><th>March 2026</th></tr>
+    <tr><td>simple</td><td>tickets_opened; tickets_resolved</td><td>705; 610</td></tr>
+    <tr><td>ratio</td><td>tickets_resolved over tickets_opened</td><td>0.865</td></tr>
+    <tr><td>derived</td><td>backlog change: opened less resolved</td><td>+95</td></tr>
+    <tr><td>cumulative</td><td>tickets_opened, running total from 1 March</td><td>29, 48, 65 on 1 to 3 March</td></tr>
+  </table>
+  <p class="small mt">Synthetic; from <code>labs/_tools/slide_examples.py types</code>.</p>
+  <aside class="notes"><p>Ask what the ratio means: resolved in March over opened in March are two different sets of tickets. A ratio of two metrics with different dates needs a sentence in its decision note.</p></aside>
+</section>
+
+<section class="slide" id="ratio-of-sums" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Ratios</div>
+  <h2>A ratio metric divides two sums; it never averages ratios</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>Ratio of the sums</h4><p class="small mb0">Share of March's tickets resolved, all queues: <b>0.8667</b></p></div>
+    <div class="card c-coral"><h4>Average of three queue ratios</h4><p class="small mb0">The same share, averaged over queues: <b>0.8648</b></p></div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <p class="lead mt">Close here; far apart when one queue is much smaller than the others. Only the first can be grouped by any dimension and still add up.</p>
+  <aside class="notes"><p>Figures from <code>slide_examples.py types</code>. Ask: why is an average order value a ratio metric, not the average of a column? Leave the answer for the lab's "check yourself".</p></aside>
+</section>
+
+<section class="slide" id="cumulative" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Cumulative metrics</div>
+  <h2>A cumulative metric needs a window, or a grain to date, and a rule for coarser grains</h2>
+  <pre class="code" data-file="models/marts/support_metrics.yml"><code class="language-yaml">- name: tickets_opened_mtd
+  type: cumulative
+  input_metric: tickets_opened
+  grain_to_date: month
+  period_agg: last       # at a coarser grain: the last day's value</code></pre>
+  <aside class="notes"><p>Without <code>period_agg</code>, a query at a coarser grain than the day reports the first day's value (the default), which surprises everyone once. The lab's stretch asks participants to see it for themselves; do not show the output here.</p></aside>
+</section>
+
+<section class="slide" id="decision-note" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Decision notes</div>
+  <h2>Every metric carries a note a reviewer can approve without asking you</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li><b>Counts</b>: the rows and the amount</li>
+      <li><b>Excludes</b>: and where each exclusion is applied</li>
+      <li><b>Date</b>: which date, which clock</li>
+      <li><b>Decided by</b>: the owner, by role</li>
+      <li><b>Why</b>: one sentence</li>
+    </ul>
+    <div class="card c-purple"><h4>Desk example</h4><p class="small mb0">tickets_resolved counts real tickets with status resolved, by the local date of resolution; spam excluded by the metric's filter; decided by the support lead, because staffing plans in local days.</p></div>
+  </div>
+  <aside class="notes"><p>The note is the evidence for LO2 alongside passing tests. A reviewer reads the note and the YAML side by side and checks that they say the same thing.</p></aside>
+</section>
+
+<section class="slide" id="parse-validates" data-lo="LO2" data-minutes="2">
+  <div class="kicker">Feedback</div>
+  <h2>dbt parse validates the semantic manifest before anything runs</h2>
+  <ul class="bullets">
+    <li>A metric that names a missing measure or dimension fails at parse, with its line</li>
+    <li><code>python tools/sl.py query ... --explain</code> prints the SQL MetricFlow wrote</li>
+    <li>Read that SQL once: the joins and filters you no longer write by hand</li>
+  </ul>
+  <aside class="notes"><p>Run <code>dbt parse</code> on a broken metric once with the room and read the error aloud. The errors are precise; participants who read them fix the YAML in one try.</p></aside>
+</section>
+
+<section class="slide" id="check-types" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which type fits "share of tickets reopened within seven days"?</h2>
+  <div class="quiz" data-type="single" data-lo="LO2">
+    <p class="lead">The desk has simple metrics tickets_resolved and tickets_reopened_7d.</p>
+    <div class="opts">
+      <div class="opt" data-why="A simple metric aggregates one column; a share needs a numerator and a denominator">A simple metric with agg: average</div>
+      <div class="opt" data-why="A derived metric could divide too, but it cannot re-sum both parts at each grain the way a ratio does">A derived metric dividing two averages</div>
+      <div class="opt" data-why="A running total answers a different question: how many so far">A cumulative metric</div>
+      <div class="opt" data-ok>A ratio of tickets_reopened_7d to tickets_resolved</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A ratio divides the two sums at whatever grain is asked, so it stays right by queue, by day or by month.</div>
+  </div>
+  <aside class="notes"><p>Answer: the ratio. If anyone chose the derived metric, ask what it would show by queue if each part were already an average.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-1-3" data-auto="lab" data-lab="1.3">
-  <aside class="notes">REPLACE: what to watch for while participants work, the typical problems, and the fallback for anyone who did not finish an earlier lab</aside>
+  <aside class="notes"><p>AI-tutor. The finance lead's decisions from the Lab 1.1 debrief are the input: leave them on the board. Participants start from the reference of Lab 1.2.</p><p>Common failures: the entity prefix missing from a filter; counting orders on the lines table; the cumulative metric at month grain without <code>period_agg</code>. Let dbt parse name the problem before helping.</p></aside>
 </section>
 
 <!-- Session 4 -->
 
-<section class="slide section" id="s4" data-auto="section" data-session="4"></section>
+<section class="slide section" id="s4" data-auto="section" data-session="4" data-minutes="1"></section>
 
-<section class="slide" id="s4-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
-  <div class="cols cols-2">
-    <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
-    </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
+<section class="slide" id="grain-statement" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Grain</div>
+  <h2>Every fact table answers one question: what is one row?</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Tickets</h4><p class="small mb0">One row per ticket. Key: ticket_id.</p></div>
+    <div class="card c-cyan"><h4>Messages</h4><p class="small mb0">One row per message. Key: message_id. Several per ticket.</p></div>
+    <div class="card c-purple"><h4>Credits</h4><p class="small mb0">One row per goodwill credit. Key: ticket_id here: at most one per ticket.</p></div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+  <aside class="notes"><p>A grain statement has three parts: what one row is, the key that is unique at that grain, and the time column. The lab asks for a grain register with all three for every mart.</p></aside>
 </section>
 
-<section class="slide" id="s4-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
+<section class="slide" id="fan-out" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Fan-out</div>
+  <h2>A join to a finer grain repeats every amount once per matching row</h2>
+  <pre class="code s" data-file="terminal"><code class="language-text">credits at credit grain: 71 rows, total 2,180.58
+after joining messages:  178 rows, total 5,150.24  (2.36 times)</code></pre>
+  <p class="lead mt">Goodwill credits granted in March 2026: each credit was summed once per message on its ticket.</p>
+  <aside class="notes"><p>Real output of <code>labs/_tools/slide_examples.py fanout</code> on the synthetic desk data. The multiplier is not a constant: it is the average number of messages per credited ticket, so the error is different every month and nobody can correct it afterwards.</p></aside>
+</section>
+
+<section class="slide" id="chasm" data-lo="LO2" data-minutes="2">
+  <div class="kicker">Chasm</div>
+  <h2>Two facts joined through a shared key multiply each other</h2>
   <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+    <div class="step c-teal"><b>messages</b>several per ticket</div>
+    <div class="arrow">→</div><div class="step c-navy"><b>ticket</b>the shared key</div>
+    <div class="arrow">←</div><div class="step c-coral"><b>status changes</b>several per ticket</div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <p class="lead mt">Three messages and two status changes give six rows: both counts are wrong.</p>
+  <aside class="notes"><p>The chasm trap is the fan-out on both sides at once. The semantic layer avoids it by aggregating each fact at its own grain before joining, which is what MetricFlow does for metrics from different semantic models.</p></aside>
+</section>
+
+<section class="slide" id="fix-at-grain" data-lo="LO2" data-minutes="3">
+  <div class="kicker">The fix</div>
+  <h2>Model each fact at its own grain; aggregate before you join</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>Credits get their own model, one row per credit, with no join to messages</li>
+      <li>A metric on credits reads that model only</li>
+      <li>A question that mixes credits and messages joins the two aggregates by ticket or by day</li>
+    </ul>
+    <div class="callout warn"><b>What goes wrong.</b> Keeping the join "for a dimension": the dimension belongs on the ticket, reached many-to-one.</div>
+  </div>
+  <aside class="notes"><p>In the lab a model added last week for the operations page has the same problem with other tables. Let participants find it by counting rows; do not name it.</p></aside>
+</section>
+
+<section class="slide" id="grain-test" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Catching it</div>
+  <h2>A key test at the stated grain fails the moment a join fans out</h2>
+  <pre class="code s" data-file="terminal"><code class="language-text">grain test after the join: count(*) 357, count(distinct ticket_id) 144</code></pre>
+  <p class="lead mt">A model said to be one row per credit has 357 rows for 144 tickets. A <code>unique</code> test on its key fails in CI before anyone sees the figure.</p>
+  <aside class="notes"><p>Same script, all months. The point: the test is cheap and the figure it protects is expensive. Ask which test the lab's operations model was missing.</p></aside>
+</section>
+
+<section class="slide" id="time-spine" data-lo="LO2" data-minutes="4">
+  <div class="kicker">Calendars</div>
+  <h2>A day with no rows is not a day with zero, until a calendar says so</h2>
+  <div class="cols cols-2">
+    <table class="t small">
+      <tr><th>Local day</th><th>Credits, queue Q3</th></tr>
+      <tr><td>1 March</td><td>no row</td></tr>
+      <tr><td>2 March</td><td>no row</td></tr>
+      <tr><td>3 March</td><td>33.49</td></tr>
+      <tr><td>4 March</td><td>no row</td></tr>
+      <tr><td>5 March</td><td>41.71</td></tr>
+    </table>
+    <ul class="bullets">
+      <li>A chart draws a line straight across a missing day</li>
+      <li>A time spine is a table with one row per day</li>
+      <li>A metric joined to the spine returns every day; the empty ones still need a value</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Figures from <code>slide_examples.py spine</code>. In MetricFlow a simple metric can be joined to the time spine. How the empty days get their zero is part of the lab: participants check what the compiled artifact kept.</p></aside>
+</section>
+
+<section class="slide" id="local-time" data-lo="LO2" data-minutes="2">
+  <div class="kicker">Clocks</div>
+  <h2>The month a record falls in depends on the clock that closes it</h2>
+  <ul class="bullets">
+    <li>Timestamps arrive in UTC; the business works in local time, three hours ahead</li>
+    <li>Records in the last three hours of a UTC month belong to the next local month</li>
+    <li>Compute the local date once, in staging, and use it everywhere</li>
+  </ul>
+  <aside class="notes"><p>The desk's bridge moved by one ticket at this step; in other months and other data it moves by more, in either direction. Ask why the step can go either way: records move out at one end of the month and in at the other.</p></aside>
+</section>
+
+<section class="slide" id="read-artifact" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Trust, then verify</div>
+  <h2>Read what the tool compiled, not only what you wrote</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>dbt compiles the YAML into <code>target/semantic_manifest.json</code></li>
+      <li>MetricFlow reads only that file</li>
+      <li>A key that parses but does not arrive in the manifest changes nothing</li>
+    </ul>
+    <pre class="code" data-file="terminal"><code class="language-bash">python -c "import json; m = json.load(open('target/semantic_manifest.json')); print([x['name'] for x in m['metrics']])"</code></pre>
+  </div>
+  <aside class="notes"><p>The habit to build: after a change, find your metric in the compiled artifact and check every key you wrote. Do not say what participants will find in Lab 1.4; the debrief on Day 2 can.</p></aside>
+</section>
+
+<section class="slide" id="check-grain" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which change fixes the desk's credits total?</h2>
+  <div class="quiz" data-type="single" data-lo="LO2">
+    <p class="lead">A model joins credits to messages and sums the credit amount: 5,150.24 for March instead of 2,180.58.</p>
+    <div class="opts">
+      <div class="opt" data-why="A distinct sum also drops two different credits that happen to have the same amount">Replace sum(amount) with sum(distinct amount)</div>
+      <div class="opt" data-ok>Sum credits in a model at credit grain, with no join to messages</div>
+      <div class="opt" data-why="The multiplier differs month by month; dividing by an average gives another wrong figure">Divide the total by the average number of messages per ticket</div>
+      <div class="opt" data-why="The filter does not change how many times each credit is repeated">Add a filter on the month of the message</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The amount belongs to the credit. Summed at its own grain, each credit counts once; any dimension it needs comes from the ticket, many-to-one.</div>
+  </div>
+  <aside class="notes"><p>Answer: sum at credit grain. The distinct sum is the tempting wrong fix: show it fails when two credits have the same amount.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-1-4" data-auto="lab" data-lab="1.4">
-  <aside class="notes">REPLACE: what to watch for while participants work, the typical problems, and the fallback for anyone who did not finish an earlier lab</aside>
+  <aside class="notes"><p>AI-tutor. Participants start from the reference of Lab 1.3 with one model added. They find the fan-out by counting rows; do not name the model.</p><p>When they read the semantic manifest, let them find for themselves whether every key they wrote arrived. Fallback for anyone who did not finish Lab 1.3: the starting folder already has its reference.</p></aside>
 </section>
 
-<section class="slide" id="wrap-up">
+<section class="slide" id="wrap-up" data-minutes="2">
   <div class="kicker">Day 1 · wrap-up</div>
   <h2>Three things to keep</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>Remember</h4><p class="small mb0">REPLACE: one idea participants keep</p></div>
-    <div class="card c-coral"><h4>Remember</h4><p class="small mb0">REPLACE: one idea participants keep</p></div>
-    <div class="card c-purple"><h4>Remember</h4><p class="small mb0">REPLACE: one idea participants keep</p></div>
+    <div class="card c-teal"><h4>A bridge, one rule per step</h4><p class="small mb0">Every difference gets a cause, and each cause is a choice or an error.</p></div>
+    <div class="card c-coral"><h4>Metrics defined once</h4><p class="small mb0">As code, with a decision note, read by every consumer by name.</p></div>
+    <div class="card c-purple"><h4>Grain before sums</h4><p class="small mb0">State what one row is, test it, and never sum across a finer join.</p></div>
   </div>
+  <aside class="notes"><p>Ask each participant which of the three they will take back first. Unfinished labs can be finished at home: each starts from its own folder.</p></aside>
 </section>
 
-<section class="slide dark" id="next" data-label="Next">
+<section class="slide dark" id="next" data-label="Next" data-minutes="1">
   <div class="kicker">Next</div>
-  <h2>Day 2: REPLACE: the theme of this unit, in a few words</h2>
-  <p class="lead">REPLACE: what participants prepare before then; unfinished labs can be finished at home</p>
-  <aside class="notes">REPLACE: accounts, installs or reading participants need before the next unit</aside>
+  <h2>Day 2: tested metrics and the semantic model</h2>
+  <p class="lead">Before then (about 30 minutes): finish any lab of today, and write down one figure in your own work that two reports give differently, with the rule you think causes it.</p>
+  <aside class="notes"><p>The evening task is not marked; it opens Day 2's review. No new installs are needed.</p></aside>
 </section>

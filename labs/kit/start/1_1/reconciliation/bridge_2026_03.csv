@@ -1,0 +1,10 @@
+step,change,figure
+F0,finance dashboard as it runs,
+C1,stop deducting refunds,
+C2,keep cancelled orders,
+C3,stop deducting vouchers,
+C4,month by local time (this is the category dashboard),
+O2,"payments collected for the same orders, in place of line values",
+O3,keep test orders,
+O4,month by payment date,
+O5,join payments to order lines (this is the operations dashboard),

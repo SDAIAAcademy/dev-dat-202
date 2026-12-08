@@ -1,0 +1,65 @@
+<article class="lab" data-lab="1.4">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>A grain register for every mart, the fanned-out payments model replaced by one at payment grain with <code>cash_collected</code> on it, and refunds on the calendar so a day without refunds shows 0.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The course environment active; the lab's folder from the kit: the reference of Lab 1.3 plus <code>models/marts/fct_order_payments.sql</code>, added last week for the operations page</li>
+    <li>AI policy: <b>tutor</b></li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and count the payments model's rows <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">python labs/kit/lab.py start 1.4
+cd ../dd202-labs/1.4
+dbt build
+python tools/sqlrun.py -c "select count(*), count(distinct payment_id) from fct_order_payments"</code></pre>
+    <p>If the two counts differ, some payments appear more than once, and every sum over the model counts them more than once.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write the grain register <span class="min">5 min</span></h3>
+    <p>Fill <code>grain/grain_register.md</code>: for each mart, what one row is, the key that is unique at that grain, and its local time column. Then explain the fan-out in two or three sentences.</p>
+  </div>
+
+  <div class="step">
+    <h3>Replace the model with one at payment grain <span class="min">8 min</span></h3>
+    <p>Delete <code>fct_order_payments.sql</code> and its semantic model. Write <code>stg_payments</code> and <code>fct_payments</code> (real orders only, no join to lines), test <code>payment_id</code>, and move <code>cash_collected</code> onto it with <code>paid_date</code> as its time.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">dbt build
+python tools/sl.py query --metrics cash_collected --month 2026-03</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Put refunds on the calendar and read the semantic manifest <span class="min">8 min</span></h3>
+    <p>Query <code>refunds</code> by day for the first two weeks of January: days without refunds have no row. A simple metric with <code>join_to_timespine: true</code> gives every day a row. Then open <code>target/semantic_manifest.json</code> and find your metric: did every key you wrote arrive? Make <code>refunds_per_day</code> show 0, not an empty cell.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">python tools/sl.py query --metrics refunds --group-by metric_time__day --where "{{ TimeDimension('metric_time', 'day') }} between '2026-01-01' and '2026-01-14'"</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Run the check and commit <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">git add -A models grain
+git commit -m "Payments at payment grain; refunds on the calendar"
+python labs/kit/lab.py check 1.4     # in the course folder</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Explain why cash collected by category is the wrong question, and name the metric that answers what the category manager wants to know.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Which test would have stopped the fan-out before anyone saw the figure?</li>
+    <li>What does a daily chart draw on a day that has no row?</li>
+    <li>Why read the compiled artifact and not only the YAML you wrote?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference: <code>labs/solutions/1_4/</code>: <code>REMOVE.txt</code> deletes the fanned-out model; <code>fct_payments</code>, <code>refunds_on_calendar</code> (simple, joined to the spine) and <code>refunds_per_day</code> (derived, <code>coalesce(refunds_on_calendar, 0)</code>).</p>
+    <p>Finding to expect: dbt-core 1.12.8 accepts <code>fill_nulls_with: 0</code> on a simple metric and leaves it out of the semantic manifest (<code>"fill_nulls_with": null</code>), so the empty days stay empty. That is why the reference uses a derived metric. Let the room find it in the manifest; do not announce it. Recheck on each dbt upgrade: a later version may carry the key.</p>
+    <p>Traps: keeping the join to lines "for the category"; forgetting the test-order filter in <code>fct_payments</code> (the check compares cash with real orders only); querying the spine without a date filter (a row for every day of 2025 and 2026).</p>
+  </details>
+</article>

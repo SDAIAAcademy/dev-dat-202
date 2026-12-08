@@ -1,0 +1,22 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Raw extracts of the marketplace, read in place from CSV files under data/raw.
+    config:
+      meta:
+        external_location: "read_csv('data/raw/{name}.csv', header = true, all_varchar = true)"
+    tables:
+      - name: orders
+      - name: order_lines
+      - name: payments
+      - name: refunds
+      - name: items
+      - name: sellers
+      - name: buyers
+      - name: shipments
+        description: Capstone. One row per shipment attempt (UTC times; promised_on is a local date).
+      - name: returns
+        description: Capstone. One row per returned item, linked to its refund.
+      - name: payouts
+        description: Capstone. One row per seller and month paid out.

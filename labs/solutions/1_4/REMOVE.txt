@@ -1,0 +1,2 @@
+# Lab 1.4 replaces the fanned-out payments model with a model at payment grain.
+models/marts/fct_order_payments.sql

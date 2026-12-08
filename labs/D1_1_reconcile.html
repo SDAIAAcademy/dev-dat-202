@@ -1,0 +1,70 @@
+<article class="lab" data-lab="1.1">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>A bridge from the finance figure for March 2026 to the category and operations figures, one rule per step, and a short note that says which differences someone must decide and which are plain errors.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The course folder with its environment set up and active (the setup check of Day 1), and git</li>
+    <li>The lab's folder, written by the kit: the analytics repository as you inherit it, with the three old dashboard queries in <code>legacy/</code> and the marketplace's synthetic data in <code>data/raw/</code></li>
+    <li>AI policy: <b>off</b> for this whole lab. The bridge is the evidence that you can read SQL rules yourself</li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and run the three old queries <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">python labs/kit/lab.py start 1.1
+cd ../dd202-labs/1.1
+python tools/sqlrun.py legacy/finance_net_revenue.sql
+python tools/sqlrun.py legacy/category_net_revenue.sql
+python tools/sqlrun.py legacy/operations_net_revenue.sql</code></pre>
+    <p>Write down the three figures for March 2026. They come from the same orders, so every difference has a cause in the SQL.</p>
+  </div>
+
+  <div class="step">
+    <h3>List every rule on which the queries differ <span class="min">7 min</span></h3>
+    <p>Read the three files side by side. For each, note: which rows count (test orders, cancelled orders), which amount (lines or payments; which discounts; refunds or not), which clock decides the month (UTC or local time, order or payment or refund date), and which joins it makes.</p>
+  </div>
+
+  <div class="step">
+    <h3>Build the bridge, one rule per step <span class="min">13 min</span></h3>
+    <p>Open <code>reconciliation/bridge_2026_03.csv</code>. Its steps start at the finance figure (F0) and change one rule at a time until the category figure (C4) and then the operations figure (O5). Write a query for each step in <code>reconciliation/bridge_2026_03.sql</code> and fill in the figure column.</p>
+    <pre class="code" data-file="reconciliation/bridge_2026_03.sql"><code class="language-sql">-- a step: the finance rules, with ONE rule changed
+select sum(l.qty::int * l.unit_price::decimal(18,2) - ...)
+from raw_orders o join raw_order_lines l on l.order_id = o.order_id
+where o.is_test = '0'                   -- unchanged
+  and strftime(o.placed_at::timestamp, '%Y-%m') = '2026-03'</code></pre>
+    <p>If your C4 does not equal the category query's March figure, one of your steps changed two rules or none. Go back to the step where the gap opens.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write the bridge note: choices and errors <span class="min">6 min</span></h3>
+    <p>Fill in <code>reconciliation/bridge_note.md</code> for the three readers. Name the rules that move each dashboard away from finance, the largest first, then sort the rules into two lists: choices of definition (a role must decide) and errors (nobody would choose them).</p>
+  </div>
+
+  <div class="step">
+    <h3>Run the check and commit <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">python labs/kit/lab.py check 1.1     # in the course folder, a second terminal
+git add reconciliation
+git commit -m "Bridge the three March figures, one rule per step"</code></pre>
+    <p>The check recomputes every step from your seed's data and says which steps match. It never prints the expected figure.</p>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Name the one rule you would ask the finance lead to decide first, and say why in two sentences.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Which single step of your bridge is the largest, and is it a choice or an error?</li>
+    <li>Why can the local-time step move the figure either up or down?</li>
+    <li>Which of the three figures could be right for a question nobody asked it?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference: <code>labs/solutions/1_1/reconciliation/</code>, the bridge for seed 202 and the note. With a trainer's seed (<code>DD202_SEED</code>) the figures move but the order of the steps and their signs stay: refunds and cancelled orders are the two large category steps; on the operations side, payments include VAT and shipping, and the join to order lines multiplies every payment by the number of lines of its order, which is by far the largest step.</p>
+    <p>Traps: changing two rules in one step (the bridge then "works" but explains nothing); treating the local-time step as an error (it is a choice, and local time is the business's clock); calling the operations figure wrong as a whole, when payments are a legitimate metric with another name. Keep the assistant closed: this lab is graded AI-off.</p>
+  </details>
+</article>
