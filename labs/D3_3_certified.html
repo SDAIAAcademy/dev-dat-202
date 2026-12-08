@@ -1,0 +1,63 @@
+<article class="lab" data-lab="3.3">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>CI green again for the right reason: the operations dashboard certified with metrics only, its unreviewed query moved to an exploratory page with an owner and a review date, and every dashboard in a register.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The course environment active; the lab's folder from the kit (the reference of Lab 3.2, an operations role added by the course, and <code>dashboards/operations.yml</code>, copied from the old operations page and marked certified)</li>
+    <li>AI policy: <b>tutor</b></li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab, run CI and read the failure <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">python labs/kit/lab.py start 3.3
+cd ../dd202-labs/3.3
+dbt build
+python tools/ci_local.py</code></pre>
+    <p>The lint step fails and names two tiles. Read <code>ci-logs/latest.log</code> from the bottom.</p>
+  </div>
+
+  <div class="step">
+    <h3>Read the two SQL tiles: which is an error, which a question <span class="min">7 min</span></h3>
+    <p>One tile computes a figure the semantic layer already has, and computes it wrongly: name the trap. The other asks a question nobody has defined as a metric yet. They need different fixes.</p>
+  </div>
+
+  <div class="step">
+    <h3>Replace the cash tile with cash_collected <span class="min">7 min</span></h3>
+    <p>Group it by month and payment method. Render and compare with <code>python tools/sl.py query --metrics cash_collected --group-by metric_time__month</code>.</p>
+  </div>
+
+  <div class="step">
+    <h3>Move lines per order to an exploratory page <span class="min">7 min</span></h3>
+    <p>A new file, <code>status: exploratory</code>, the operations lead as owner and a <code>review_by</code> date by which the tile is made a metric or removed. Render: the page carries a banner, and the site's index lists certified dashboards only.</p>
+  </div>
+
+  <div class="step">
+    <h3>Register the dashboards, run CI, commit <span class="min">10 min</span></h3>
+    <p>Fill <code>certification/register.md</code>: status, owner, role, review date and why, for every dashboard. Then:</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">python tools/ci_local.py
+git add -A
+git commit -m "Certify operations properly; exploratory page for lines per order"
+python labs/kit/lab.py check 3.3     # in the course folder</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Turn lines per order into a metric and say which dashboard the tile moves to.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Why did the page reach "certified" before this lab, and what stops that now?</li>
+    <li>What does a reader of an exploratory page need to know before using a figure from it?</li>
+    <li>Who may move a tile from exploratory to certified?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference: <code>labs/solutions/3_3/</code>. The cash tile joins payments to order lines: Lab 1.4's fan-out, back on a trusted page. Lines per order is a fair question with no agreed definition (cancelled orders? lines or units?), so it belongs on an exploratory page until the operations lead decides.</p>
+    <p>Traps: fixing CI by changing <code>status</code> to exploratory for the whole page (CI passes, the operations team loses its certified page); deleting the lines-per-order tile without asking its owner; a review date with no owner.</p>
+  </details>
+</article>

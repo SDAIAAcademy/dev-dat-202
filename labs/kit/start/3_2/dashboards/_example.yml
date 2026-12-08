@@ -1,0 +1,11 @@
+# An example (files starting with _ are not rendered). Copy it to finance.yml and
+# category_books.yml and write the tiles the lab page asks for.
+dashboard: _example
+title: Example
+status: certified
+owner: the finance lead
+role: finance_analyst
+tiles:
+  - title: Net sales by month
+    metrics: [net_sales]
+    group_by: [metric_time__month]

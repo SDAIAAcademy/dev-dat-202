@@ -1,0 +1,16 @@
+# Exploratory: lines per order is not a metric yet. Its own SQL stays here, labelled, until the
+# operations lead decides whether it becomes a metric (then the tile moves to operations.yml)
+# or is removed.
+dashboard: operations_explore
+title: Operations, exploratory
+status: exploratory
+owner: the operations lead
+role: operations_analyst
+review_by: 2026-09-30
+tiles:
+  - title: Lines per order by zone
+    sql: |
+      select o.zone, count(*) * 1.0 / count(distinct o.order_id) as lines_per_order
+      from main.fct_order_lines l join main.fct_orders o on o.order_id = l.order_id
+      where o.status <> 'cancelled'
+      group by 1 order by 1

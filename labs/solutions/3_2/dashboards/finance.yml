@@ -1,0 +1,19 @@
+dashboard: finance
+title: Finance, monthly
+status: certified
+owner: the finance lead
+role: finance_analyst
+tiles:
+  - title: Net revenue by month
+    metrics: [net_sales, refunds, net_revenue]
+    group_by: [metric_time__month]
+  - title: Net sales by category, March 2026
+    metrics: [net_sales]
+    group_by: [metric_time__month, order_line__category]
+    where: ["{{ TimeDimension('metric_time', 'month') }} = '2026-03-01'"]
+  - title: Average order value and refund rate by month
+    metrics: [average_order_value, refund_rate]
+    group_by: [metric_time__month]
+  - title: Commission by month
+    metrics: [commission]
+    group_by: [metric_time__month]

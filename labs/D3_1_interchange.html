@@ -1,0 +1,64 @@
+<article class="lab" data-lab="3.1">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>March net sales recomputed from the interchange document alone, the literal reading of net revenue compared with the semantic layer, and a table that says, metric by metric, what another tool reading the document would get right and what it would lose.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The course environment active; the lab's folder from the kit (the reference of Day 2 and <code>interchange/</code>)</li>
+    <li>This lab is an addition to the catalog's lab lines: it serves the topic "open interchange specifications and portability"</li>
+    <li>The open specification's state on the day this course was written: Apache Ossie, incubating at the Apache Software Foundation, core specification at version 0.3.0.dev0, a flat document of version, name, datasets, relationships and metrics</li>
+    <li>AI policy: <b>tutor</b></li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and open the interchange document <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">python labs/kit/lab.py start 3.1
+cd ../dd202-labs/3.1
+dbt build</code></pre>
+    <p>dbt writes <code>target/osi_document.json</code> at every parse: open it in your editor. Read the warning dbt printed about one metric, and the document's <code>version</code>.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write March net sales from the document alone <span class="min">10 min</span></h3>
+    <p>Pretend you are a tool that has never seen this project: use only the datasets, their sources, the relationships and the metric's expression. The expression names something that is not a column of its dataset; the relationships say how to reach it.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">python tools/sqlrun.py interchange/net_sales_2026_03.sql
+python tools/sl.py query --metrics net_sales --month 2026-03</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Compute net revenue the literal way and compare <span class="min">6 min</span></h3>
+    <p>Write <code>interchange/net_revenue_naive.sql</code>: the document's net revenue expression, as written, in one query over the joined datasets. Compare it with <code>sl.py</code>'s March net revenue and say which rule the literal reading lost.</p>
+  </div>
+
+  <div class="step">
+    <h3>Fill the portability table <span class="min">9 min</span></h3>
+    <p>One row per metric in <code>interchange/portability.md</code>, then what the document does not carry at all (look for the fields you classified in Day 2), and its version against the specification's.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write the recommendation and commit <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">git add interchange
+git commit -m "What the interchange document carries, and what it loses"
+python labs/kit/lab.py check 3.1     # in the course folder</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Rewrite the document's <code>net_sales</code> in the specification's flat shape by hand.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Which metric would another tool show under the right name with the wrong figure?</li>
+    <li>What would a tool reading the document do with a buyer's e-mail?</li>
+    <li>What must be true before the finance lead lets another tool read definitions from this file?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference: <code>labs/solutions/3_1/interchange/</code>. Findings on dbt-core 1.12.8: the document's version is 0.1.1 with a <code>semantic_model</code> list, not the specification's current flat draft; <code>order__status</code> is MetricFlow's name, not a column; the cumulative metric is exported with net sales' expression (dbt warns at parse); <code>refunds_per_day</code> loses its calendar; classifications, owners and the access rules are absent, and the personal fields of <code>dim_buyers</code> are exported as ordinary dimensions.</p>
+    <p>Do not call the export conformant to the specification: it is an early version of the format. Both the specification and the export are moving; recheck the versions before each delivery (the change note marks interchange specifications perishable).</p>
+  </details>
+</article>

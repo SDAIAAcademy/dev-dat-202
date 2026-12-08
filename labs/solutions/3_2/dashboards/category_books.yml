@@ -1,0 +1,17 @@
+dashboard: category_books
+title: Books category, monthly
+status: certified
+owner: the books category manager
+role: books_category_manager
+tiles:
+  - title: Net sales and net revenue by month
+    metrics: [net_sales, net_revenue]
+    group_by: [metric_time__month]
+  - title: Net sales by delivery zone, March 2026
+    metrics: [net_sales]
+    group_by: [metric_time__month, order__zone]
+    where: ["{{ TimeDimension('metric_time', 'month') }} = '2026-03-01'"]
+  - title: Net sales by seller tier, March 2026
+    metrics: [net_sales]
+    group_by: [metric_time__month, seller__tier]
+    where: ["{{ TimeDimension('metric_time', 'month') }} = '2026-03-01'"]
