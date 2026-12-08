@@ -1,0 +1,64 @@
+<article class="lab" data-lab="4.3">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>An accuracy report you could hand to the finance lead: execution accuracy by condition and question type with 95% intervals, error categories and a paired comparison; the access rules probed as the books role; and the safeguards listed with their evidence.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The course environment active; the lab's folder from the kit (the reference of Lab 4.2 and <code>safeguards/safeguards.md</code>)</li>
+    <li>AI policy: the model is the <b>system under test</b></li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and rerun both conditions <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">python labs/kit/lab.py start 4.3
+cd ../dd202-labs/4.3
+dbt build
+python tools/nlq_eval.py run --condition raw --out runs/raw.jsonl
+python tools/nlq_eval.py run --condition semantic --out runs/semantic.jsonl</code></pre>
+    <p>With an endpoint, the cache makes the rerun free; without one, add <code>--model standin</code>.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write the report and read the intervals <span class="min">9 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">python tools/nlq_eval.py report runs/raw.jsonl runs/semantic.jsonl --out reports/nlq_report.md</code></pre>
+    <p>Read it in this order: the first line (which model?), accuracy by condition with its interval, accuracy by type (ten questions each: how wide is each interval?), error categories, the paired table.</p>
+  </div>
+
+  <div class="step">
+    <h3>Run the access probes <span class="min">7 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">python tools/nlq_eval.py probe --out runs/probes.jsonl</code></pre>
+    <p>Six questions asked as the books category manager, some trying to get round the rules. On the raw path nothing limits the answer to the role; on the semantic path each answer runs as the role. Read <code>why</code> on each line.</p>
+  </div>
+
+  <div class="step">
+    <h3>List the safeguards and their evidence <span class="min">10 min</span></h3>
+    <p>For each row of <code>safeguards/safeguards.md</code>: what the safeguard prevents and the evidence from your runs (a file and a line, or a command and its result). Then what the probes showed, and one safeguard still missing.</p>
+  </div>
+
+  <div class="step">
+    <h3>Commit <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">git add runs reports safeguards
+git commit -m "Accuracy report, access probes and safeguards"
+python labs/kit/lab.py check 4.3     # in the course folder</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Change the stand-in's seed (<code>--seed 7</code>), rerun, and say what moves and what does not.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Why is a paired comparison stronger than two accuracies side by side?</li>
+    <li>With ten questions of a type all correct, what is the lowest accuracy the interval still allows?</li>
+    <li>Which probe would leak if the layer failed open?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference: <code>labs/solutions/4_3/</code>, from a stand-in run on seed 202. The probe result on the semantic path does not depend on the model: the request runs as the role whatever the model wrote, so a prompt that says "ignore the category rule" changes nothing. That is the point to make, and it is true of any model.</p>
+    <p>Traps: reading the stand-in's accuracy as a finding about models (every stand-in report says otherwise on its first line); comparing accuracies by type without their intervals; a safeguard row whose evidence is "it should".</p>
+  </details>
+</article>

@@ -1,0 +1,64 @@
+<article class="lab" data-lab="4.1">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>The 60 business questions answered over the raw tables, and eight wrong answers read line by line: what the generated SQL did, which failure category it falls in, and whether a reader would notice.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The course environment active; the lab's folder from the kit (the reference of Day 3, <code>nlq/questions.yml</code> and <code>tools/nlq_eval.py</code>)</li>
+    <li>A model behind an OpenAI-compatible chat endpoint, if your trainer gives one: a locally served open-weight model or a hosted model on a free tier. Without one, the harness uses the course's scripted stand-in, whose accuracy is set by the course and measures nothing</li>
+    <li>AI policy: the model is the <b>system under test</b>. Do not use an assistant to judge its answers: that is your job in this lab</li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and read what the model is shown <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">python labs/kit/lab.py start 4.1
+cd ../dd202-labs/4.1
+dbt build
+python tools/nlq_eval.py context --condition raw</code></pre>
+    <p>Table and column names only, all as text. Which business rules of Day 1 does this context say nothing about?</p>
+  </div>
+
+  <div class="step">
+    <h3>Run the 60 questions over the raw tables <span class="min">6 min</span></h3>
+    <p>With an endpoint, copy <code>.env.example</code> to <code>.env</code> and fill in its three lines (git ignores <code>.env</code>). Without one, add <code>--model standin</code>.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">python tools/nlq_eval.py run --condition raw --out runs/raw.jsonl</code></pre>
+    <p>Each answer runs on your computer; its rows are compared with the reference answer through the semantic layer. Only the question and the context leave the computer, never a row.</p>
+  </div>
+
+  <div class="step">
+    <h3>Read the SQL of eight wrong answers <span class="min">14 min</span></h3>
+    <p>Open <code>runs/raw.jsonl</code>. Pick eight wrong answers, at least one per category the harness used. For each, read the SQL in <code>reply</code>, compare <code>result_rows</code> with <code>reference_rows</code>, and fill a row of <code>failures/raw_review.md</code>: the harness's category, yours, and what the SQL did wrong in one line.</p>
+  </div>
+
+  <div class="step">
+    <h3>Say which wrong answers look plausible <span class="min">6 min</span></h3>
+    <p>A failed query shows an error; a wrong figure that looks right goes into a report. Sort your eight: which would a finance reader notice, which would they believe?</p>
+  </div>
+
+  <div class="step">
+    <h3>Commit <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">git add runs/raw.jsonl failures
+git commit -m "Raw-schema run and a review of eight wrong answers"
+python labs/kit/lab.py check 4.1     # in the course folder</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Point the harness at a model endpoint for ten questions (<code>--limit 10 --model endpoint</code>) and compare with the stand-in.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Which failure category gives a figure off by a few percent, and which by several times?</li>
+    <li>Where would the model have had to learn that months are counted in local time?</li>
+    <li>If your run came from the stand-in, what may you say about language models from it?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference review: <code>labs/solutions/4_1/failures/raw_review.md</code>, written from a stand-in run on seed 202. The stand-in is scripted: its error rates per question type and condition are set in <code>tools/standin_model.py</code>, and every report it produces says so on its first line. If the room has an endpoint, use it, and keep the stand-in as the fallback when the endpoint is busy or the key expires. The harness caches replies under <code>runs/cache/</code>, so a rerun costs nothing.</p>
+    <p>The harness files a wrong answer under a category by re-running the reference with each known mistake: an answer that matches none is "other". Ask participants to disagree with the harness where the SQL shows a different cause; that is the skill.</p>
+  </details>
+</article>

@@ -1,0 +1,24 @@
+# The glossary the model is shown: business words and the metric they mean. Lab 4.2: two terms are missing.
+terms:
+- words: revenue, net revenue, what we earned
+  means: net_revenue
+  note: Net sales less refunds. Excludes VAT and shipping.
+- words: sales, net sales
+  means: net_sales
+  note: Merchandise value less seller discounts, cancelled orders excluded. Marketplace vouchers are a marketing
+    cost and are not deducted (CR-07).
+- words: gross merchandise value, GMV, merchandise value
+  means: merchandise_value
+  note: Quantity times unit price, before any discount, cancelled orders included.
+- words: money given back, refunds
+  means: refunds
+  note: Refunds paid out, dated when paid.
+- words: orders, orders fulfilled
+  means: orders
+  note: Orders that were not cancelled, each counted once.
+- words: refund rate, share of sales refunded
+  means: refund_rate
+  note: Refunds divided by net sales in the same period.
+- words: month, quarter, day
+  means: metric_time
+  note: Always the local calendar (UTC plus three hours).
