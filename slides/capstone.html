@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="deck" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capstone · Capstone: a new subject area, its evaluation and its memo · Analytics Engineering and Semantic Layers</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="capstone.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<div class="deck" data-course="Analytics Engineering and Semantic Layers" data-track="ai-engineering" data-day="Capstone">
+<section class="slide title" id="title" data-auto="title" data-label="Welcome" data-n="1">
+  <div class="kicker">SDAIA Academy · Analytics Engineering and Semantic Layers</div>
+  <h1>Capstone: a new subject area, its evaluation and its memo</h1>
+  <p class="lead mt">Capstone: The supervised check first; then final preparation, and for each participant a ten-minute review: five minutes defending the memo, five minutes changing a metric the assessor names</p>
+  <div class="meta"><span class="track">AI Engineering Track</span><span>4 teaching days + capstone day</span><span>10 min talk and demo · 0 min Q&amp;A</span><span>DEV-DAT-202</span></div>
+  <aside class="notes"><p>Today is the participants'. Keep your own talking to the opening, the reviews and the close. Before anyone arrives: the supervised check ready on every laptop with assistants and network off; a clone of each capstone repository on the trainer's laptop with its CI run once; and the metric each participant will be asked to change, chosen from the trainer's pack, which is kept off the public repository.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-label="Agenda" data-n="2">
+  <div class="kicker">Capstone day</div>
+  <h2>How the day runs</h2>
+  <div class="agenda">
+    <div class="item now"><div><b>Opening</b><small>the rubric and the review format</small></div></div>
+    <div class="item"><div><b>Supervised check</b><small>assistant off: metric SQL with fan-out traps</small></div></div>
+    <div class="item"><div><b>Final preparation</b><small>CI green, dashboard merged, memo final</small></div></div>
+    <div class="item"><div><b>Reviews</b><small>five minutes on the memo, five changing a named metric</small></div></div>
+    <div class="item"><div><b>Peer review, trainer review, follow-up</b><small>what the repositories showed and the task after the course</small></div></div>
+  </div>
+  <aside class="notes"><p>Minutes for a cohort of 12. Assessment, 120: the supervised check 60, and the live metric change 5 × 12 = 60. Capstone, 360: opening 15, final preparation 150, memo defence 5 × 12 = 60, changeovers 1 × 12 = 12, peer review 50, trainer review 48, follow-up brief 25. Take breaks between blocks, not inside them.</p></aside>
+</section>
+
+<section class="slide" id="rubric" data-label="The rubric" data-n="3">
+  <div class="kicker">How the capstone is scored · 50% of the course</div>
+  <h2>The rubric</h2>
+  <div class="bars">
+    <div class="row"><span>Metrics as code, tests, planted problems</span><div class="bar c-teal" style="--w:100%"></div><span class="val">25%</span></div>
+    <div class="row"><span>Semantic model and access</span><div class="bar c-cyan" style="--w:80%"></div><span class="val">20%</span></div>
+    <div class="row"><span>Dashboard through review</span><div class="bar c-coral" style="--w:60%"></div><span class="val">15%</span></div>
+    <div class="row"><span>Querying evaluation</span><div class="bar c-purple" style="--w:80%"></div><span class="val">20%</span></div>
+    <div class="row"><span>Decision memo and live review</span><div class="bar c-amber" style="--w:80%"></div><span class="val">20%</span></div>
+  </div>
+  <aside class="notes"><p>The full wording of each criterion is in the README. Course weights, from the catalog: supervised check 20%, graded labs 30%, capstone repository and decision memo 50%. Passing: 70% overall and at least 60% on both the check and the capstone.</p></aside>
+</section>
+
+<section class="slide" id="format" data-label="The review" data-n="4">
+  <div class="kicker">The ten-minute review</div>
+  <h2>Five minutes defending the memo, then five changing a metric the assessor names</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>1 · The memo</h4><p class="small mb0">Your tolerance, your routes and their upper bounds, who may change what.</p></div>
+    <div class="card c-cyan"><h4>2 · The change</h4><p class="small mb0">The assessor names a metric and a new rule. You edit it on a branch and update its tests.</p></div>
+    <div class="card c-coral"><h4>3 · The trace</h4><p class="small mb0">You render, show every dashboard figure that moved, and say why.</p></div>
+  </div>
+  <div class="callout note mt"><b>AI-full, defended live.</b> Any assistant was allowed in the capstone; in the review you explain any line of your repository, including the ones an assistant wrote.</div>
+  <aside class="notes"><p>The change cards are in the trainer's pack and are never shown in advance. A change that does not finish in five minutes can still score if the right definition is edited and the participant names every figure it will move. The CI and evaluation logs in the repository are the other half of the authenticity evidence.</p></aside>
+</section>
+
+<section class="slide dark" id="supervised-check" data-label="Supervised check" data-n="5">
+  <div class="kicker">Supervised check · assistant off</div>
+  <h1>60 minutes: write and debug metric SQL</h1>
+  <div class="timer" data-minutes="60"></div>
+  <p class="lead">A small synthetic subject you have not seen, queries with fan-out traps to find and fix, and metrics to write from their definitions.</p>
+  <aside class="notes"><p>Assistants closed and network off; the lab environment and DuckDB only. Press T to start the timer and collect the files when it ends. 20% of the course; passing needs at least 60% on it. The paper and its key are not written yet (see the README); until they are, this slide marks the slot only. Its subject must differ from the three capstone areas.</p></aside>
+</section>
+
+<section class="slide dark" id="final-prep" data-label="Final preparation" data-n="6">
+  <div class="kicker">Before the first review</div>
+  <h1>Final preparation · 150 minutes</h1>
+  <div class="timer" data-minutes="150"></div>
+  <p class="lead">CI green on main, the dashboard merged by a reviewer, the evaluation report and the memo committed.</p>
+  <aside class="notes"><p>Press T to start. Walk the room: every repository public, its history kept (no squashed or rewritten history), CI logs and evaluation runs committed, a model id or the word stand-in on the report's first line, no key or <code>.env</code> committed, no personal field in the model's context. Pull each repository again at the end of the block.</p></aside>
+</section>
+
+<section class="slide order" id="running-order" data-label="Running order" data-read="scaled" data-n="7">
+  <div class="kicker">Running order</div>
+  <h2>Who is reviewed when</h2>
+  <table class="t small">
+    <tr><th>#</th><th>Participant</th><th>Area</th><th>#</th><th>Participant</th><th>Area</th></tr>
+    <tr><td>1</td><td><input placeholder="label"></td><td><input placeholder="area"></td><td>7</td><td><input placeholder="label"></td><td><input placeholder="area"></td></tr>
+    <tr><td>2</td><td><input placeholder="label"></td><td><input placeholder="area"></td><td>8</td><td><input placeholder="label"></td><td><input placeholder="area"></td></tr>
+    <tr><td>3</td><td><input placeholder="label"></td><td><input placeholder="area"></td><td>9</td><td><input placeholder="label"></td><td><input placeholder="area"></td></tr>
+    <tr><td>4</td><td><input placeholder="label"></td><td><input placeholder="area"></td><td>10</td><td><input placeholder="label"></td><td><input placeholder="area"></td></tr>
+    <tr><td>5</td><td><input placeholder="label"></td><td><input placeholder="area"></td><td>11</td><td><input placeholder="label"></td><td><input placeholder="area"></td></tr>
+    <tr><td>6</td><td><input placeholder="label"></td><td><input placeholder="area"></td><td>12</td><td><input placeholder="label"></td><td><input placeholder="area"></td></tr>
+  </table>
+  <aside class="notes">Type the participants in at the start; the fields can be edited live and are not saved, so keep the list in your notes too.</aside>
+</section>
+
+<section class="slide dark presenting" id="now-presenting" data-label="Now reviewing" data-n="8">
+  <div class="kicker center">Now reviewing</div>
+  <div class="center"><input placeholder="Participant · area"></div>
+  <div class="timers mt">
+    <div><h3>The memo</h3><div class="timer" data-minutes="5"></div></div>
+    <div><h3>The metric change</h3><div class="timer" data-minutes="5"></div></div>
+  </div>
+  <aside class="notes">Type the participant and press T for the memo timer. At five minutes, read the change card aloud and start the second timer. Then one minute to change over. Reuse this slide for every participant.</aside>
+</section>
+
+<section class="slide" id="peer-review" data-label="Peer review" data-n="9">
+  <div class="kicker">Peer review · 50 minutes</div>
+  <h2>Clone a classmate's repository, run its CI, and read its memo against its evidence</h2>
+  <ul class="bullets">
+    <li>Clone the repository of the participant after you in the running order</li>
+    <li>Run its local CI and one evaluation report from a fresh clone</li>
+    <li>Check each route in the memo against the report's intervals</li>
+    <li>Write one strength, one question and one suggestion as an issue on their repository</li>
+  </ul>
+  <aside class="notes"><p>Pairs follow the running order: 1 reviews 2, and so on, 12 reviews 1. The issue stays on the repository as evidence of the review.</p></aside>
+</section>
+
+<section class="slide" id="review" data-label="Trainer review" data-n="10">
+  <div class="kicker">Trainer review</div>
+  <h2>What the repositories showed</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Strongest patterns</h4><p class="small mb0">What several repositories got right.</p></div>
+    <div class="card c-coral"><h4>Common gaps</h4><p class="small mb0">What most repositories would fix next.</p></div>
+    <div class="card c-purple"><h4>One surprise</h4><p class="small mb0">Something nobody expected.</p></div>
+  </div>
+  <aside class="notes">Fill these in from your scoring notes during the last break. Name repositories for strengths; keep gaps anonymous.</aside>
+</section>
+
+<section class="slide" id="follow-up" data-label="The follow-up task" data-n="11">
+  <div class="kicker">Follow-up task · within two weeks</div>
+  <h2>One change request, through review</h2>
+  <ul class="bullets">
+    <li>The trainer opens an issue on your repository with a change request from a named role</li>
+    <li>You carry it through a pull request: one edit, tests updated, every moved figure shown</li>
+    <li>A classmate reviews and merges it; you rerun the evaluation if the change touches it</li>
+    <li>About an hour; the issue, the pull request and the CI logs are the record</li>
+  </ul>
+  <aside class="notes"><p>This is the tracked follow-up task of the course plan (60 minutes of guided self-study). Check the dates of the pull request and the merge.</p></aside>
+</section>
+
+<section class="slide" id="what-next" data-label="After the course" data-n="12">
+  <div class="kicker">After the course</div>
+  <h2>Keep going</h2>
+  <ul class="bullets">
+    <li><b>Your repository stays yours:</b> keep CI green and every definition changed through review</li>
+    <li><b>Next Academy courses:</b> DEV-DAT-204 Data Quality, Contracts and Observability; DEV-DAT-301 Data Modelling: Conceptual to Semantic</li>
+  </ul>
+</section>
+
+<section class="slide dark" id="thanks" data-label="Thank you" data-n="13">
+  <div class="kicker">SDAIA Academy</div>
+  <h1>Thank you</h1>
+  <p class="lead">Analytics Engineering and Semantic Layers</p>
+</section>
+</div>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T18:47:58Z","version":"2027.1.1","commit":"474aa00"},"course":{"id":"dev-dat-202","code":"DEV-DAT-202","title":"Analytics Engineering and Semantic Layers","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/dev-dat-202/","repo":"SDAIAAcademy/dev-dat-202","home":"../index.html"},"deck":{"id":"capstone","kind":"capstone","day":5,"label":"Capstone","title":"Capstone: a new subject area, its evaluation and its memo","prev":"day4.html","next":null,"md":"capstone.md","alt":{}},"sessions":[],"slides":[{"id":"title","n":1,"title":"Capstone: a new subject area, its evaluation and its memo","kind":"title","session":0,"hash":"97cf09ad","md":"#### [capstone#title] Capstone: a new subject area, its evaluation and its memo\n\n*SDAIA Academy · Analytics Engineering and Semantic Layers*\n\nCapstone: The supervised check first; then final preparation, and for each participant a ten-minute review: five minutes defending the memo, five minutes changing a metric the assessor names\n\nAI Engineering Track · 4 teaching days + capstone day · 10 min talk and demo · 0 min Q&A · DEV-DAT-202","notes":"Today is the participants'. Keep your own talking to the opening, the reviews and the close. Before anyone arrives: the supervised check ready on every laptop with assistants and network off; a clone of each capstone repository on the trainer's laptop with its CI run once; and the metric each participant will be asked to change, chosen from the trainer's pack, which is kept off the public repository.","minutes":null,"lo":[]},{"id":"agenda","n":2,"title":"How the day runs","kind":"content","session":0,"hash":"a895b95c","md":"#### [capstone#agenda] How the day runs\n\n*Capstone day*\n\n- **Opening**: the rubric and the review format\n- **Supervised check**: assistant off: metric SQL with fan-out traps\n- **Final preparation**: CI green, dashboard merged, memo final\n- **Reviews**: five minutes on the memo, five changing a named metric\n- **Peer review, trainer review, follow-up**: what the repositories showed and the task after the course","notes":"Minutes for a cohort of 12. Assessment, 120: the supervised check 60, and the live metric change 5 × 12 = 60. Capstone, 360: opening 15, final preparation 150, memo defence 5 × 12 = 60, changeovers 1 × 12 = 12, peer review 50, trainer review 48, follow-up brief 25. Take breaks between blocks, not inside them.","minutes":null,"lo":[]},{"id":"rubric","n":3,"title":"The rubric","kind":"content","session":0,"hash":"a5845ca0","md":"#### [capstone#rubric] The rubric\n\n*How the capstone is scored · 50% of the course*\n\n| Item | Value |\n| --- | --- |\n| Metrics as code, tests, planted problems | 25% |\n| Semantic model and access | 20% |\n| Dashboard through review | 15% |\n| Querying evaluation | 20% |\n| Decision memo and live review | 20% |","notes":"The full wording of each criterion is in the README. Course weights, from the catalog: supervised check 20%, graded labs 30%, capstone repository and decision memo 50%. Passing: 70% overall and at least 60% on both the check and the capstone.","minutes":null,"lo":[]},{"id":"format","n":4,"title":"Five minutes defending the memo, then five changing a metric the assessor names","kind":"content","session":0,"hash":"01da7580","md":"#### [capstone#format] Five minutes defending the memo, then five changing a metric the assessor names\n\n*The ten-minute review*\n\n- **1 · The memo.** Your tolerance, your routes and their upper bounds, who may change what.\n- **2 · The change.** The assessor names a metric and a new rule. You edit it on a branch and update its tests.\n- **3 · The trace.** You render, show every dashboard figure that moved, and say why.\n\n> **AI-full, defended live.** Any assistant was allowed in the capstone; in the review you explain any line of your repository, including the ones an assistant wrote.","notes":"The change cards are in the trainer's pack and are never shown in advance. A change that does not finish in five minutes can still score if the right definition is edited and the participant names every figure it will move. The CI and evaluation logs in the repository are the other half of the authenticity evidence.","minutes":null,"lo":[]},{"id":"supervised-check","n":5,"title":"60 minutes: write and debug metric SQL","kind":"content","session":0,"hash":"caf60b29","md":"#### [capstone#supervised-check] 60 minutes: write and debug metric SQL\n\n*Supervised check · assistant off*\n\nA small synthetic subject you have not seen, queries with fan-out traps to find and fix, and metrics to write from their definitions.","notes":"Assistants closed and network off; the lab environment and DuckDB only. Press T to start the timer and collect the files when it ends. 20% of the course; passing needs at least 60% on it. The paper and its key are not written yet (see the README); until they are, this slide marks the slot only. Its subject must differ from the three capstone areas.","minutes":null,"lo":[]},{"id":"final-prep","n":6,"title":"Final preparation · 150 minutes","kind":"content","session":0,"hash":"7be65b42","md":"#### [capstone#final-prep] Final preparation · 150 minutes\n\n*Before the first review*\n\nCI green on main, the dashboard merged by a reviewer, the evaluation report and the memo committed.","notes":"Press T to start. Walk the room: every repository public, its history kept (no squashed or rewritten history), CI logs and evaluation runs committed, a model id or the word stand-in on the report's first line, no key or `.env` committed, no personal field in the model's context. Pull each repository again at the end of the block.","minutes":null,"lo":[]},{"id":"running-order","n":7,"title":"Who is reviewed when","kind":"order","session":0,"hash":"e0c5bf20","md":"#### [capstone#running-order] Who is reviewed when\n\n*Running order*\n\n| # | Participant | Area | # | Participant | Area |\n| --- | --- | --- | --- | --- | --- |\n| 1 |  |  | 7 |  |  |\n| 2 |  |  | 8 |  |  |\n| 3 |  |  | 9 |  |  |\n| 4 |  |  | 10 |  |  |\n| 5 |  |  | 11 |  |  |\n| 6 |  |  | 12 |  |  |","notes":"Type the participants in at the start; the fields can be edited live and are not saved, so keep the list in your notes too.","minutes":null,"lo":[]},{"id":"now-presenting","n":8,"title":"The memo","kind":"presenting","session":0,"hash":"41da7215","md":"#### [capstone#now-presenting] The memo\n\n*Now reviewing*\n\n##### The metric change","notes":"Type the participant and press T for the memo timer. At five minutes, read the change card aloud and start the second timer. Then one minute to change over. Reuse this slide for every participant.","minutes":null,"lo":[]},{"id":"peer-review","n":9,"title":"Clone a classmate's repository, run its CI, and read its memo against its evidence","kind":"content","session":0,"hash":"f1d92fc1","md":"#### [capstone#peer-review] Clone a classmate's repository, run its CI, and read its memo against its evidence\n\n*Peer review · 50 minutes*\n\n- Clone the repository of the participant after you in the running order\n- Run its local CI and one evaluation report from a fresh clone\n- Check each route in the memo against the report's intervals\n- Write one strength, one question and one suggestion as an issue on their repository","notes":"Pairs follow the running order: 1 reviews 2, and so on, 12 reviews 1. The issue stays on the repository as evidence of the review.","minutes":null,"lo":[]},{"id":"review","n":10,"title":"What the repositories showed","kind":"content","session":0,"hash":"32091727","md":"#### [capstone#review] What the repositories showed\n\n*Trainer review*\n\n- **Strongest patterns.** What several repositories got right.\n- **Common gaps.** What most repositories would fix next.\n- **One surprise.** Something nobody expected.","notes":"Fill these in from your scoring notes during the last break. Name repositories for strengths; keep gaps anonymous.","minutes":null,"lo":[]},{"id":"follow-up","n":11,"title":"One change request, through review","kind":"content","session":0,"hash":"b8437105","md":"#### [capstone#follow-up] One change request, through review\n\n*Follow-up task · within two weeks*\n\n- The trainer opens an issue on your repository with a change request from a named role\n- You carry it through a pull request: one edit, tests updated, every moved figure shown\n- A classmate reviews and merges it; you rerun the evaluation if the change touches it\n- About an hour; the issue, the pull request and the CI logs are the record","notes":"This is the tracked follow-up task of the course plan (60 minutes of guided self-study). Check the dates of the pull request and the merge.","minutes":null,"lo":[]},{"id":"what-next","n":12,"title":"Keep going","kind":"content","session":0,"hash":"a54691cb","md":"#### [capstone#what-next] Keep going\n\n*After the course*\n\n- **Your repository stays yours:** keep CI green and every definition changed through review\n- **Next Academy courses:** DEV-DAT-204 Data Quality, Contracts and Observability; DEV-DAT-301 Data Modelling: Conceptual to Semantic","notes":"","minutes":null,"lo":[]},{"id":"thanks","n":13,"title":"Thank you","kind":"content","session":0,"hash":"26a9fb36","md":"#### [capstone#thanks] Thank you\n\n*SDAIA Academy*\n\nAnalytics Engineering and Semantic Layers","notes":"","minutes":null,"lo":[]}],"activities":[],"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":"capstone.md","llms":"../llms.txt"},"tasks":[],"tools":[]},"bridge":{"allowedOrigins":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+ "seed": 6047,
+ "base": {
+  "orders.csv": "e94c155c8158d97e109e821438ff2a2fc1d1387f36d288415b862e7a0e7134f5"
+ },
+ "files": {
+  "shipments.csv": "643aceb8e3d5ad2973714b763451d493c8508bf39527f0732a7de13e574fd14a",
+  "returns.csv": "51642d970de4b5b4730768652cd3e81850aad1c5dd6e797b4f659b4cce0a9db0",
+  "payouts.csv": "55bcf10294a94aeb1b1c0ab35dca0a181d32a5a2e116946f6a48101e0b3180fd"
+ }
+}

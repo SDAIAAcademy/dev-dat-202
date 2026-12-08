@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="page" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analytics Engineering and Semantic Layers · SDAIA Academy</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<meta name="description" content="Define each metric once as tested code, serve it through a semantic model with access rules, ship dashboards through review, and measure natural-language querying before anyone relies on it">
+<link rel="icon" href="_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="index.md">
+<link rel="describedby" href="llms.txt">
+<link rel="stylesheet" href="_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo" id="logo"></div><nav><a href="slides/day1.html">Slides</a><a href="practice.html">Practice</a><a href="index.md" type="text/markdown">Markdown</a></nav></div>
+<div class="kicker">AI Engineering Track · SDAIA Academy · DEV-DAT-202</div>
+<h1>Analytics Engineering and Semantic Layers<span class="sub ar" lang="ar" dir="rtl">هندسة التحليلات والطبقات الدلالية</span></h1>
+<p>Define each metric once as tested code, serve it through a semantic model with access rules, ship dashboards through review, and measure natural-language querying before anyone relies on it</p>
+<div class="meta"><span class="track">AI Engineering Track</span><span>4 teaching days + capstone day</span><span>30 hours</span><span>Level 200</span></div>
+</div>
+</header>
+<main class="wrap">
+<h2>About the course</h2>
+<p>Participants take over the analytics of a fictional online marketplace whose three dashboards report three different net-revenue figures. They define metrics once as tested code, build a semantic model of joins, dimensions and access rules over a dimensional layer, and rebuild two dashboards as version-controlled code. They then measure how often a language model answers 60 business questions correctly against the raw schema and through the semantic layer. Metric and dashboard design for analysts is SPC-ANL-203.</p>
+<p><b>Who it is for:</b> Practitioners. Software, data and analytics engineers, BI developers and data modellers who move data from source systems to the people, models and agents that use it.</p>
+<p><b>Format:</b> Intensive: 4 teaching days and a capstone day, with guided pre-work and a tracked follow-up task</p>
+<h2>The case study</h2>
+<div class="note info"><b>The online marketplace.</b> A fictional online marketplace that sells books, stationery, toys and hobby supplies from about sixty third-party sellers, whose finance, books category and operations dashboards report three different net-revenue figures for the same month. Every lab works on one analytics repository and on synthetic orders, lines, payments, refunds, shipments, returns and payouts for January to June 2026, generated on the participant's computer from a seed; buyers, sellers, items and orders are letter-prefixed codes, and people in the case are roles.</div>
+<h2>The course</h2>
+<div class="day">
+<div class="day-head c-teal"><div><div class="t">Day 1 · 4 sessions · 4 labs</div><h3>One definition of net revenue</h3></div><a class="btn" href="slides/day1.html">Open the slides</a></div>
+<div class="scroll"><table>
+<tr><th>Session</th><th>Topic</th><th>Lab</th></tr>
+<tr><td>1</td><td><b>Three dashboards, three numbers</b><br>Why three queries give three figures: rules of time, status, discounts, refunds and joins<ul><li>Trace a dashboard figure back to the rules of the query behind it</li><li>Build a bridge that changes one rule per step between two figures</li><li>Separate the differences that are choices of definition from the ones that are errors</li></ul></td><td><a href="labs/D1_1_reconcile.html">Lab 1.1 · Reconcile three definitions of net revenue (AI-off)</a> <span class="muted">(35 min)</span></td></tr>
+<tr><td>2</td><td><b>Layered models reviewed through continuous integration</b><br>Staging, intermediate and mart layers, each with one job, a stated grain and tests, run by CI on every change<ul><li>Split a transformation into staging, intermediate and mart layers with one job each</li><li>State the grain of each mart and prove it with unique and not-null tests</li><li>Run the repository's continuous integration on your computer and read a failing step</li></ul></td><td><a href="labs/D1_2_layers.html">Lab 1.2 · Metrics as code with reconciliation tests (part 1 of 4)</a> <span class="muted">(35 min)</span></td></tr>
+<tr><td>3</td><td><b>Simple, ratio, cumulative and derived metrics</b><br>Metrics declared once in YAML: aggregations, filters, ratios, derived arithmetic and year to date<ul><li>Define a simple metric with its aggregation, expression and filter</li><li>Build ratio, derived and cumulative metrics from simple ones</li><li>Record each metric's decisions in a note a reviewer can check</li></ul></td><td><a href="labs/D1_3_metric_types.html">Lab 1.3 · Metrics as code with reconciliation tests (part 2 of 4)</a> <span class="muted">(35 min)</span></td></tr>
+<tr><td>4</td><td><b>Grain, time spines and fan-out traps</b><br>Joins that multiply rows, models at the grain of the fact, and a calendar so empty days show zero<ul><li>Spot a join that multiplies rows before an aggregate</li><li>Fix a fan-out by modelling at the grain of the fact</li><li>Put a metric on the calendar and check what the compiled artifact kept</li></ul></td><td><a href="labs/D1_4_grain.html">Lab 1.4 · Metrics as code with reconciliation tests (part 3 of 4)</a> <span class="muted">(30 min)</span></td></tr>
+</table></div>
+</div>
+<div class="day">
+<div class="day-head c-cyan"><div><div class="t">Day 2 · 4 sessions · 4 labs</div><h3>Tested metrics and the semantic model</h3></div><a class="btn" href="slides/day2.html">Open the slides</a></div>
+<div class="scroll"><table>
+<tr><th>Session</th><th>Topic</th><th>Lab</th></tr>
+<tr><td>1</td><td><b>Reconciliation tests, documentation and ownership</b><br>Tests that tie a metric to the source, a broken model that proves them, and an owner for every metric<ul><li>Write a test that reconciles a mart's monthly totals to the raw source</li><li>Show that the test can fail by breaking the model on purpose</li><li>Give every metric an owner and a description that CI checks</li></ul></td><td><a href="labs/D2_1_reconcile_tests.html">Lab 2.1 · Metrics as code with reconciliation tests (part 4 of 4)</a> <span class="muted">(35 min)</span></td></tr>
+<tr><td>2</td><td><b>Entities, joins and dimensions</b><br>What a semantic layer adds to a dimensional model, and how entities let an engine join safely<ul><li>Tell a semantic layer from a dimensional model and from a BI tool's internal model</li><li>Declare primary and foreign entities so the engine can plan the joins</li><li>Query a metric by a dimension that sits one or two joins away</li></ul></td><td><a href="labs/D2_2_entities.html">Lab 2.2 · Semantic model with role-based access (part 1 of 3)</a> <span class="muted">(35 min)</span></td></tr>
+<tr><td>3</td><td><b>Access rules and classification-aware fields</b><br>Classification labels on fields, role rules with row filters, and a layer that refuses rather than leaks<ul><li>Label every dimension and identifier with a classification level and a personal flag</li><li>Write role rules: a row filter and the labels a role may not see</li><li>Prove that a rule fails closed when it cannot apply</li></ul></td><td><a href="labs/D2_3_access.html">Lab 2.3 · Semantic model with role-based access (part 2 of 3)</a> <span class="muted">(35 min)</span></td></tr>
+<tr><td>4</td><td><b>Pre-aggregation, caching and query cost</b><br>Rows read and time per query, rollups that answer only what they can, and figures that go stale<ul><li>Measure a query's cost in rows read and in time</li><li>Declare a rollup and say which queries it may answer</li><li>Say when a cached or rolled-up figure goes stale and what clears it</li></ul></td><td><a href="labs/D2_4_preagg.html">Lab 2.4 · Semantic model with role-based access (part 3 of 3)</a> <span class="muted">(30 min)</span></td></tr>
+</table></div>
+</div>
+<div class="day">
+<div class="day-head c-coral"><div><div class="t">Day 3 · 4 sessions · 4 labs</div><h3>The semantic layer as the contract</h3></div><a class="btn" href="slides/day3.html">Open the slides</a></div>
+<div class="scroll"><table>
+<tr><th>Session</th><th>Topic</th><th>Lab</th></tr>
+<tr><td>1</td><td><b>Open interchange specifications and portability</b><br>The document a transformation framework exports, what another tool can rebuild from it, and the state of the open specification<ul><li>Read the interchange document a transformation framework writes</li><li>Judge which definitions survive the trip to another tool</li><li>Say what the open specification's status means for a team today</li></ul></td><td><a href="labs/D3_1_interchange.html">Lab 3.1 · Addition: the semantic model in an open interchange document</a> <span class="muted">(35 min)</span></td></tr>
+<tr><td>2</td><td><b>Version-controlled definitions</b><br>Dashboards as files of tiles that name metrics, rendered as a role, linted and rendered in CI<ul><li>Write a dashboard as a file of tiles that name metrics, not SQL</li><li>Render it as a role so the access rules apply to every tile</li><li>Lint and render the dashboards in continuous integration</li></ul></td><td><a href="labs/D3_2_dashboards.html">Lab 3.2 · Dashboards as code through a pull request (part 1 of 3)</a> <span class="muted">(35 min)</span></td></tr>
+<tr><td>3</td><td><b>Certified versus exploratory content</b><br>What makes a page certified, where unreviewed queries live, and a rule CI enforces<ul><li>State what certifies a dashboard and who may certify it</li><li>Move an unreviewed query to an exploratory page with an owner and a review date</li><li>Make CI refuse a certified page that bypasses the semantic layer</li></ul></td><td><a href="labs/D3_3_certified.html">Lab 3.3 · Dashboards as code through a pull request (part 2 of 3)</a> <span class="muted">(35 min)</span></td></tr>
+<tr><td>4</td><td><b>One metric edit through a pull request</b><br>A change request carried from branch to merge, every moved figure shown, tests updated and a second reviewer<ul><li>Carry a change request from a branch to a merge with the evidence a reviewer needs</li><li>Show every dashboard figure the change moves, before and after</li><li>Keep tests honest when a definition changes: update them, never delete them</li></ul></td><td><a href="labs/D3_4_pull_request.html">Lab 3.4 · Dashboards as code through a pull request (part 3 of 3)</a> <span class="muted">(30 min)</span></td></tr>
+</table></div>
+</div>
+<div class="day">
+<div class="day-head c-purple"><div><div class="t">Day 4 · 4 sessions · 4 labs</div><h3>Natural-language querying, measured</h3></div><a class="btn" href="slides/day4.html">Open the slides</a></div>
+<div class="scroll"><table>
+<tr><th>Session</th><th>Topic</th><th>Lab</th></tr>
+<tr><td>1</td><td><b>Text-to-SQL failure modes</b><br>Where a model writing SQL over raw tables goes wrong, and why a plausible wrong figure is the costly failure<ul><li>Name the usual failures of text-to-SQL over raw tables</li><li>Read a generated query and say which business rule it broke</li><li>Explain why a plausible wrong figure costs more than an error message</li></ul></td><td><a href="labs/D4_1_raw_schema.html">Lab 4.1 · Natural-language querying with and without the semantic layer (part 1 of 3)</a> <span class="muted">(35 min)</span></td></tr>
+<tr><td>2</td><td><b>Context from semantic layer, glossary and examples</b><br>The context a model is given: public names and descriptions, a glossary, examples that do not leak the test<ul><li>Assemble a model's context from the semantic layer's public names and descriptions</li><li>Keep restricted and personal fields out, by rule and by code</li><li>Check that worked examples do not repeat test questions</li></ul></td><td><a href="labs/D4_2_context.html">Lab 4.2 · Natural-language querying with and without the semantic layer (part 2 of 3)</a> <span class="muted">(35 min)</span></td></tr>
+<tr><td>3</td><td><b>Execution accuracy and safeguards</b><br>Scoring by results, intervals on small samples, paired comparisons, and probes against the access rules<ul><li>Score answers by execution accuracy against reference results</li><li>Report accuracy by question type with intervals and a paired comparison</li><li>Probe the access rules with questions that try to get round them</li></ul></td><td><a href="labs/D4_3_accuracy.html">Lab 4.3 · Natural-language querying with and without the semantic layer (part 3 of 3)</a> <span class="muted">(35 min)</span></td></tr>
+<tr><td>4</td><td><b>Deciding what to route</b><br>From a tolerance for wrong figures to a routing rule per question type, and the capstone subject area<ul><li>Turn a tolerance for wrong figures into a routing rule per question type</li><li>Say how many questions it takes to show a rate below the tolerance</li><li>Write a routing memo you can defend, and choose the capstone subject area</li></ul></td><td><a href="labs/D4_4_routing.html">Lab 4.4 · Addition: the routing decision memo and the capstone subject area</a> <span class="muted">(30 min)</span></td></tr>
+</table></div>
+</div>
+<div class="day">
+<div class="day-head c-amber"><div><div class="t">Capstone</div><h3>Capstone: a new subject area, its evaluation and its memo</h3></div><a class="btn" href="slides/capstone.html">Open the slides</a></div>
+<div class="scroll"><table><tr><td>The supervised check first; then final preparation, and for each participant a ten-minute review: five minutes defending the memo, five minutes changing a metric the assessor names</td></tr></table></div>
+</div>
+<h2>Capstone</h2>
+<div class="two">
+<div><p>A new marketplace subject area with metrics, semantic model, a dashboard and a querying evaluation, closed by a decision memo and a ten-minute review</p><p><b>What you submit:</b> Individual. A public GitHub repository link: the analytics repository extended with one new subject area (seller payouts and commissions, delivery performance, or returns), with its metrics and decision notes, reconciliation tests, semantic models, classifications and role rules, one certified dashboard merged through a reviewed pull request, a natural-language querying evaluation of at least 20 questions on the area with its report, the CI logs, and a decision memo. On the capstone day: a ten-minute review, five minutes defending the memo and five minutes in which the participant changes a metric the assessor names and traces its effect to the dashboard.</p><p><b>Format:</b> 10 min talk and demo · 0 min Q&amp;A</p></div>
+<div><h3>Rubric</h3><div class="bar c-teal"><span>Metrics as code: the area's metrics are defined once with a decision note each, reconcile to the source extracts in tests, and the planted data problems of the area are found and handled<i style="--w:100%"></i></span><b>25%</b></div><div class="bar c-cyan"><span>Semantic model and access: entities, joins and dimensions serve every metric; fields are classified; each role gets its reference figures and its refusals, and an unreachable row filter fails closed<i style="--w:80%"></i></span><b>20%</b></div><div class="bar c-coral"><span>Dashboard through review: one certified dashboard reads only from the semantic layer and reached main through a reviewed pull request with CI passing<i style="--w:60%"></i></span><b>15%</b></div><div class="bar c-purple"><span>Querying evaluation: execution accuracy by question type with intervals and error categories, examples that do not leak test questions, and access probes run through the semantic layer<i style="--w:80%"></i></span><b>20%</b></div><div class="bar c-amber"><span>Decision memo and review: a routing decision per question type against a stated tolerance, with safeguards and segregation of duties, defended live; the named metric change is made and traced correctly<i style="--w:80%"></i></span><b>20%</b></div></div>
+</div>
+<h2>Outcomes</h2>
+<p>By the end of the course, participants can:</p>
+<div class="day"><div class="scroll"><table>
+<tr><th></th><th>Outcomes</th><th>Level</th><th>Evidence</th></tr>
+<tr><td><b>LO1</b></td><td>Explain how a semantic layer differs from a dimensional model and from a business intelligence (BI) tool's internal model, given four short architecture descriptions</td><td>Awareness</td><td>a comparison matching the reference on three of four</td></tr>
+<tr><td><b>LO2</b></td><td>Implement metric definitions as code, including ratios, time grains and filters, with tests that reconcile them to source totals, given three conflicting definitions of net revenue</td><td>Applied</td><td>a metrics file with a decision note per metric and passing tests</td></tr>
+<tr><td><b>LO3</b></td><td>Configure a semantic model with entities, joins, dimensions and row-level access rules, given the marketplace marts and two user roles</td><td>Applied</td><td>semantic queries returning the reference figures for each role</td></tr>
+<tr><td><b>LO4</b></td><td>Prepare dashboards as code that read only from the semantic layer and ship through review, given a repository with continuous integration</td><td>Applied</td><td>a merged change in which one metric edit updates both dashboards</td></tr>
+<tr><td><b>LO5</b></td><td>Measure the execution accuracy of natural-language querying with and without the semantic layer, given 60 questions with reference answers and a fixed model</td><td>Applied</td><td>a report with accuracy by question type, error categories and intervals</td></tr>
+<tr><td><b>LO6</b></td><td>Decide which questions may be routed to natural-language querying, and under which safeguards, given the evaluation and a stated tolerance for wrong figures</td><td>Performance</td><td>a decision memo defended in review</td></tr>
+</table></div></div>
+<h2>Tools</h2>
+<div class="grid">
+<div class="card c-teal"><h3>Transformation framework</h3><p>SQLMesh · dbt</p></div>
+<div class="card c-cyan"><h3>Semantic layer and interchange format</h3><p>Cube Core · the transformation framework's semantic layer · Apache Ossie (incubating) definitions</p></div>
+<div class="card c-coral"><h3>Analytical engine</h3><p>DuckDB · PostgreSQL</p></div>
+<div class="card c-purple"><h3>Dashboards as code</h3><p>Apache Superset with versioned exports · Markdown-and-SQL report generators</p></div>
+<div class="card c-green"><h3>Language model under test, behind a standard chat API</h3><p>a locally served open-weight model · a hosted model on a free tier</p></div>
+<div class="card c-teal"><h3>Continuous integration</h3><p>GitHub Actions · GitLab CI</p></div>
+</div>
+<h2>Before you start</h2>
+<h3>Prerequisites</h3>
+<ul><li>DEV-DAT-201 Modern Data Engineering</li><li>Uses Git to branch, commit and open a review</li></ul>
+<div class="note tip">The labs are pages in your browser, linked from the table above and from the slides.</div>
+<h2>Sources</h2>
+<h3>National references</h3>
+<ul><li><a href="https://sdaia.gov.sa/en/SDAIA/about/Documents/DataManagementPersonalDataProtectionStandards.pdf">SDAIA (NDMO): Data Management and Personal Data Protection Standards, version 1.5, 2021 (Business Intelligence and Analytics domain)</a></li><li><a href="https://sdaia.gov.sa/en/SDAIA/about/Documents/DataClassificationPolicy.pdf">SDAIA (NDMO): Data Classification Policy, version 1, 2020</a></li><li><a href="https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf">SDAIA: Generative Artificial Intelligence Guidelines for Government, version 1, May 2025</a></li></ul>
+<h3>Metrics and semantic models</h3>
+<ul><li><a href="https://docs.getdbt.com/docs/build/metrics-overview">dbt documentation: metrics overview (simple, ratio, cumulative, derived and conversion metrics)</a></li><li><a href="https://docs.getdbt.com/docs/build/simple">dbt documentation: simple metrics</a></li><li><a href="https://docs.getdbt.com/docs/build/semantic-models">dbt documentation: semantic models</a></li></ul>
+<h3>Open interchange</h3>
+<ul><li><a href="https://ossie.apache.org/">Apache Ossie (incubating): project site</a></li><li><a href="https://github.com/apache/ossie/blob/main/core-spec/spec.md">Apache Ossie: core specification</a></li><li><a href="https://incubator.apache.org/projects/ossie.html">Apache Incubator: Ossie project status</a></li></ul>
+<h3>Natural-language querying</h3>
+<ul><li><a href="https://arxiv.org/abs/2311.07509">Sequeda, Allemang and Jacob (2023): A Benchmark to Understand the Role of Knowledge Graphs on Large Language Model's Accuracy for Question Answering on Enterprise SQL Databases</a></li></ul>
+<h2>Files and links</h2>
+<div class="files">
+<a href="practice.html"><b>practice.html</b><span>Practice questions with feedback</span></a>
+<a href="index.md"><b>index.md</b><span>This page as Markdown, for an AI assistant</span></a>
+<a href="llms.txt"><b>llms.txt</b><span>The course for AI assistants (llms.txt)</span></a>
+<a href="https://github.com/SDAIAAcademy/dev-dat-202"><b>SDAIAAcademy/dev-dat-202</b><span>The course repository</span></a>
+</div>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Analytics Engineering and Semantic Layers<br><span class="muted">Course version 2027.1.1 · engine 1.0.0 · built 2026-12-08 · commit 474aa00</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T18:47:58Z","version":"2027.1.1","commit":"474aa00"},"course":{"id":"dev-dat-202","code":"DEV-DAT-202","title":"Analytics Engineering and Semantic Layers","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/dev-dat-202/","repo":"SDAIAAcademy/dev-dat-202","home":"index.html"},"ai":{"context":{"course":"context/course.md","courseJs":"context/course.js","day":null,"llms":"llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="_engine/academy.js"></script>
+</body>
+</html>

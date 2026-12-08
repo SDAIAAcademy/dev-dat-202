@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 3.2 · Dashboards as code through a pull request (part 1 of 3) · Analytics Engineering and Semantic Layers</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D3_2_dashboards.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day3.html#lab-3-2">Back to the slides</a></nav></div>
+<span class="tag">Lab 3.2</span>
+<h1>Dashboards as code through a pull request (part 1 of 3)</h1>
+<p>Write the finance and books dashboards as files that read only from the semantic layer, render them as their roles, and add lint and render to CI</p>
+<div class="meta"><span>35 minutes</span><span>Day 3</span><span>Session 2: Version-controlled definitions</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="3.2">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>The finance and books dashboards as files of tiles that name metrics, rendered as their roles from the semantic layer, with lint and render added to CI.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The course environment active; the lab's folder from the kit (the reference of Lab 3.1 and <code>dashboards/_example.yml</code>)</li>
+    <li><code>tools/dash.py</code>: a small Markdown-and-HTML report generator in the repository, standing in for the dashboard tool in the tool slot; its rules are in its first lines</li>
+    <li>AI policy: <b>tutor</b></li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and render the example <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">python labs/kit/lab.py start 3.2
+cd ../dd202-labs/3.2
+dbt build
+python tools/sl.py preagg build
+python tools/dash.py render</code></pre>
+    <p>Files starting with <code>_</code> are not rendered, so the site is empty. Copy the example to <code>dashboards/finance.yml</code> and render again; open <code>site/finance.html</code>.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write the finance dashboard <span class="min">9 min</span></h3>
+    <p>Certified, owned by the finance lead, read as <code>finance_analyst</code>. Tiles: net sales, refunds and net revenue by month; net sales by category for March 2026; average order value and refund rate by month; commission by month.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write the books dashboard and render it as its role <span class="min">9 min</span></h3>
+    <p>Certified, owned by the books category manager, read as <code>books_category_manager</code>. Tiles: net sales and net revenue by month; net sales by delivery zone and by seller tier for March 2026. Add a tile with <code>commission</code> once, render, read what the page shows, and remove it.</p>
+  </div>
+
+  <div class="step">
+    <h3>Compare a tile with the semantic layer's answer <span class="min">6 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">python tools/sl.py query --metrics net_sales,net_revenue --month 2026-03 --role books_category_manager</code></pre>
+    <p>The figure on <code>site/category_books.md</code> must be the same: the page is a view of the layer, not a second calculation.</p>
+  </div>
+
+  <div class="step">
+    <h3>Lint and render in CI; commit <span class="min">7 min</span></h3>
+    <p>Add <code>python tools/dash.py lint</code> and <code>python tools/dash.py render</code> after the semantic tests in <code>.github/workflows/ci.yml</code>.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">python tools/ci_local.py
+git add dashboards .github
+git commit -m "Finance and books dashboards as code"
+python labs/kit/lab.py check 3.2     # in the course folder</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Add a tile the books role may not see, render, and read what the page shows.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Where does the books dashboard's category filter live, and why not in the dashboard file?</li>
+    <li>What changes on both pages if the definition of net sales changes?</li>
+    <li>What would a reviewer read in a pull request that changes one tile?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference: <code>labs/solutions/3_2/</code>. The tool slot's examples (versioned exports of a BI tool, Markdown-and-SQL report generators) share the idea used here: the dashboard is a text file in the repository, reviewed and rendered by CI. <code>dash.py</code> is deliberately small so its rules can be read in a minute.</p>
+    <p>Traps: a role written in the dashboard but not in <code>access.yml</code> (every tile is refused); the books filter written as a tile <code>where</code> (it works, but a copy-paste removes it; the role's row filter cannot be removed by the page).</p>
+  </details>
+</article>
+<nav class="pager"><a href="D3_1_interchange.html" rel="prev">← Previous lab</a><a href="D3_3_certified.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Analytics Engineering and Semantic Layers<br><span class="muted">Course version 2027.1.1 · engine 1.0.0 · built 2026-12-08 · commit 474aa00</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T18:47:58Z","version":"2027.1.1","commit":"474aa00"},"course":{"id":"dev-dat-202","code":"DEV-DAT-202","title":"Analytics Engineering and Semantic Layers","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/dev-dat-202/","repo":"SDAIAAcademy/dev-dat-202","home":"../index.html"},"lab":{"id":"3.2","title":"Dashboards as code through a pull request (part 1 of 3)","summary":"Write the finance and books dashboards as files that read only from the semantic layer, render them as their roles, and add lint and render to CI","minutes":35,"day":3,"unit":"Day 3","session":2,"deck":"../slides/day3.html#lab-3-2","prev":"D3_1_interchange.html","next":"D3_3_certified.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 4.2 · Natural-language querying with and without the semantic layer (part 2 of 3) · Analytics Engineering and Semantic Layers</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D4_2_context.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day4.html#lab-4-2">Back to the slides</a></nav></div>
+<span class="tag">Lab 4.2</span>
+<h1>Natural-language querying with and without the semantic layer (part 2 of 3)</h1>
+<p>Fix the context: remove the example that leaks a test question, add two glossary terms, record what is withheld, and run the semantic condition</p>
+<div class="meta"><span>35 minutes</span><span>Day 4</span><span>Session 2: Context from semantic layer, glossary and examples</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="4.2">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>A context for the model you can defend: no example that repeats a test question, the two missing glossary terms added, a written account of what is shown and what is withheld and under which rule, and the 60 questions run through the semantic layer.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The course environment active; the lab's folder from the kit (the reference of Lab 4.1, with a glossary missing two terms and four worked examples)</li>
+    <li>AI policy: the model is the <b>system under test</b></li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and print both contexts <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">python labs/kit/lab.py start 4.2
+cd ../dd202-labs/4.2
+dbt build
+python tools/nlq_eval.py context --condition semantic</code></pre>
+    <p>Compare it with the raw context: names and descriptions of metrics and of public dimensions, a glossary, examples. Which metric is missing, and why?</p>
+  </div>
+
+  <div class="step">
+    <h3>Run the leakage check and fix the examples <span class="min">7 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">python tools/nlq_eval.py leakage</code></pre>
+    <p>An example that repeats a test question hands the model the answer and inflates the score. Replace it with examples on other months or metrics, none of them a test question, and run the check again.</p>
+  </div>
+
+  <div class="step">
+    <h3>Add the two missing glossary terms <span class="min">6 min</span></h3>
+    <p>Two metrics have no business words in <code>nlq/glossary.yml</code>. Read the questions in <code>nlq/questions.yml</code> that ask for them in a reader's words, and add the terms with a one-line note each.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write the context review <span class="min">10 min</span></h3>
+    <p>Fill <code>context/context_review.md</code>: what is shown; what is withheld and how the harness knows to withhold it; which text the rule comes from, and which part is the case organisation's own rule; what leaves the computer and what never does.</p>
+  </div>
+
+  <div class="step">
+    <h3>Run the semantic condition and commit <span class="min">7 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">python tools/nlq_eval.py run --condition semantic --out runs/semantic.jsonl
+git add nlq context runs/semantic.jsonl
+git commit -m "Context without leaks; semantic run"
+python labs/kit/lab.py check 4.2     # in the course folder</code></pre>
+    <p>Add <code>--model standin</code> without an endpoint, as in Lab 4.1.</p>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Run the semantic condition without the glossary (<code>--no-glossary</code>, to another file) and compare by question type.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Why does a semantic request run as a role, and which role does the evaluation use?</li>
+    <li>What would change in the context if a field were reclassified as personal tomorrow?</li>
+    <li>Why is "the model never sees a row" a rule of the harness and not a promise of the model?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference: <code>labs/solutions/4_2/</code>. The leaking example repeats Q01. The missing terms are cash collected and average order value. The national text is section 3.5 (Privacy and Security) of SDAIA's Generative Artificial Intelligence Guidelines for Government, item 1, and its practical guideline on analysing data (best practice 1: public or open data only); the levels come from the Data Classification Policy. The marketplace is not a government entity: applying that limit to its own fields is the case organisation's own rule.</p>
+    <p>With the stand-in, the glossary and examples change the error rate by design (<code>WITHOUT_CONTEXT</code> in <code>tools/standin_model.py</code>); say so when a participant reports the stretch result. With a real model, the effect is what it is.</p>
+  </details>
+</article>
+<nav class="pager"><a href="D4_1_raw_schema.html" rel="prev">← Previous lab</a><a href="D4_3_accuracy.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Analytics Engineering and Semantic Layers<br><span class="muted">Course version 2027.1.1 · engine 1.0.0 · built 2026-12-08 · commit 474aa00</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T18:47:58Z","version":"2027.1.1","commit":"474aa00"},"course":{"id":"dev-dat-202","code":"DEV-DAT-202","title":"Analytics Engineering and Semantic Layers","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/dev-dat-202/","repo":"SDAIAAcademy/dev-dat-202","home":"../index.html"},"lab":{"id":"4.2","title":"Natural-language querying with and without the semantic layer (part 2 of 3)","summary":"Fix the context: remove the example that leaks a test question, add two glossary terms, record what is withheld, and run the semantic condition","minutes":35,"day":4,"unit":"Day 4","session":2,"deck":"../slides/day4.html#lab-4-2","prev":"D4_1_raw_schema.html","next":"D4_3_accuracy.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

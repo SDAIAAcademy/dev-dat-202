@@ -1,0 +1,8 @@
+# dbt reads this file from the project folder (the current folder) before the home folder.
+marketplace:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: warehouse.duckdb
+      threads: 4

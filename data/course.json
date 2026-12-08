@@ -1,0 +1,1026 @@
+{
+  "v": 1,
+  "engine": "1.0.0",
+  "build": {
+    "at": "2026-12-08T18:47:58Z",
+    "version": "2027.1.1",
+    "commit": "474aa00"
+  },
+  "lang": "en",
+  "dir": "ltr",
+  "langs": [
+    "en"
+  ],
+  "alt": {},
+  "course": {
+    "id": "dev-dat-202",
+    "code": "DEV-DAT-202",
+    "version": "2027.1.1",
+    "title": "Analytics Engineering and Semantic Layers",
+    "tagline": "Define each metric once as tested code, serve it through a semantic model with access rules, ship dashboards through review, and measure natural-language querying before anyone relies on it",
+    "description": "Participants take over the analytics of a fictional online marketplace whose three dashboards report three different net-revenue figures. They define metrics once as tested code, build a semantic model of joins, dimensions and access rules over a dimensional layer, and rebuild two dashboards as version-controlled code. They then measure how often a language model answers 60 business questions correctly against the raw schema and through the semantic layer. Metric and dashboard design for analysts is SPC-ANL-203.",
+    "track": "ai-engineering",
+    "track_name": "AI Engineering Track",
+    "level": 200,
+    "badge": null,
+    "audience": "Practitioners. Software, data and analytics engineers, BI developers and data modellers who move data from source systems to the people, models and agents that use it.",
+    "prerequisites": [
+      "DEV-DAT-201 Modern Data Engineering",
+      "Uses Git to branch, commit and open a review"
+    ],
+    "url": "https://sdaiaacademy.github.io/dev-dat-202/",
+    "repo": "SDAIAAcademy/dev-dat-202",
+    "home": "../index.html",
+    "format": "intensive",
+    "format_note": "Intensive: 4 teaching days and a capstone day, with guided pre-work and a tracked follow-up task",
+    "shape": "4 teaching days + capstone day",
+    "hours": {
+      "instruction": 7,
+      "lab": 9,
+      "guided_self_study": 6,
+      "assessment": 2,
+      "capstone": 6,
+      "total": 30
+    },
+    "unit": "day",
+    "outcomes": [
+      {
+        "id": "LO1",
+        "text": "Explain how a semantic layer differs from a dimensional model and from a business intelligence (BI) tool's internal model, given four short architecture descriptions",
+        "level": "Awareness",
+        "evidence": "a comparison matching the reference on three of four"
+      },
+      {
+        "id": "LO2",
+        "text": "Implement metric definitions as code, including ratios, time grains and filters, with tests that reconcile them to source totals, given three conflicting definitions of net revenue",
+        "level": "Applied",
+        "evidence": "a metrics file with a decision note per metric and passing tests"
+      },
+      {
+        "id": "LO3",
+        "text": "Configure a semantic model with entities, joins, dimensions and row-level access rules, given the marketplace marts and two user roles",
+        "level": "Applied",
+        "evidence": "semantic queries returning the reference figures for each role"
+      },
+      {
+        "id": "LO4",
+        "text": "Prepare dashboards as code that read only from the semantic layer and ship through review, given a repository with continuous integration",
+        "level": "Applied",
+        "evidence": "a merged change in which one metric edit updates both dashboards"
+      },
+      {
+        "id": "LO5",
+        "text": "Measure the execution accuracy of natural-language querying with and without the semantic layer, given 60 questions with reference answers and a fixed model",
+        "level": "Applied",
+        "evidence": "a report with accuracy by question type, error categories and intervals"
+      },
+      {
+        "id": "LO6",
+        "text": "Decide which questions may be routed to natural-language querying, and under which safeguards, given the evaluation and a stated tolerance for wrong figures",
+        "level": "Performance",
+        "evidence": "a decision memo defended in review"
+      }
+    ],
+    "case_study": {
+      "name": "The online marketplace",
+      "summary": "A fictional online marketplace that sells books, stationery, toys and hobby supplies from about sixty third-party sellers, whose finance, books category and operations dashboards report three different net-revenue figures for the same month. Every lab works on one analytics repository and on synthetic orders, lines, payments, refunds, shipments, returns and payouts for January to June 2026, generated on the participant's computer from a seed; buyers, sellers, items and orders are letter-prefixed codes, and people in the case are roles."
+    },
+    "days": [
+      {
+        "id": "day1",
+        "kind": "day",
+        "n": 1,
+        "number": 1,
+        "label": "Day 1",
+        "title": "One definition of net revenue",
+        "subtitle": "Three dashboards disagree; reconcile them, then define each metric once as code with its grain and its calendar",
+        "shape": "4 sessions · 4 labs",
+        "deck": "../slides/day1.html",
+        "md": "../slides/day1.md",
+        "url": "https://sdaiaacademy.github.io/dev-dat-202/slides/day1.html",
+        "sessions": [
+          {
+            "n": 1,
+            "label": "Session 1",
+            "title": "Three dashboards, three numbers",
+            "summary": "Why three queries give three figures: rules of time, status, discounts, refunds and joins",
+            "outcomes": [
+              "Trace a dashboard figure back to the rules of the query behind it",
+              "Build a bridge that changes one rule per step between two figures",
+              "Separate the differences that are choices of definition from the ones that are errors"
+            ],
+            "lo": [
+              "LO2"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "1.1",
+              "title": "Reconcile three definitions of net revenue (AI-off)",
+              "summary": "With the assistant off, bridge the finance figure for March 2026 to the category and operations figures one rule at a time, and write which differences are decisions and which are errors",
+              "minutes": 35,
+              "href": "../labs/D1_1_reconcile.html",
+              "steps": [
+                {
+                  "text": "Start the lab and run the three old queries",
+                  "minutes": 5
+                },
+                {
+                  "text": "List every rule on which the queries differ",
+                  "minutes": 7
+                },
+                {
+                  "text": "Build the bridge, one rule per step",
+                  "minutes": 13
+                },
+                {
+                  "text": "Write the bridge note: choices and errors",
+                  "minutes": 6
+                },
+                {
+                  "text": "Run the check and commit",
+                  "minutes": 4
+                }
+              ],
+              "stretch": "Name the one rule you would ask the finance lead to decide first, and say why"
+            }
+          },
+          {
+            "n": 2,
+            "label": "Session 2",
+            "title": "Layered models reviewed through continuous integration",
+            "summary": "Staging, intermediate and mart layers, each with one job, a stated grain and tests, run by CI on every change",
+            "outcomes": [
+              "Split a transformation into staging, intermediate and mart layers with one job each",
+              "State the grain of each mart and prove it with unique and not-null tests",
+              "Run the repository's continuous integration on your computer and read a failing step"
+            ],
+            "lo": [
+              "LO2"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "1.2",
+              "title": "Metrics as code with reconciliation tests (part 1 of 4)",
+              "summary": "Write the staging, intermediate and mart models of the marketplace, test the grain of each mart, and run the repository's CI locally",
+              "minutes": 35,
+              "href": "../labs/D1_2_layers.html",
+              "steps": [
+                {
+                  "text": "Start the lab and build the starting project",
+                  "minutes": 4
+                },
+                {
+                  "text": "Write stg_order_lines and stg_refunds",
+                  "minutes": 7
+                },
+                {
+                  "text": "Join lines to orders, items and sellers in the intermediate model",
+                  "minutes": 7
+                },
+                {
+                  "text": "Write the three marts and test their keys",
+                  "minutes": 10
+                },
+                {
+                  "text": "Run the local CI, read it, commit",
+                  "minutes": 7
+                }
+              ],
+              "stretch": "Add a relationships test from stg_refunds.line_id to stg_order_lines and run it"
+            }
+          },
+          {
+            "n": 3,
+            "label": "Session 3",
+            "title": "Simple, ratio, cumulative and derived metrics",
+            "summary": "Metrics declared once in YAML: aggregations, filters, ratios, derived arithmetic and year to date",
+            "outcomes": [
+              "Define a simple metric with its aggregation, expression and filter",
+              "Build ratio, derived and cumulative metrics from simple ones",
+              "Record each metric's decisions in a note a reviewer can check"
+            ],
+            "lo": [
+              "LO2"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "1.3",
+              "title": "Metrics as code with reconciliation tests (part 2 of 4)",
+              "summary": "Define net sales, orders and refunds, then net revenue, average order value, refund rate and year-to-date net sales, each with a decision note",
+              "minutes": 35,
+              "href": "../labs/D1_3_metric_types.html",
+              "steps": [
+                {
+                  "text": "Start the lab; parse and query the example metric",
+                  "minutes": 4
+                },
+                {
+                  "text": "Add net sales, orders and refunds with their filters",
+                  "minutes": 10
+                },
+                {
+                  "text": "Add the derived, ratio and cumulative metrics",
+                  "minutes": 9
+                },
+                {
+                  "text": "Query March 2026 through the semantic layer",
+                  "minutes": 5
+                },
+                {
+                  "text": "Write a decision note per metric and commit",
+                  "minutes": 7
+                }
+              ],
+              "stretch": "Remove period_agg from net_sales_ytd, query it by month, and explain what changed"
+            }
+          },
+          {
+            "n": 4,
+            "label": "Session 4",
+            "title": "Grain, time spines and fan-out traps",
+            "summary": "Joins that multiply rows, models at the grain of the fact, and a calendar so empty days show zero",
+            "outcomes": [
+              "Spot a join that multiplies rows before an aggregate",
+              "Fix a fan-out by modelling at the grain of the fact",
+              "Put a metric on the calendar and check what the compiled artifact kept"
+            ],
+            "lo": [
+              "LO2"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "1.4",
+              "title": "Metrics as code with reconciliation tests (part 3 of 4)",
+              "summary": "Find and fix the fan-out in the payments model, add cash collected at payment grain, and put refunds on the calendar",
+              "minutes": 30,
+              "href": "../labs/D1_4_grain.html",
+              "steps": [
+                {
+                  "text": "Start the lab and count the payments model's rows",
+                  "minutes": 5
+                },
+                {
+                  "text": "Write the grain register",
+                  "minutes": 5
+                },
+                {
+                  "text": "Replace the model with one at payment grain",
+                  "minutes": 8
+                },
+                {
+                  "text": "Put refunds on the calendar and read the semantic manifest",
+                  "minutes": 8
+                },
+                {
+                  "text": "Run the check and commit",
+                  "minutes": 4
+                }
+              ],
+              "stretch": "Explain why cash collected by category is the wrong question, and name the metric that answers it"
+            }
+          }
+        ]
+      },
+      {
+        "id": "day2",
+        "kind": "day",
+        "n": 2,
+        "number": 2,
+        "label": "Day 2",
+        "title": "Tested metrics and the semantic model",
+        "subtitle": "Reconciliation tests and owners, entities and joins, access rules that fail closed, and the cost of a query",
+        "shape": "4 sessions · 4 labs",
+        "deck": "../slides/day2.html",
+        "md": "../slides/day2.md",
+        "url": "https://sdaiaacademy.github.io/dev-dat-202/slides/day2.html",
+        "sessions": [
+          {
+            "n": 1,
+            "label": "Session 1",
+            "title": "Reconciliation tests, documentation and ownership",
+            "summary": "Tests that tie a metric to the source, a broken model that proves them, and an owner for every metric",
+            "outcomes": [
+              "Write a test that reconciles a mart's monthly totals to the raw source",
+              "Show that the test can fail by breaking the model on purpose",
+              "Give every metric an owner and a description that CI checks"
+            ],
+            "lo": [
+              "LO2"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "2.1",
+              "title": "Metrics as code with reconciliation tests (part 4 of 4)",
+              "summary": "Reconcile net sales, refunds and cash collected to the raw extracts with dbt tests, give every metric an owner, and make CI check both",
+              "minutes": 35,
+              "href": "../labs/D2_1_reconcile_tests.html",
+              "steps": [
+                {
+                  "text": "Start the lab and read the stub test",
+                  "minutes": 3
+                },
+                {
+                  "text": "Write the net sales reconciliation test",
+                  "minutes": 10
+                },
+                {
+                  "text": "Write the refunds and cash tests",
+                  "minutes": 8
+                },
+                {
+                  "text": "Owners and descriptions, checked in CI",
+                  "minutes": 8
+                },
+                {
+                  "text": "Break the model on purpose, watch a test fail, undo, commit",
+                  "minutes": 6
+                }
+              ],
+              "stretch": "Decide when a tolerance wider than one cent is acceptable, and who may decide it"
+            }
+          },
+          {
+            "n": 2,
+            "label": "Session 2",
+            "title": "Entities, joins and dimensions",
+            "summary": "What a semantic layer adds to a dimensional model, and how entities let an engine join safely",
+            "outcomes": [
+              "Tell a semantic layer from a dimensional model and from a BI tool's internal model",
+              "Declare primary and foreign entities so the engine can plan the joins",
+              "Query a metric by a dimension that sits one or two joins away"
+            ],
+            "lo": [
+              "LO1",
+              "LO3"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "2.2",
+              "title": "Semantic model with role-based access (part 1 of 3)",
+              "summary": "Classify four architecture descriptions, add buyer and seller dimensions with their entities, and query net sales by seller tier and refunds by buyer segment",
+              "minutes": 35,
+              "href": "../labs/D2_2_entities.html",
+              "steps": [
+                {
+                  "text": "Start the lab and classify the four architecture descriptions",
+                  "minutes": 7
+                },
+                {
+                  "text": "Write stg_buyers, dim_buyers and dim_sellers",
+                  "minutes": 8
+                },
+                {
+                  "text": "Declare the buyer and seller entities on the facts",
+                  "minutes": 8
+                },
+                {
+                  "text": "Query by seller tier and buyer segment; read the SQL",
+                  "minutes": 8
+                },
+                {
+                  "text": "Run the check and commit",
+                  "minutes": 4
+                }
+              ],
+              "stretch": "Group refunds by order_line__order__zone and explain the path the engine took"
+            }
+          },
+          {
+            "n": 3,
+            "label": "Session 3",
+            "title": "Access rules and classification-aware fields",
+            "summary": "Classification labels on fields, role rules with row filters, and a layer that refuses rather than leaks",
+            "outcomes": [
+              "Label every dimension and identifier with a classification level and a personal flag",
+              "Write role rules: a row filter and the labels a role may not see",
+              "Prove that a rule fails closed when it cannot apply"
+            ],
+            "lo": [
+              "LO3"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "2.3",
+              "title": "Semantic model with role-based access (part 2 of 3)",
+              "summary": "Classify the fields, write the finance and books roles, and pin each role's reference figures and refusals in tests CI runs",
+              "minutes": 35,
+              "href": "../labs/D2_3_access.html",
+              "steps": [
+                {
+                  "text": "Start the lab; run validate and read its failures",
+                  "minutes": 4
+                },
+                {
+                  "text": "Classify the dimensions and identifiers",
+                  "minutes": 8
+                },
+                {
+                  "text": "Write the two roles in access.yml",
+                  "minutes": 7
+                },
+                {
+                  "text": "Write the expectations: figures and refusals",
+                  "minutes": 11
+                },
+                {
+                  "text": "Add the test to CI and commit",
+                  "minutes": 5
+                }
+              ],
+              "stretch": "Add an operations role and say which expectations it needs"
+            }
+          },
+          {
+            "n": 4,
+            "label": "Session 4",
+            "title": "Pre-aggregation, caching and query cost",
+            "summary": "Rows read and time per query, rollups that answer only what they can, and figures that go stale",
+            "outcomes": [
+              "Measure a query's cost in rows read and in time",
+              "Declare a rollup and say which queries it may answer",
+              "Say when a cached or rolled-up figure goes stale and what clears it"
+            ],
+            "lo": [
+              "LO3"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "2.4",
+              "title": "Semantic model with role-based access (part 3 of 3)",
+              "summary": "Measure query cost, add a rollup, prove it returns the detail tables' figures for both roles, and note what it cannot answer",
+              "minutes": 30,
+              "href": "../labs/D2_4_preagg.html",
+              "steps": [
+                {
+                  "text": "Start the lab; measure three queries without cache or rollup",
+                  "minutes": 6
+                },
+                {
+                  "text": "Declare the rollup and build it",
+                  "minutes": 6
+                },
+                {
+                  "text": "Measure again and compare with the cache",
+                  "minutes": 6
+                },
+                {
+                  "text": "Pin rollup against detail in a test; CI rebuilds it",
+                  "minutes": 7
+                },
+                {
+                  "text": "Write the notes and commit",
+                  "minutes": 5
+                }
+              ],
+              "stretch": "Say what the helper would need to know to serve net_revenue from the rollup"
+            }
+          }
+        ]
+      },
+      {
+        "id": "day3",
+        "kind": "day",
+        "n": 3,
+        "number": 3,
+        "label": "Day 3",
+        "title": "The semantic layer as the contract",
+        "subtitle": "What an open interchange document carries, dashboards as code, certified against exploratory content, and one definition changed through review",
+        "shape": "4 sessions · 4 labs",
+        "deck": "../slides/day3.html",
+        "md": "../slides/day3.md",
+        "url": "https://sdaiaacademy.github.io/dev-dat-202/slides/day3.html",
+        "sessions": [
+          {
+            "n": 1,
+            "label": "Session 1",
+            "title": "Open interchange specifications and portability",
+            "summary": "The document a transformation framework exports, what another tool can rebuild from it, and the state of the open specification",
+            "outcomes": [
+              "Read the interchange document a transformation framework writes",
+              "Judge which definitions survive the trip to another tool",
+              "Say what the open specification's status means for a team today"
+            ],
+            "lo": [
+              "LO1"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "3.1",
+              "title": "Addition: the semantic model in an open interchange document",
+              "summary": "Read the interchange document dbt writes, recompute March net sales from it alone, and judge which metrics another tool would get right",
+              "minutes": 35,
+              "href": "../labs/D3_1_interchange.html",
+              "steps": [
+                {
+                  "text": "Start the lab and open the interchange document",
+                  "minutes": 5
+                },
+                {
+                  "text": "Write March net sales from the document alone",
+                  "minutes": 10
+                },
+                {
+                  "text": "Compute net revenue the literal way and compare",
+                  "minutes": 6
+                },
+                {
+                  "text": "Fill the portability table",
+                  "minutes": 9
+                },
+                {
+                  "text": "Write the recommendation and commit",
+                  "minutes": 5
+                }
+              ],
+              "stretch": "Rewrite the document's net_sales in the specification's flat shape by hand"
+            }
+          },
+          {
+            "n": 2,
+            "label": "Session 2",
+            "title": "Version-controlled definitions",
+            "summary": "Dashboards as files of tiles that name metrics, rendered as a role, linted and rendered in CI",
+            "outcomes": [
+              "Write a dashboard as a file of tiles that name metrics, not SQL",
+              "Render it as a role so the access rules apply to every tile",
+              "Lint and render the dashboards in continuous integration"
+            ],
+            "lo": [
+              "LO4"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "3.2",
+              "title": "Dashboards as code through a pull request (part 1 of 3)",
+              "summary": "Write the finance and books dashboards as files that read only from the semantic layer, render them as their roles, and add lint and render to CI",
+              "minutes": 35,
+              "href": "../labs/D3_2_dashboards.html",
+              "steps": [
+                {
+                  "text": "Start the lab and render the example",
+                  "minutes": 4
+                },
+                {
+                  "text": "Write the finance dashboard",
+                  "minutes": 9
+                },
+                {
+                  "text": "Write the books dashboard and render it as its role",
+                  "minutes": 9
+                },
+                {
+                  "text": "Compare a tile with the semantic layer's answer",
+                  "minutes": 6
+                },
+                {
+                  "text": "Lint and render in CI; commit",
+                  "minutes": 7
+                }
+              ],
+              "stretch": "Add a tile the books role may not see, render, and read what the page shows"
+            }
+          },
+          {
+            "n": 3,
+            "label": "Session 3",
+            "title": "Certified versus exploratory content",
+            "summary": "What makes a page certified, where unreviewed queries live, and a rule CI enforces",
+            "outcomes": [
+              "State what certifies a dashboard and who may certify it",
+              "Move an unreviewed query to an exploratory page with an owner and a review date",
+              "Make CI refuse a certified page that bypasses the semantic layer"
+            ],
+            "lo": [
+              "LO4"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "3.3",
+              "title": "Dashboards as code through a pull request (part 2 of 3)",
+              "summary": "Make CI pass again by certifying the operations dashboard properly: metrics only, with the unreviewed query moved to an exploratory page",
+              "minutes": 35,
+              "href": "../labs/D3_3_certified.html",
+              "steps": [
+                {
+                  "text": "Start the lab, run CI and read the failure",
+                  "minutes": 4
+                },
+                {
+                  "text": "Read the two SQL tiles: which is an error, which a question",
+                  "minutes": 7
+                },
+                {
+                  "text": "Replace the cash tile with cash_collected",
+                  "minutes": 7
+                },
+                {
+                  "text": "Move lines per order to an exploratory page",
+                  "minutes": 7
+                },
+                {
+                  "text": "Register the dashboards, run CI, commit",
+                  "minutes": 10
+                }
+              ],
+              "stretch": "Turn lines per order into a metric and say which dashboard the tile moves to"
+            }
+          },
+          {
+            "n": 4,
+            "label": "Session 4",
+            "title": "One metric edit through a pull request",
+            "summary": "A change request carried from branch to merge, every moved figure shown, tests updated and a second reviewer",
+            "outcomes": [
+              "Carry a change request from a branch to a merge with the evidence a reviewer needs",
+              "Show every dashboard figure the change moves, before and after",
+              "Keep tests honest when a definition changes: update them, never delete them"
+            ],
+            "lo": [
+              "LO4"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "3.4",
+              "title": "Dashboards as code through a pull request (part 3 of 3)",
+              "summary": "Change net sales for change request CR-07 on a branch, show every moved figure, update the pinned tests, get a review and merge",
+              "minutes": 30,
+              "href": "../labs/D3_4_pull_request.html",
+              "steps": [
+                {
+                  "text": "Start the lab, render before, branch",
+                  "minutes": 4
+                },
+                {
+                  "text": "Edit net_sales; update the decision note and glossary",
+                  "minutes": 6
+                },
+                {
+                  "text": "Run the tests; update the ones that pinned the old rule",
+                  "minutes": 7
+                },
+                {
+                  "text": "Diff the dashboards and write the pull request",
+                  "minutes": 8
+                },
+                {
+                  "text": "Review with a neighbour and merge",
+                  "minutes": 5
+                }
+              ],
+              "stretch": "Say which readers must hear about CR-07 before the merge, and how you would tell them"
+            }
+          }
+        ]
+      },
+      {
+        "id": "day4",
+        "kind": "day",
+        "n": 4,
+        "number": 4,
+        "label": "Day 4",
+        "title": "Natural-language querying, measured",
+        "subtitle": "Why text-to-SQL goes wrong, what context helps, accuracy with honest intervals, and which questions to route",
+        "shape": "4 sessions · 4 labs",
+        "deck": "../slides/day4.html",
+        "md": "../slides/day4.md",
+        "url": "https://sdaiaacademy.github.io/dev-dat-202/slides/day4.html",
+        "sessions": [
+          {
+            "n": 1,
+            "label": "Session 1",
+            "title": "Text-to-SQL failure modes",
+            "summary": "Where a model writing SQL over raw tables goes wrong, and why a plausible wrong figure is the costly failure",
+            "outcomes": [
+              "Name the usual failures of text-to-SQL over raw tables",
+              "Read a generated query and say which business rule it broke",
+              "Explain why a plausible wrong figure costs more than an error message"
+            ],
+            "lo": [
+              "LO5"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "4.1",
+              "title": "Natural-language querying with and without the semantic layer (part 1 of 3)",
+              "summary": "Run the 60 questions against the raw tables, read the generated SQL of the wrong answers and confirm each one's failure category",
+              "minutes": 35,
+              "href": "../labs/D4_1_raw_schema.html",
+              "steps": [
+                {
+                  "text": "Start the lab and read what the model is shown",
+                  "minutes": 5
+                },
+                {
+                  "text": "Run the 60 questions over the raw tables",
+                  "minutes": 6
+                },
+                {
+                  "text": "Read the SQL of eight wrong answers",
+                  "minutes": 14
+                },
+                {
+                  "text": "Say which wrong answers look plausible",
+                  "minutes": 6
+                },
+                {
+                  "text": "Commit",
+                  "minutes": 4
+                }
+              ],
+              "stretch": "Point the harness at a model endpoint for ten questions and compare with the stand-in"
+            }
+          },
+          {
+            "n": 2,
+            "label": "Session 2",
+            "title": "Context from semantic layer, glossary and examples",
+            "summary": "The context a model is given: public names and descriptions, a glossary, examples that do not leak the test",
+            "outcomes": [
+              "Assemble a model's context from the semantic layer's public names and descriptions",
+              "Keep restricted and personal fields out, by rule and by code",
+              "Check that worked examples do not repeat test questions"
+            ],
+            "lo": [
+              "LO5"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "4.2",
+              "title": "Natural-language querying with and without the semantic layer (part 2 of 3)",
+              "summary": "Fix the context: remove the example that leaks a test question, add two glossary terms, record what is withheld, and run the semantic condition",
+              "minutes": 35,
+              "href": "../labs/D4_2_context.html",
+              "steps": [
+                {
+                  "text": "Start the lab and print both contexts",
+                  "minutes": 5
+                },
+                {
+                  "text": "Run the leakage check and fix the examples",
+                  "minutes": 7
+                },
+                {
+                  "text": "Add the two missing glossary terms",
+                  "minutes": 6
+                },
+                {
+                  "text": "Write the context review",
+                  "minutes": 10
+                },
+                {
+                  "text": "Run the semantic condition and commit",
+                  "minutes": 7
+                }
+              ],
+              "stretch": "Run the semantic condition without the glossary and compare by question type"
+            }
+          },
+          {
+            "n": 3,
+            "label": "Session 3",
+            "title": "Execution accuracy and safeguards",
+            "summary": "Scoring by results, intervals on small samples, paired comparisons, and probes against the access rules",
+            "outcomes": [
+              "Score answers by execution accuracy against reference results",
+              "Report accuracy by question type with intervals and a paired comparison",
+              "Probe the access rules with questions that try to get round them"
+            ],
+            "lo": [
+              "LO5",
+              "LO6"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "4.3",
+              "title": "Natural-language querying with and without the semantic layer (part 3 of 3)",
+              "summary": "Write the accuracy report with intervals and error categories, probe the access rules as the books role, and list the safeguards with their evidence",
+              "minutes": 35,
+              "href": "../labs/D4_3_accuracy.html",
+              "steps": [
+                {
+                  "text": "Start the lab and rerun both conditions",
+                  "minutes": 5
+                },
+                {
+                  "text": "Write the report and read the intervals",
+                  "minutes": 9
+                },
+                {
+                  "text": "Run the access probes",
+                  "minutes": 7
+                },
+                {
+                  "text": "List the safeguards and their evidence",
+                  "minutes": 10
+                },
+                {
+                  "text": "Commit",
+                  "minutes": 4
+                }
+              ],
+              "stretch": "Change the stand-in's seed, rerun, and say what moves and what does not"
+            }
+          },
+          {
+            "n": 4,
+            "label": "Session 4",
+            "title": "Deciding what to route",
+            "summary": "From a tolerance for wrong figures to a routing rule per question type, and the capstone subject area",
+            "outcomes": [
+              "Turn a tolerance for wrong figures into a routing rule per question type",
+              "Say how many questions it takes to show a rate below the tolerance",
+              "Write a routing memo you can defend, and choose the capstone subject area"
+            ],
+            "lo": [
+              "LO6"
+            ],
+            "minutes": 60,
+            "lab": {
+              "id": "4.4",
+              "title": "Addition: the routing decision memo and the capstone subject area",
+              "summary": "Write the routing memo from the report, with a decision and safeguards per question type, and choose the capstone subject area",
+              "minutes": 30,
+              "href": "../labs/D4_4_routing.html",
+              "steps": [
+                {
+                  "text": "Start the lab and regenerate the report",
+                  "minutes": 4
+                },
+                {
+                  "text": "State the tolerance and read the upper bounds",
+                  "minutes": 6
+                },
+                {
+                  "text": "Decide each question type and its safeguards",
+                  "minutes": 10
+                },
+                {
+                  "text": "Choose the capstone subject area",
+                  "minutes": 6
+                },
+                {
+                  "text": "Commit",
+                  "minutes": 4
+                }
+              ],
+              "stretch": "Work out how many questions of one type would show a wrong-answer rate under 5% with 95% confidence"
+            }
+          }
+        ]
+      },
+      {
+        "id": "capstone",
+        "kind": "capstone",
+        "n": 5,
+        "number": null,
+        "label": "Capstone",
+        "title": "Capstone: a new subject area, its evaluation and its memo",
+        "subtitle": "The supervised check first; then final preparation, and for each participant a ten-minute review: five minutes defending the memo, five minutes changing a metric the assessor names",
+        "shape": "",
+        "deck": "../slides/capstone.html",
+        "md": "../slides/capstone.md",
+        "url": "https://sdaiaacademy.github.io/dev-dat-202/slides/capstone.html",
+        "sessions": []
+      }
+    ],
+    "capstone": {
+      "summary": "A new marketplace subject area with metrics, semantic model, a dashboard and a querying evaluation, closed by a decision memo and a ten-minute review",
+      "submission": "Individual. A public GitHub repository link: the analytics repository extended with one new subject area (seller payouts and commissions, delivery performance, or returns), with its metrics and decision notes, reconciliation tests, semantic models, classifications and role rules, one certified dashboard merged through a reviewed pull request, a natural-language querying evaluation of at least 20 questions on the area with its report, the CI logs, and a decision memo. On the capstone day: a ten-minute review, five minutes defending the memo and five minutes in which the participant changes a metric the assessor names and traces its effect to the dashboard.",
+      "talk_minutes": 10,
+      "qa_minutes": 0,
+      "rubric": [
+        {
+          "criterion": "Metrics as code: the area's metrics are defined once with a decision note each, reconcile to the source extracts in tests, and the planted data problems of the area are found and handled",
+          "weight": 25
+        },
+        {
+          "criterion": "Semantic model and access: entities, joins and dimensions serve every metric; fields are classified; each role gets its reference figures and its refusals, and an unreachable row filter fails closed",
+          "weight": 20
+        },
+        {
+          "criterion": "Dashboard through review: one certified dashboard reads only from the semantic layer and reached main through a reviewed pull request with CI passing",
+          "weight": 15
+        },
+        {
+          "criterion": "Querying evaluation: execution accuracy by question type with intervals and error categories, examples that do not leak test questions, and access probes run through the semantic layer",
+          "weight": 20
+        },
+        {
+          "criterion": "Decision memo and review: a routing decision per question type against a stated tolerance, with safeguards and segregation of duties, defended live; the named metric change is made and traced correctly",
+          "weight": 20
+        }
+      ]
+    },
+    "labs": {
+      "kind": "pages",
+      "base": "labs/"
+    },
+    "tools": [
+      {
+        "slot": "Transformation framework",
+        "examples": [
+          "SQLMesh",
+          "dbt"
+        ]
+      },
+      {
+        "slot": "Semantic layer and interchange format",
+        "examples": [
+          "Cube Core",
+          "the transformation framework's semantic layer",
+          "Apache Ossie (incubating) definitions"
+        ]
+      },
+      {
+        "slot": "Analytical engine",
+        "examples": [
+          "DuckDB",
+          "PostgreSQL"
+        ]
+      },
+      {
+        "slot": "Dashboards as code",
+        "examples": [
+          "Apache Superset with versioned exports",
+          "Markdown-and-SQL report generators"
+        ]
+      },
+      {
+        "slot": "Language model under test, behind a standard chat API",
+        "examples": [
+          "a locally served open-weight model",
+          "a hosted model on a free tier"
+        ]
+      },
+      {
+        "slot": "Continuous integration",
+        "examples": [
+          "GitHub Actions",
+          "GitLab CI"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "group": "National references",
+        "items": [
+          {
+            "title": "SDAIA (NDMO): Data Management and Personal Data Protection Standards, version 1.5, 2021 (Business Intelligence and Analytics domain)",
+            "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/DataManagementPersonalDataProtectionStandards.pdf"
+          },
+          {
+            "title": "SDAIA (NDMO): Data Classification Policy, version 1, 2020",
+            "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/DataClassificationPolicy.pdf"
+          },
+          {
+            "title": "SDAIA: Generative Artificial Intelligence Guidelines for Government, version 1, May 2025",
+            "url": "https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf"
+          }
+        ]
+      },
+      {
+        "group": "Metrics and semantic models",
+        "items": [
+          {
+            "title": "dbt documentation: metrics overview (simple, ratio, cumulative, derived and conversion metrics)",
+            "url": "https://docs.getdbt.com/docs/build/metrics-overview"
+          },
+          {
+            "title": "dbt documentation: simple metrics",
+            "url": "https://docs.getdbt.com/docs/build/simple"
+          },
+          {
+            "title": "dbt documentation: semantic models",
+            "url": "https://docs.getdbt.com/docs/build/semantic-models"
+          }
+        ]
+      },
+      {
+        "group": "Open interchange",
+        "items": [
+          {
+            "title": "Apache Ossie (incubating): project site",
+            "url": "https://ossie.apache.org/"
+          },
+          {
+            "title": "Apache Ossie: core specification",
+            "url": "https://github.com/apache/ossie/blob/main/core-spec/spec.md"
+          },
+          {
+            "title": "Apache Incubator: Ossie project status",
+            "url": "https://incubator.apache.org/projects/ossie.html"
+          }
+        ]
+      },
+      {
+        "group": "Natural-language querying",
+        "items": [
+          {
+            "title": "Sequeda, Allemang and Jacob (2023): A Benchmark to Understand the Role of Knowledge Graphs on Large Language Model's Accuracy for Question Answering on Enterprise SQL Databases",
+            "url": "https://arxiv.org/abs/2311.07509"
+          }
+        ]
+      }
+    ]
+  }
+}

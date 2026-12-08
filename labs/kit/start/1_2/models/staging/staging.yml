@@ -1,0 +1,9 @@
+version: 2
+
+models:
+  - name: stg_orders
+    description: One row per order, types fixed, local order date (UTC + 3 hours).
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+  # Add stg_order_lines (unique line_id; order_id must exist in stg_orders) and stg_refunds.

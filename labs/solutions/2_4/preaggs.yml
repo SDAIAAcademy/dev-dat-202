@@ -1,0 +1,8 @@
+# Rollup tables the semantic layer may answer from (tools/sl.py preagg build, then every query).
+# A query is served from a rollup only when every metric is a sum, every dimension and filter of
+# the query (and of the role's row filter) is in the rollup, and its time grain is the rollup's
+# grain or coarser. Anything else goes to the detail tables. Rebuild after every dbt build.
+pre_aggregations:
+  - name: daily_category_zone
+    metrics: [net_sales, merchandise_value, refunds]
+    group_by: [metric_time__day, order_line__category, order__zone]

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 1.2 · Metrics as code with reconciliation tests (part 1 of 4) · Analytics Engineering and Semantic Layers</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D1_2_layers.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day1.html#lab-1-2">Back to the slides</a></nav></div>
+<span class="tag">Lab 1.2</span>
+<h1>Metrics as code with reconciliation tests (part 1 of 4)</h1>
+<p>Write the staging, intermediate and mart models of the marketplace, test the grain of each mart, and run the repository's CI locally</p>
+<div class="meta"><span>35 minutes</span><span>Day 1</span><span>Session 2: Layered models reviewed through continuous integration</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="1.2">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>The marketplace's models in three layers, staging, intermediate and marts, with the grain of each mart stated and tested, built by dbt and run through the repository's CI on your computer.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The course environment active; the lab's folder from the kit (the base repository with <code>stg_orders</code>, <code>stg_items</code> and <code>stg_sellers</code> written, and the other models as stubs)</li>
+    <li>AI policy: <b>tutor</b>. Ask an assistant to explain a dbt error or a DuckDB function; write the models yourself</li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and build the starting project <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">python labs/kit/lab.py start 1.2
+cd ../dd202-labs/1.2
+dbt build</code></pre>
+    <p>The stubs build, because each selects one dummy column. Read <code>models/staging/stg_orders.sql</code>: types are fixed once, here, and the local date is the UTC time plus three hours.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write stg_order_lines and stg_refunds <span class="min">7 min</span></h3>
+    <p>Cast every column: the raw extracts are all text. Add <code>merch_value</code> (quantity times unit price) to the lines, and <code>refund_date</code> (local) to refunds. Add their tests to <code>models/staging/staging.yml</code>.</p>
+  </div>
+
+  <div class="step">
+    <h3>Join lines to orders, items and sellers in the intermediate model <span class="min">7 min</span></h3>
+    <p>In <code>int_order_lines_enriched.sql</code> every join must be many-to-one: one order per line, one item per line, one seller per line. Count the rows of the model and of <code>stg_order_lines</code>; they must be equal.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">dbt build --select +int_order_lines_enriched
+python tools/sqlrun.py -c "select count(*) from int_order_lines_enriched"</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Write the three marts and test their keys <span class="min">10 min</span></h3>
+    <p><code>fct_order_lines</code>, <code>fct_orders</code> and <code>fct_refunds</code> keep real orders only. State each grain in <code>models/marts/marts.yml</code> and put <code>unique</code> and <code>not_null</code> on the key of that grain.</p>
+  </div>
+
+  <div class="step">
+    <h3>Run the local CI, read it, commit <span class="min">7 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">python tools/ci_local.py
+git switch -c layered-models
+git add models
+git commit -m "Staging, intermediate and mart models with tested grains"</code></pre>
+    <p><code>ci_local.py</code> runs the <code>run:</code> lines of <code>.github/workflows/ci.yml</code>, the same file a hosted service runs on every pull request, and writes <code>ci-logs/latest.log</code>. Run the check from the course folder: <code>python labs/kit/lab.py check 1.2</code>.</p>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Add a relationships test from <code>stg_refunds.line_id</code> to <code>stg_order_lines</code> and run it.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Where are test orders removed, and why there and not in each dashboard?</li>
+    <li>Which test would fail if a join in the intermediate model were one-to-many?</li>
+    <li>What does the CI log show for a failing test, and where?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference: <code>labs/solutions/1_2/models/</code>. On seed 202 the reference build passes 22 nodes (models and tests).</p>
+    <p>Traps: forgetting a cast (DuckDB then compares text, and <code>'10' &lt; '9'</code>); filtering cancelled orders in the mart (they stay, flagged by status: the metric decides); joining <code>stg_items</code> on the line's seller instead of the item. If <code>ci_local.py</code> says "CI FAIL", open <code>ci-logs/latest.log</code> and read from the bottom.</p>
+  </details>
+</article>
+<nav class="pager"><a href="D1_1_reconcile.html" rel="prev">← Previous lab</a><a href="D1_3_metric_types.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Analytics Engineering and Semantic Layers<br><span class="muted">Course version 2027.1.1 · engine 1.0.0 · built 2026-12-08 · commit 474aa00</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T18:47:58Z","version":"2027.1.1","commit":"474aa00"},"course":{"id":"dev-dat-202","code":"DEV-DAT-202","title":"Analytics Engineering and Semantic Layers","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/dev-dat-202/","repo":"SDAIAAcademy/dev-dat-202","home":"../index.html"},"lab":{"id":"1.2","title":"Metrics as code with reconciliation tests (part 1 of 4)","summary":"Write the staging, intermediate and mart models of the marketplace, test the grain of each mart, and run the repository's CI locally","minutes":35,"day":1,"unit":"Day 1","session":2,"deck":"../slides/day1.html#lab-1-2","prev":"D1_1_reconcile.html","next":"D1_3_metric_types.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Raw extracts of the marketplace, read in place from CSV files under data/raw.
+    config:
+      meta:
+        external_location: "read_csv('data/raw/{name}.csv', header = true, all_varchar = true)"
+    tables:
+      - name: orders
+      - name: order_lines
+      - name: payments
+      - name: refunds
+      - name: items
+      - name: sellers
+      - name: buyers
+      - name: shipments
+        description: Capstone extract (the course's labs/capstone/BRIEF.md), copied into data/capstone by the kit.
+        config:
+          meta:
+            external_location: "read_csv('data/capstone/shipments.csv', header = true, all_varchar = true)"
+      - name: returns
+        description: Capstone extract (the course's labs/capstone/BRIEF.md), copied into data/capstone by the kit.
+        config:
+          meta:
+            external_location: "read_csv('data/capstone/returns.csv', header = true, all_varchar = true)"
+      - name: payouts
+        description: Capstone extract (the course's labs/capstone/BRIEF.md), copied into data/capstone by the kit.
+        config:
+          meta:
+            external_location: "read_csv('data/capstone/payouts.csv', header = true, all_varchar = true)"

@@ -1,0 +1,45 @@
+# Written by labs/_tools/make_questions.py. Reference figures are computed at run time.
+examples:
+- question: What was net revenue in January 2026?
+  request:
+    metrics:
+    - net_revenue
+    group_by:
+    - metric_time__month
+    where:
+    - '{{ TimeDimension(''metric_time'', ''month'') }} = ''2026-01-01'''
+- question: Refunds by delivery zone for February 2026.
+  request:
+    metrics:
+    - refunds
+    group_by:
+    - metric_time__month
+    - order__zone
+    where:
+    - '{{ TimeDimension(''metric_time'', ''month'') }} = ''2026-02-01'''
+- question: What was the refund rate for STATIONERY in January 2026?
+  request:
+    metrics:
+    - refund_rate
+    group_by:
+    - metric_time__month
+    where:
+    - '{{ TimeDimension(''metric_time'', ''month'') }} = ''2026-01-01'''
+    - '{{ Dimension(''order_line__category'') }} = ''STATIONERY'''
+- question: Net sales by seller tier for January 2026.
+  request:
+    metrics:
+    - net_sales
+    group_by:
+    - metric_time__month
+    - seller__tier
+    where:
+    - '{{ TimeDimension(''metric_time'', ''month'') }} = ''2026-01-01'''
+- question: How much did buyers pay us in February 2026, VAT and shipping included?
+  request:
+    metrics:
+    - cash_collected
+    group_by:
+    - metric_time__month
+    where:
+    - '{{ TimeDimension(''metric_time'', ''month'') }} = ''2026-02-01'''

@@ -1,0 +1,125 @@
+# The marts, their tests and their semantic models (dbt 1.12 spec). Simple metrics sit with their model.
+version: 2
+models:
+- name: metricflow_time_spine
+  description: One row per calendar day, 2025 and 2026.
+  time_spine:
+    standard_granularity_column: date_day
+  columns:
+  - name: date_day
+    granularity: day
+- name: fct_order_lines
+  description: 'Grain: one row per order line of a real order. Test orders are removed; cancelled orders stay, flagged
+    by status.'
+  semantic_model:
+    enabled: true
+  agg_time_dimension: order_date
+  columns:
+  - name: line_id
+    data_tests:
+    - unique
+    - not_null
+    entity:
+      type: primary
+      name: order_line
+  - name: order_id
+    entity:
+      type: foreign
+      name: order
+  - name: order_date
+    description: The order's date in local time (UTC + 3 hours).
+    granularity: day
+    dimension:
+      type: time
+  - name: category
+    description: 'The item''s category: BOOKS, STATIONERY, TOYS or HOBBY.'
+    dimension:
+      type: categorical
+  metrics:
+  - name: merchandise_value
+    label: Merchandise value
+    description: Quantity times unit price of every line of a real order, cancelled orders included, before any
+      discount.
+    type: simple
+    agg: sum
+    expr: merch_value
+  - name: net_sales
+    label: Net sales
+    description: Merchandise value less seller discounts and marketplace vouchers, on orders that were not cancelled.
+      Excludes VAT and shipping. Dated by the order's local date.
+    type: simple
+    agg: sum
+    expr: merch_value - seller_discount - voucher_discount
+    filter: '{{ Dimension(''order__status'') }} != ''cancelled'''
+- name: fct_orders
+  description: 'Grain: one row per real order.'
+  semantic_model:
+    enabled: true
+  agg_time_dimension: order_date
+  columns:
+  - name: order_id
+    data_tests:
+    - unique
+    - not_null
+    entity:
+      type: primary
+      name: order
+  - name: order_date
+    description: The order's date in local time.
+    granularity: day
+    dimension:
+      type: time
+  - name: zone
+    description: The delivery zone of the order, Z1 to Z5.
+    dimension:
+      type: categorical
+  - name: channel
+    description: app or web.
+    dimension:
+      type: categorical
+  - name: status
+    description: delivered, shipped or cancelled.
+    dimension:
+      type: categorical
+  metrics:
+  - name: orders
+    label: Orders
+    description: Real orders that were not cancelled, counted once each, by the order's local date.
+    type: simple
+    agg: count_distinct
+    expr: order_id
+    filter: '{{ Dimension(''order__status'') }} != ''cancelled'''
+- name: fct_refunds
+  description: 'Grain: one row per refund on a real order.'
+  semantic_model:
+    enabled: true
+  agg_time_dimension: refund_date
+  columns:
+  - name: refund_id
+    data_tests:
+    - unique
+    - not_null
+    entity:
+      type: primary
+      name: refund
+  - name: line_id
+    entity:
+      type: foreign
+      name: order_line
+  - name: order_id
+    entity:
+      type: foreign
+      name: order
+  - name: refund_date
+    description: 'The refund''s date in local time: the month finance closes it in.'
+    granularity: day
+    dimension:
+      type: time
+  metrics:
+  - name: refunds
+    label: Refunds
+    description: Refunds paid out on real orders, dated by the refund's local date (the month finance closes them
+      in).
+    type: simple
+    agg: sum
+    expr: amount

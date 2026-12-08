@@ -1,0 +1,18 @@
+version: 2
+
+models:
+  - name: fct_order_lines
+    description: "Grain: one row per order line of a real order. Test orders are removed; cancelled orders stay, flagged by status."
+    columns:
+      - name: line_id
+        data_tests: [unique, not_null]
+  - name: fct_orders
+    description: "Grain: one row per real order."
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+  - name: fct_refunds
+    description: "Grain: one row per refund on a real order."
+    columns:
+      - name: refund_id
+        data_tests: [unique, not_null]

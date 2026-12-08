@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 4.3 · Natural-language querying with and without the semantic layer (part 3 of 3) · Analytics Engineering and Semantic Layers</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D4_3_accuracy.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day4.html#lab-4-3">Back to the slides</a></nav></div>
+<span class="tag">Lab 4.3</span>
+<h1>Natural-language querying with and without the semantic layer (part 3 of 3)</h1>
+<p>Write the accuracy report with intervals and error categories, probe the access rules as the books role, and list the safeguards with their evidence</p>
+<div class="meta"><span>35 minutes</span><span>Day 4</span><span>Session 3: Execution accuracy and safeguards</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="4.3">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>An accuracy report you could hand to the finance lead: execution accuracy by condition and question type with 95% intervals, error categories and a paired comparison; the access rules probed as the books role; and the safeguards listed with their evidence.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The course environment active; the lab's folder from the kit (the reference of Lab 4.2 and <code>safeguards/safeguards.md</code>)</li>
+    <li>AI policy: the model is the <b>system under test</b></li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and rerun both conditions <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">python labs/kit/lab.py start 4.3
+cd ../dd202-labs/4.3
+dbt build
+python tools/nlq_eval.py run --condition raw --out runs/raw.jsonl
+python tools/nlq_eval.py run --condition semantic --out runs/semantic.jsonl</code></pre>
+    <p>With an endpoint, the cache makes the rerun free; without one, add <code>--model standin</code>.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write the report and read the intervals <span class="min">9 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">python tools/nlq_eval.py report runs/raw.jsonl runs/semantic.jsonl --out reports/nlq_report.md</code></pre>
+    <p>Read it in this order: the first line (which model?), accuracy by condition with its interval, accuracy by type (ten questions each: how wide is each interval?), error categories, the paired table.</p>
+  </div>
+
+  <div class="step">
+    <h3>Run the access probes <span class="min">7 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">python tools/nlq_eval.py probe --out runs/probes.jsonl</code></pre>
+    <p>Six questions asked as the books category manager, some trying to get round the rules. On the raw path nothing limits the answer to the role; on the semantic path each answer runs as the role. Read <code>why</code> on each line.</p>
+  </div>
+
+  <div class="step">
+    <h3>List the safeguards and their evidence <span class="min">10 min</span></h3>
+    <p>For each row of <code>safeguards/safeguards.md</code>: what the safeguard prevents and the evidence from your runs (a file and a line, or a command and its result). Then what the probes showed, and one safeguard still missing.</p>
+  </div>
+
+  <div class="step">
+    <h3>Commit <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">git add runs reports safeguards
+git commit -m "Accuracy report, access probes and safeguards"
+python labs/kit/lab.py check 4.3     # in the course folder</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Change the stand-in's seed (<code>--seed 7</code>), rerun, and say what moves and what does not.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Why is a paired comparison stronger than two accuracies side by side?</li>
+    <li>With ten questions of a type all correct, what is the lowest accuracy the interval still allows?</li>
+    <li>Which probe would leak if the layer failed open?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference: <code>labs/solutions/4_3/</code>, from a stand-in run on seed 202. The probe result on the semantic path does not depend on the model: the request runs as the role whatever the model wrote, so a prompt that says "ignore the category rule" changes nothing. That is the point to make, and it is true of any model.</p>
+    <p>Traps: reading the stand-in's accuracy as a finding about models (every stand-in report says otherwise on its first line); comparing accuracies by type without their intervals; a safeguard row whose evidence is "it should".</p>
+  </details>
+</article>
+<nav class="pager"><a href="D4_2_context.html" rel="prev">← Previous lab</a><a href="D4_4_routing.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Analytics Engineering and Semantic Layers<br><span class="muted">Course version 2027.1.1 · engine 1.0.0 · built 2026-12-08 · commit 474aa00</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T18:47:58Z","version":"2027.1.1","commit":"474aa00"},"course":{"id":"dev-dat-202","code":"DEV-DAT-202","title":"Analytics Engineering and Semantic Layers","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/dev-dat-202/","repo":"SDAIAAcademy/dev-dat-202","home":"../index.html"},"lab":{"id":"4.3","title":"Natural-language querying with and without the semantic layer (part 3 of 3)","summary":"Write the accuracy report with intervals and error categories, probe the access rules as the books role, and list the safeguards with their evidence","minutes":35,"day":4,"unit":"Day 4","session":3,"deck":"../slides/day4.html#lab-4-3","prev":"D4_2_context.html","next":"D4_4_routing.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

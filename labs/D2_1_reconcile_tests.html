@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 2.1 · Metrics as code with reconciliation tests (part 4 of 4) · Analytics Engineering and Semantic Layers</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D2_1_reconcile_tests.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day2.html#lab-2-1">Back to the slides</a></nav></div>
+<span class="tag">Lab 2.1</span>
+<h1>Metrics as code with reconciliation tests (part 4 of 4)</h1>
+<p>Reconcile net sales, refunds and cash collected to the raw extracts with dbt tests, give every metric an owner, and make CI check both</p>
+<div class="meta"><span>35 minutes</span><span>Day 2</span><span>Session 1: Reconciliation tests, documentation and ownership</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="2.1">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>dbt tests that reconcile net sales, refunds and cash collected to the raw extracts month by month, an owner and a description on every metric, and CI that checks both, with proof that a test fails when the model is broken.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The course environment active; the lab's folder from the kit (the reference of Lab 1.4 and a stub test in <code>tests/</code>)</li>
+    <li>AI policy: <b>tutor</b></li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and read the stub test <span class="min">3 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">python labs/kit/lab.py start 2.1
+cd ../dd202-labs/2.1
+dbt build</code></pre>
+    <p>A singular dbt test is a query in <code>tests/</code> that returns the rows that are wrong: no rows means it passes. The stub returns none, so it passes and proves nothing.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write the net sales reconciliation test <span class="min">10 min</span></h3>
+    <p>Two queries by local month: the mart's figure (the metric's own rule on <code>fct_order_lines</code>) and the same figure from <code>source('raw', ...)</code> with your own casts and filters. Keep the months where they differ by more than one cent. A full outer join keeps a month that one side lacks.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write the refunds and cash tests <span class="min">8 min</span></h3>
+    <p><code>tests/reconcile_refunds_to_source.sql</code> and <code>tests/reconcile_cash_to_source.sql</code>, in the same shape. The cash test is the one that would have caught Lab 1.4's fan-out.</p>
+  </div>
+
+  <div class="step">
+    <h3>Owners and descriptions, checked in CI <span class="min">8 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">python tools/sl.py validate</code></pre>
+    <p>Give every metric a <code>config: meta: owner:</code> (a role: the finance lead, the operations lead) and a description a reader can act on. Then add a step to <code>.github/workflows/ci.yml</code> that runs <code>python tools/sl.py validate</code> after <code>dbt build</code>, and run <code>python tools/ci_local.py</code>.</p>
+  </div>
+
+  <div class="step">
+    <h3>Break the model on purpose, watch a test fail, undo, commit <span class="min">6 min</span></h3>
+    <p>In <code>fct_order_lines.sql</code>, let test orders back in. Run <code>dbt build</code>: a reconciliation test must fail and name the months. Undo the change and build again.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">git add tests models .github
+git commit -m "Reconcile metrics to source; owners checked in CI"
+python labs/kit/lab.py check 2.1     # in the course folder</code></pre>
+    <p>The check repeats the sabotage on a copy of your folder and expects a reconciliation test to fail.</p>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Decide when a tolerance wider than one cent is acceptable, and who may decide it.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Why must the source side of the test cast and filter on its own rather than reuse a staging model?</li>
+    <li>What does the test report when one month is missing from the mart?</li>
+    <li>Who is told when a metric's owner field is empty, and when?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference: <code>labs/solutions/2_1/tests/</code> and the CI file. On seed 202 the reference build runs every test green; the sabotage (test orders back in) fails the net sales and refunds tests for every month.</p>
+    <p>Traps: a source side that selects from <code>stg_order_lines</code> (then both sides share the same casts and filters, and the test checks the model against itself); an inner join that hides a missing month; an owner written as a person's name (use roles: the repository is shared).</p>
+  </details>
+</article>
+<nav class="pager"><a href="D1_4_grain.html" rel="prev">← Previous lab</a><a href="D2_2_entities.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Analytics Engineering and Semantic Layers<br><span class="muted">Course version 2027.1.1 · engine 1.0.0 · built 2026-12-08 · commit 474aa00</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T18:47:58Z","version":"2027.1.1","commit":"474aa00"},"course":{"id":"dev-dat-202","code":"DEV-DAT-202","title":"Analytics Engineering and Semantic Layers","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/dev-dat-202/","repo":"SDAIAAcademy/dev-dat-202","home":"../index.html"},"lab":{"id":"2.1","title":"Metrics as code with reconciliation tests (part 4 of 4)","summary":"Reconcile net sales, refunds and cash collected to the raw extracts with dbt tests, give every metric an owner, and make CI check both","minutes":35,"day":2,"unit":"Day 2","session":1,"deck":"../slides/day2.html#lab-2-1","prev":"D1_4_grain.html","next":"D2_2_entities.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

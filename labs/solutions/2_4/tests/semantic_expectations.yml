@@ -1,0 +1,108 @@
+# What each role must get from the semantic layer: python tools/sl.py test
+# A reference figure is computed by reference_sql from the staging views, not from the marts or
+# the metrics, so it holds for any seed of the data and catches a wrong metric or a wrong rule.
+expectations:
+  - name: finance sees net revenue for every month
+    role: finance_analyst
+    query: {metrics: [net_revenue], group_by: [metric_time__month]}
+    reference_sql: |
+      with s as (
+        select date_trunc('month', o.order_date) as m,
+               sum(l.merch_value - l.seller_discount - l.voucher_discount) as v
+        from stg_order_lines l join stg_orders o on o.order_id = l.order_id
+        where not o.is_test and o.status <> 'cancelled' group by 1),
+      r as (
+        select date_trunc('month', f.refund_date) as m, sum(f.amount) as v
+        from stg_refunds f join stg_orders o on o.order_id = f.order_id
+        where not o.is_test group by 1)
+      select coalesce(s.m, r.m) as m, coalesce(s.v, 0) - coalesce(r.v, 0)
+      from s full outer join r on r.m = s.m order by 1
+
+  - name: finance sees March net sales in every category
+    role: finance_analyst
+    query:
+      metrics: [net_sales]
+      group_by: [metric_time__month, order_line__category]
+      where: ["{{ TimeDimension('metric_time', 'month') }} = '2026-03-01'"]
+    reference_sql: |
+      select date_trunc('month', o.order_date), i.category, sum(l.merch_value - l.seller_discount - l.voucher_discount)
+      from stg_order_lines l join stg_orders o on o.order_id = l.order_id join stg_items i on i.item_id = l.item_id
+      where not o.is_test and o.status <> 'cancelled' and date_trunc('month', o.order_date) = date '2026-03-01'
+      group by 1, 2 order by 1, 2
+
+  - name: the books category manager sees books rows only
+    role: books_category_manager
+    query:
+      metrics: [net_sales]
+      group_by: [metric_time__month, order_line__category]
+      where: ["{{ TimeDimension('metric_time', 'month') }} = '2026-03-01'"]
+    reference_sql: |
+      select date_trunc('month', o.order_date), i.category, sum(l.merch_value - l.seller_discount - l.voucher_discount)
+      from stg_order_lines l join stg_orders o on o.order_id = l.order_id join stg_items i on i.item_id = l.item_id
+      where not o.is_test and o.status <> 'cancelled' and date_trunc('month', o.order_date) = date '2026-03-01'
+        and i.category = 'BOOKS'
+      group by 1, 2 order by 1, 2
+
+  - name: the books category manager's net revenue is books net revenue (refunds filtered too)
+    role: books_category_manager
+    query:
+      metrics: [net_revenue]
+      group_by: [metric_time__month]
+      where: ["{{ TimeDimension('metric_time', 'month') }} = '2026-03-01'"]
+    reference_sql: |
+      with s as (
+        select sum(l.merch_value - l.seller_discount - l.voucher_discount) as v
+        from stg_order_lines l join stg_orders o on o.order_id = l.order_id join stg_items i on i.item_id = l.item_id
+        where not o.is_test and o.status <> 'cancelled' and i.category = 'BOOKS'
+          and date_trunc('month', o.order_date) = date '2026-03-01'),
+      r as (
+        select sum(f.amount) as v
+        from stg_refunds f join stg_orders o on o.order_id = f.order_id
+        join stg_order_lines l on l.line_id = f.line_id join stg_items i on i.item_id = l.item_id
+        where not o.is_test and i.category = 'BOOKS' and date_trunc('month', f.refund_date) = date '2026-03-01')
+      select date '2026-03-01', s.v - r.v from s, r
+
+  - name: finance sees commission (restricted, allowed for this role)
+    role: finance_analyst
+    query:
+      metrics: [commission]
+      group_by: [metric_time__month]
+      where: ["{{ TimeDimension('metric_time', 'month') }} = '2026-03-01'"]
+    reference_sql: |
+      select date_trunc('month', o.order_date),
+             sum(cast((l.merch_value - l.seller_discount - l.voucher_discount) * s.commission_rate as decimal(18, 2)))
+      from stg_order_lines l join stg_orders o on o.order_id = l.order_id join stg_sellers s on s.seller_id = l.seller_id
+      where not o.is_test and o.status <> 'cancelled' and date_trunc('month', o.order_date) = date '2026-03-01'
+      group by 1
+
+  - name: the books category manager may not see commission
+    role: books_category_manager
+    query: {metrics: [commission], group_by: [metric_time__month]}
+    expect: refused
+
+  - name: nobody groups by a buyer's district
+    role: finance_analyst
+    query: {metrics: [net_sales], group_by: [buyer__district]}
+    expect: refused
+
+  - name: nobody filters on a buyer's e-mail
+    role: books_category_manager
+    query:
+      metrics: [net_sales]
+      where: ["{{ Dimension('buyer__email') }} = 'buyer-00042@example.invalid'"]
+    expect: refused
+
+  - name: a metric the books row filter cannot reach is refused, not shown unfiltered
+    role: books_category_manager
+    query: {metrics: [orders], group_by: [metric_time__month]}
+    expect: refused
+
+  - name: the rollup answers monthly net sales by category with the detail tables' figures
+    role: finance_analyst
+    query: {metrics: [net_sales, refunds], group_by: [metric_time__month, order_line__category]}
+    compare_without_preagg: true
+
+  - name: the rollup applies the books row filter
+    role: books_category_manager
+    query: {metrics: [net_sales], group_by: [metric_time__month, order__zone]}
+    compare_without_preagg: true

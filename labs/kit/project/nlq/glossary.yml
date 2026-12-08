@@ -1,0 +1,29 @@
+# Written by labs/_tools/make_questions.py. Reference figures are computed at run time.
+terms:
+- words: revenue, net revenue, what we earned
+  means: net_revenue
+  note: Net sales less refunds. Excludes VAT and shipping.
+- words: sales, net sales
+  means: net_sales
+  note: Merchandise value less seller discounts and marketplace vouchers, cancelled orders excluded.
+- words: gross merchandise value, GMV, merchandise value
+  means: merchandise_value
+  note: Quantity times unit price, before any discount, cancelled orders included.
+- words: money given back, refunds
+  means: refunds
+  note: Refunds paid out, dated when paid.
+- words: what buyers paid, cash collected, takings including VAT
+  means: cash_collected
+  note: Payments received, VAT and shipping included, dated when paid.
+- words: orders, orders fulfilled
+  means: orders
+  note: Orders that were not cancelled, each counted once.
+- words: average order value, takings per order, basket size
+  means: average_order_value
+  note: Net sales divided by orders.
+- words: refund rate, share of sales refunded
+  means: refund_rate
+  note: Refunds divided by net sales in the same period.
+- words: month, quarter, day
+  means: metric_time
+  note: Always the local calendar (UTC plus three hours).

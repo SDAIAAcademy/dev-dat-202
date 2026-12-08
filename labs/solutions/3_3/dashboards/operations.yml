@@ -1,0 +1,13 @@
+# Certified: every tile reads a metric from the semantic layer.
+dashboard: operations
+title: Operations, monthly
+status: certified
+owner: the operations lead
+role: operations_analyst
+tiles:
+  - title: Orders by delivery zone
+    metrics: [orders]
+    group_by: [metric_time__month, order__zone]
+  - title: Cash collected by month and payment method
+    metrics: [cash_collected]
+    group_by: [metric_time__month, payment__method]

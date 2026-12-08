@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="deck" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 2 · Tested metrics and the semantic model · Analytics Engineering and Semantic Layers</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="day2.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<div class="deck" data-course="Analytics Engineering and Semantic Layers" data-track="ai-engineering" data-day="Day 2">
+<section class="slide title" id="title" data-auto="title" data-minutes="1" data-label="Welcome" data-n="1">
+  <div class="kicker">SDAIA Academy · Analytics Engineering and Semantic Layers</div>
+  <h1>Tested metrics and the semantic model</h1>
+  <p class="lead mt">Day 2: Reconciliation tests and owners, entities and joins, access rules that fail closed, and the cost of a query</p>
+  <div class="meta"><span class="track">AI Engineering Track</span><span>4 teaching days + capstone day</span><span>4 sessions · 4 labs</span><span>DEV-DAT-202</span></div>
+  <aside class="notes"><p>Collect the evening task: one figure that two reports give differently, and the rule each participant suspects. Keep three on the board; by the end of Session 1 each should have a test that would catch it.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-auto="agenda" data-minutes="1" data-label="Agenda" data-n="2">
+  <div class="kicker">Today</div>
+  <h2>Tested metrics and the semantic model</h2>
+  <div class="agenda"><div class="item"><div><b>Session 1 · Reconciliation tests, documentation and ownership</b><small>Tests that tie a metric to the source, a broken model that proves them, and an owner for every metric</small></div></div><div class="item"><div><b>Session 2 · Entities, joins and dimensions</b><small>What a semantic layer adds to a dimensional model, and how entities let an engine join safely</small></div></div><div class="item"><div><b>Session 3 · Access rules and classification-aware fields</b><small>Classification labels on fields, role rules with row filters, and a layer that refuses rather than leaks</small></div></div><div class="item"><div><b>Session 4 · Pre-aggregation, caching and query cost</b><small>Rows read and time per query, rollups that answer only what they can, and figures that go stale</small></div></div></div>
+  <aside class="notes"><p>Yesterday: one definition per metric, as code, at a stated grain. Today: tests that tie those metrics to the source, a semantic model that knows how tables join, access rules that refuse rather than leak, and the cost of a query.</p></aside>
+</section>
+
+<section class="slide" id="review-day1" data-lo="LO2" data-minutes="3" data-n="3">
+  <div class="kicker">Review of Day 1</div>
+  <h2>Which statement about the support desk's metrics is true?</h2>
+  <div class="quiz" data-type="single" data-lo="LO2" data-id="review-day1-q1">
+    <p class="lead">The desk defines tickets_opened and tickets_resolved as simple metrics on its ticket mart, and resolution share as resolved over opened.</p>
+    <div class="opts">
+      <div class="opt" data-why="The average of the queues' shares weighs a small queue like a large one; it is a different figure" data-k="A">The share by month equals the average of the three queues' monthly shares</div>
+      <div class="opt" data-ok data-k="B">The share stays right by queue or by day, because both sums are taken at the grain asked</div>
+      <div class="opt" data-why="Joining messages repeats each ticket once per message, so both counts would grow" data-k="C">Joining messages to the mart leaves both counts unchanged</div>
+      <div class="opt" data-why="A metric's filter is part of its definition; a dashboard that repeats it can also forget it" data-k="D">Each dashboard should add the resolved filter itself</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A ratio metric divides two sums at whatever grain is requested, so it adds up by any dimension.</div>
+  </div>
+  <aside class="notes"><p>Answer: the ratio stays right at any grain. The bridge into today: a metric that is right at every grain still needs a test that ties it to the source.</p></aside>
+</section>
+
+<!-- Session 1 -->
+
+<section data-label="Session 1 · Reconciliation tests" class="slide section" id="s1" data-auto="section" data-session="1" data-minutes="1" data-n="4">
+  <div class="kicker">Session 1</div>
+  <h1>Reconciliation tests, documentation and ownership</h1>
+  <ul class="bullets outcomes"><li>Write a test that reconciles a mart's monthly totals to the raw source</li><li>Show that the test can fail by breaking the model on purpose</li><li>Give every metric an owner and a description that CI checks</li></ul>
+  <div class="sess-no">01</div>
+</section>
+
+<section data-label="Session 1 · Reconciliation tests" class="slide" id="debrief-1-4" data-lo="LO2" data-minutes="3" data-n="5" data-session="1">
+  <div class="kicker">Lab 1.4 debrief</div>
+  <h2>A key that parses is not a key that arrives</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>dbt-core 1.12.8 accepts <code>fill_nulls_with: 0</code> on a simple metric</li>
+      <li>The compiled semantic manifest shows <code>"fill_nulls_with": null</code>: the empty days stayed empty</li>
+      <li>The reference puts refunds on the calendar, then a derived metric applies <code>coalesce(..., 0)</code></li>
+    </ul>
+    <div class="callout warn"><b>Habit.</b> After every change, find your metric in <code>target/semantic_manifest.json</code>. Recheck on each upgrade: a later version may carry the key.</div>
+  </div>
+  <aside class="notes"><p>Ask who found it, and how. This is the course's own finding, against the pinned version; it is the reason Day 1 ended on reading the compiled artifact. Also ask which test would have stopped the payments fan-out: a unique test on the payment key.</p></aside>
+</section>
+
+<section data-label="Session 1 · Reconciliation tests" class="slide" id="reconcile-idea" data-lo="LO2" data-minutes="3" data-n="6" data-session="1">
+  <div class="kicker">Reconciliation tests</div>
+  <h2>A reconciliation test recomputes a total from the source and compares, month by month</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>Source side</b>from the raw extract, its own casts and filters</div>
+    <div class="arrow">→</div><div class="step c-cyan"><b>Mart side</b>the same total from the model</div>
+    <div class="arrow">→</div><div class="step c-coral"><b>Compare</b>any month that differs is a failing row</div>
+  </div>
+  <p class="lead mt">In dbt, a test is a query that returns the rows that are wrong; no rows, the test passes.</p>
+  <aside class="notes"><p>A singular test in <code>tests/</code> is the simplest form. The lab writes three: net sales, refunds and cash collected, each against its raw extract.</p></aside>
+</section>
+
+<section data-label="Session 1 · Reconciliation tests" class="slide" id="independent-source" data-lo="LO2" data-minutes="3" data-n="7" data-session="1">
+  <div class="kicker">Independence</div>
+  <h2>The source side must not reuse the model it is testing</h2>
+  <div class="cols cols-2">
+    <div class="card c-coral"><h4>Tests nothing</h4><p class="small mb0">Source side selects from the staging model: both sides share its casts and filters, so a mistake there is on both sides and cancels out.</p></div>
+    <div class="card c-teal"><h4>Tests the model</h4><p class="small mb0">Source side reads the raw extract, casts and filters on its own, and states each rule again in plain SQL.</p></div>
+  </div>
+  <div class="callout warn mt"><b>What goes wrong.</b> An inner join between the two sides hides a month that is missing from one of them. Use a full join.</div>
+  <aside class="notes"><p>Ask: what does the test report when a month is missing from the mart? With a full join, a row with an empty side. With an inner join, nothing: the test passes.</p></aside>
+</section>
+
+<section data-label="Session 1 · Reconciliation tests" class="slide" id="prove-it-fails" data-lo="LO2" data-minutes="3" data-n="8" data-session="1">
+  <div class="kicker">A test must be able to fail</div>
+  <h2>Break the model on purpose, and watch the test catch it</h2>
+  <pre class="code s" data-file="terminal"><code class="language-text">fct_tickets: 0 months differ
+fct_tickets_broken: 3 months differ
+  2026-03: source 653, mart 694
+  2026-04: source 632, mart 659
+  2026-05: source 44, mart 45</code></pre>
+  <p class="lead mt">The desk's mart with its test-ticket filter removed: every month with test tickets fails.</p>
+  <aside class="notes"><p>Real output of <code>labs/_tools/slide_examples.py reconcile</code>. The lab's check does the same to the participant's repository: it puts test orders back and expects a reconciliation test to fail. A test that cannot fail is decoration.</p></aside>
+</section>
+
+<section data-label="Session 1 · Reconciliation tests" class="slide" id="tolerance" data-lo="LO2" data-minutes="2" data-n="9" data-session="1">
+  <div class="kicker">Tolerances</div>
+  <h2>Money reconciles to the cent; anything looser is a stated decision</h2>
+  <ul class="bullets">
+    <li>Sums of decimals from the same rows give the same cents: compare exactly</li>
+    <li>A tolerance hides small errors that recur every month; write one only with its reason</li>
+    <li>Counts reconcile exactly too</li>
+  </ul>
+  <aside class="notes"><p>Floating-point drift is the usual reason given for a tolerance. Casting money to a decimal type, as staging does, removes it.</p></aside>
+</section>
+
+<section data-label="Session 1 · Reconciliation tests" class="slide" id="owners-in-ci" data-lo="LO2" data-minutes="2" data-n="10" data-session="1">
+  <div class="kicker">Ownership</div>
+  <h2>Every metric has an owner and a description, and CI refuses one without</h2>
+  <pre class="code" data-file="terminal"><code class="language-bash">python tools/sl.py validate    <span class="hljs-comment"># every metric owned and described</span></code></pre>
+  <ul class="bullets mt">
+    <li>Owners are roles (the finance lead), never a person's name: the repository is shared</li>
+    <li>The owner approves changes to the definition; the author never approves their own</li>
+  </ul>
+  <aside class="notes"><p>The lab adds the validate step to the CI file. The owner field is what makes Day 3's review possible: it says who must read a change.</p></aside>
+</section>
+
+<section data-label="Session 1 · Reconciliation tests" class="slide" id="check-reconcile" data-lo="LO2" data-minutes="3" data-n="11" data-session="1">
+  <div class="kicker">Checkpoint</div>
+  <h2>Why does this test pass while the mart is wrong?</h2>
+  <div class="quiz" data-type="single" data-lo="LO2" data-id="check-reconcile-q1">
+    <p class="lead">The desk's test compares resolved tickets by month: source side <code>from stg_tickets where not is_test</code>, mart side from <code>fct_tickets</code>. A cast in <code>stg_tickets</code> drops the time of day, so late tickets land in the wrong month.</p>
+    <div class="opts">
+      <div class="opt" data-why="The count is exact; there is no tolerance in the test to hide anything" data-k="A">The tolerance is too wide</div>
+      <div class="opt" data-why="The test would fail on any mismatch in any month; a time-of-day error moves tickets between months" data-k="B">The error affects too few tickets to show</div>
+      <div class="opt" data-why="A full join would still show nothing: both sides have the same wrong month" data-k="C">The test needs a full join</div>
+      <div class="opt" data-ok data-k="D">Both sides read stg_tickets, so they share the same wrong cast</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A test whose two sides share a step cannot see an error in that step. The source side must cast and filter the raw extract on its own.</div>
+  </div>
+  <aside class="notes"><p>Answer: both sides share the cast. Ask what the source side should read instead: the raw extract.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-2-1" data-auto="lab" data-lab="2.1" data-label="Lab 2.1" data-n="12" data-session="1">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 2.1 · 35 min</div><h2>Metrics as code with reconciliation tests (part 4 of 4)</h2><p class="lead small">Reconcile net sales, refunds and cash collected to the raw extracts with dbt tests, give every metric an owner, and make CI check both</p><a class="nb" href="../labs/D2_1_reconcile_tests.html">D2_1_reconcile_tests.html</a></div><ul class="checklist"><li>Start the lab and read the stub test <span class="min">3 min</span></li><li>Write the net sales reconciliation test <span class="min">10 min</span></li><li>Write the refunds and cash tests <span class="min">8 min</span></li><li>Owners and descriptions, checked in CI <span class="min">8 min</span></li><li>Break the model on purpose, watch a test fail, undo, commit <span class="min">6 min</span></li><li class="stretch">✱ Stretch: Decide when a tolerance wider than one cent is acceptable, and who may decide it</li></ul></div>
+  <aside class="notes"><p>AI-tutor. Participants start from the reference of Lab 1.4. The check puts test orders back into the participant's repository and expects at least one reconciliation test to fail; a test that never fails does not count.</p><p>Watch for source sides that select from staging, and for owners written as names.</p></aside>
+</section>
+
+<!-- Session 2 -->
+
+<section class="slide section" id="s2" data-auto="section" data-session="2" data-minutes="1" data-n="13">
+  <div class="kicker">Session 2</div>
+  <h1>Entities, joins and dimensions</h1>
+  <ul class="bullets outcomes"><li>Tell a semantic layer from a dimensional model and from a BI tool's internal model</li><li>Declare primary and foreign entities so the engine can plan the joins</li><li>Query a metric by a dimension that sits one or two joins away</li></ul>
+  <div class="sess-no">02</div>
+</section>
+
+<section class="slide" id="three-models" data-lo="LO1" data-minutes="4" data-n="14" data-session="2">
+  <div class="kicker">Three things called a model</div>
+  <h2>A semantic layer, a dimensional model and a BI tool's model hold definitions in different places</h2>
+  <table class="t small">
+    <tr><th>Kind</th><th>Where the metric's definition lives</th><th>Who can use it</th></tr>
+    <tr><td>Dimensional model</td><td>Nowhere: tables at a stated grain; each query sums its own way</td><td>Anyone with SQL, each in their own way</td></tr>
+    <tr><td>BI tool's internal model</td><td>Inside one tool's files</td><td>That tool's users only</td></tr>
+    <tr><td>Semantic layer</td><td>In one place outside every tool, compiled to SQL on request</td><td>Every tool, notebook and query service, by name</td></tr>
+  </table>
+  <aside class="notes"><p>The three are not rivals: a semantic layer sits on a dimensional model, and a BI tool can read the semantic layer instead of keeping its own definitions. LO1 is the ability to tell them apart from a description.</p></aside>
+</section>
+
+<section class="slide" id="deciding-sentence" data-lo="LO1" data-minutes="3" data-n="15" data-session="2">
+  <div class="kicker">Reading a description</div>
+  <h2>One question sorts a description: where is the metric defined, and who else can ask for it?</h2>
+  <div class="cols cols-2">
+    <div class="card c-navy"><h4>A parallel description</h4><p class="small mb0">"The support desk's staffing workbook has a calculated field for handling time; the quality team rebuilt the same field in their own workbook last quarter."</p></div>
+    <div class="card c-teal frag"><h4>The deciding sentence</h4><p class="small mb0">"Rebuilt ... in their own workbook": the definition lives inside each tool's files, so each team keeps its own. A BI tool's internal model, with the drift risk that comes with it.</p></div>
+  </div>
+  <aside class="notes"><p>The lab gives four other descriptions; each participant writes the deciding sentence for each. Ask the room which sentence in this one decides it, then press to reveal the right card.</p></aside>
+</section>
+
+<section class="slide" id="entities" data-lo="LO3" data-minutes="3" data-n="16" data-session="2">
+  <div class="kicker">Entities</div>
+  <h2>Entities tell the engine which keys join, and in which direction</h2>
+  <pre class="code" data-file="models/marts/support.yml"><code class="language-yaml"><span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">fct_tickets</span>
+  <span class="hljs-attr">columns:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">ticket_id</span>
+    <span class="hljs-attr">entity:</span> {<span class="hljs-attr">type:</span> <span class="hljs-string">primary</span>, <span class="hljs-attr">name:</span> <span class="hljs-string">ticket</span>}
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">buyer_id</span>
+    <span class="hljs-attr">entity:</span> {<span class="hljs-attr">type:</span> <span class="hljs-string">foreign</span>, <span class="hljs-attr">name:</span> <span class="hljs-string">buyer</span>}
+<span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">dim_buyers</span>
+  <span class="hljs-attr">columns:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">buyer_id</span>
+    <span class="hljs-attr">entity:</span> {<span class="hljs-attr">type:</span> <span class="hljs-string">primary</span>, <span class="hljs-attr">name:</span> <span class="hljs-string">buyer</span>}</code></pre>
+  <aside class="notes"><p>Primary: one row per value in this model. Foreign: many rows may point at one primary. From these two facts the engine knows that tickets to buyers is many-to-one and safe to join for a dimension.</p></aside>
+</section>
+
+<section class="slide" id="join-paths" data-lo="LO3" data-minutes="3" data-n="17" data-session="2">
+  <div class="kicker">Join paths</div>
+  <h2>A dimension one or two joins away is named by its path</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>credit</b>the metric's model</div>
+    <div class="arrow">→</div><div class="step c-cyan"><b>ticket</b>foreign to primary</div>
+    <div class="arrow">→</div><div class="step c-purple"><b>buyer</b>foreign to primary</div>
+    <div class="arrow">→</div><div class="step c-amber"><b>segment</b><code>buyer__segment</code></div>
+  </div>
+  <p class="lead mt">Ask for credits by <code>buyer__segment</code>; the engine plans both joins, each many-to-one.</p>
+  <aside class="notes"><p>The double underscore names the entity, then the dimension. The engine refuses a path it cannot make many-to-one, which is the protection: no fan-out from a dimension request.</p></aside>
+</section>
+
+<section class="slide" id="entities-prevent" data-lo="LO3" data-minutes="3" data-n="18" data-session="2">
+  <div class="kicker">What it prevents</div>
+  <h2>The engine aggregates each metric at its own grain before it joins</h2>
+  <ul class="bullets">
+    <li>Two metrics from two models are summed separately, then joined on the requested dimensions</li>
+    <li>The Day 1 fan-out and chasm traps cannot be written by a consumer who asks by name</li>
+    <li>A wrong entity type still breaks it: a fact marked primary on a key that repeats</li>
+  </ul>
+  <div class="callout warn mt"><b>What goes wrong.</b> Declaring buyer as primary on a fact table: the engine then believes the fact has one row per buyer.</div>
+  <aside class="notes"><p>Read <code>--explain</code> output for a two-metric query once with the room: two subqueries, one per model, then a join. That is the shape that prevents the traps.</p></aside>
+</section>
+
+<section class="slide" id="dims-on-facts" data-lo="LO3" data-minutes="3" data-n="19" data-session="2">
+  <div class="kicker">Modelling for the layer</div>
+  <h2>Put the keys a metric needs on its fact, not in every query</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>Credits get <code>buyer_id</code> from their ticket, once, in the mart</li>
+      <li>Then credits by buyer segment is one hop shorter and one join safer</li>
+      <li>Dimension tables get a key test: one row per buyer, or every join fans out</li>
+    </ul>
+    <div class="card c-teal"><h4>Rule of thumb</h4><p class="small mb0">If two consumers would write the same join, the join belongs in the model.</p></div>
+  </div>
+  <aside class="notes"><p>The lab adds the seller and buyer to refunds for the same reason. A dimension table with two rows for one key is the most common way a semantic layer still fans out.</p></aside>
+</section>
+
+<section class="slide" id="query-by-path" data-lo="LO3" data-minutes="2" data-n="20" data-session="2">
+  <div class="kicker">Querying</div>
+  <h2>One request, any reachable dimension</h2>
+  <pre class="code" data-file="terminal"><code class="language-bash">python tools/sl.py query --metrics refunds --group-by buyer__segment --month 2026-03
+python tools/sl.py query --metrics net_sales --group-by seller__tier --explain</code></pre>
+  <aside class="notes"><p>Run the second command with <code>--explain</code> after the lab, not before: the lab asks participants to make both paths work. Here only show that the request names the path.</p></aside>
+</section>
+
+<section class="slide" id="check-models" data-lo="LO1" data-minutes="3" data-n="21" data-session="2">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which kind is this description?</h2>
+  <div class="quiz" data-type="single" data-lo="LO1" data-id="check-models-q1">
+    <p class="lead">"Handling time is defined once in a repository. The staffing workbook, the quality notebook and the desk's chat assistant each ask a query service for it by name, and the service writes the SQL."</p>
+    <div class="opts">
+      <div class="opt" data-ok data-k="A">A semantic layer</div>
+      <div class="opt" data-why="A dimensional model holds tables; it has no named metric a tool can ask for" data-k="B">A dimensional model</div>
+      <div class="opt" data-why="A BI tool's model serves only that tool's users; here three different tools ask" data-k="C">A BI tool's internal model</div>
+      <div class="opt" data-why="The definition is in one place and served by name, not copied into each consumer" data-k="D">Three copies of one definition</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> "Defined once" and "each ask a query service for it by name" decide it: one definition, outside the tools, served to all of them.</div>
+  </div>
+  <aside class="notes"><p>Answer: a semantic layer. Ask which sentence decided it; that sentence is what the lab asks for.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-2-2" data-auto="lab" data-lab="2.2" data-label="Lab 2.2" data-n="22" data-session="2">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 2.2 · 35 min</div><h2>Semantic model with role-based access (part 1 of 3)</h2><p class="lead small">Classify four architecture descriptions, add buyer and seller dimensions with their entities, and query net sales by seller tier and refunds by buyer segment</p><a class="nb" href="../labs/D2_2_entities.html">D2_2_entities.html</a></div><ul class="checklist"><li>Start the lab and classify the four architecture descriptions <span class="min">7 min</span></li><li>Write stg_buyers, dim_buyers and dim_sellers <span class="min">8 min</span></li><li>Declare the buyer and seller entities on the facts <span class="min">8 min</span></li><li>Query by seller tier and buyer segment; read the SQL <span class="min">8 min</span></li><li>Run the check and commit <span class="min">4 min</span></li><li class="stretch">✱ Stretch: Group refunds by order_line__order__zone and explain the path the engine took</li></ul></div>
+  <aside class="notes"><p>AI-tutor. The four descriptions are LO1's evidence; three of four matching the reference passes. Participants start from the reference of Lab 2.1.</p><p>Watch for buyer declared primary on a fact, and for dimension tables without a key test.</p></aside>
+</section>
+
+<!-- Session 3 -->
+
+<section class="slide section" id="s3" data-auto="section" data-session="3" data-minutes="1" data-n="23">
+  <div class="kicker">Session 3</div>
+  <h1>Access rules and classification-aware fields</h1>
+  <ul class="bullets outcomes"><li>Label every dimension and identifier with a classification level and a personal flag</li><li>Write role rules: a row filter and the labels a role may not see</li><li>Prove that a rule fails closed when it cannot apply</li></ul>
+  <div class="sess-no">03</div>
+</section>
+
+<section class="slide" id="national-levels" data-lo="LO3" data-minutes="3" data-n="24" data-session="3">
+  <div class="kicker">National reference</div>
+  <h2>The Data Classification Policy sets four levels for government data</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>Top Secret, Secret, Restricted, Public</li>
+      <li>Issued by the National Data Management Office (NDMO) of SDAIA, version 1, 2020, as published on SDAIA's website when this course was written</li>
+      <li>It binds government entities; private companies often borrow its levels</li>
+    </ul>
+    <div class="card c-navy"><h4>Also named by the catalog</h4><p class="small mb0">NDMO Data Management and Personal Data Protection Standards, Business Intelligence and Analytics domain. Read it before applying these labs at work.</p></div>
+  </div>
+  <aside class="notes"><p>Both texts are listed with their addresses in the README. Quote the levels as the policy names them. Check on SDAIA's website which version is in force before quoting it at work.</p></aside>
+</section>
+
+<section class="slide" id="case-labels" data-lo="LO3" data-minutes="3" data-n="25" data-session="3">
+  <div class="kicker">The case organisation's own rule</div>
+  <h2>The marketplace labels every field: public or restricted, and personal or not</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>public</h4><p class="small mb0">Anyone with the analytics tools: category, zone, channel.</p></div>
+    <div class="card c-amber"><h4>restricted</h4><p class="small mb0">Roles that need it: seller contract terms, identifiers.</p></div>
+    <div class="card c-coral"><h4>personal</h4><p class="small mb0">About an identifiable buyer: e-mail, birth year, district. Never a report dimension.</p></div>
+  </div>
+  <p class="lead mt">This register is the marketplace's own rule, borrowing two of the national level names. It is not a national text.</p>
+  <aside class="notes"><p>The distinction between national guidance and the case's own rule is a "check yourself" question in the lab. Say it plainly here: the marketplace is a private company in the case; its labels are its own.</p></aside>
+</section>
+
+<section class="slide" id="labels-in-meta" data-lo="LO3" data-minutes="3" data-n="26" data-session="3">
+  <div class="kicker">Labels as code</div>
+  <h2>Each label sits on the field, so every tool reads the same one</h2>
+  <pre class="code" data-file="models/marts/support.yml"><code class="language-yaml"><span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">contact_email</span>
+  <span class="hljs-attr">config:</span>
+    <span class="hljs-attr">meta:</span> {<span class="hljs-attr">classification:</span> <span class="hljs-string">restricted</span>, <span class="hljs-attr">personal:</span> <span class="hljs-literal">true</span>}
+<span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">queue</span>
+  <span class="hljs-attr">config:</span>
+    <span class="hljs-attr">meta:</span> {<span class="hljs-attr">classification:</span> <span class="hljs-string">public</span>}
+  <span class="hljs-attr">dimension:</span> {<span class="hljs-attr">type:</span> <span class="hljs-string">categorical</span>}</code></pre>
+  <aside class="notes"><p>The desk's fields, not the lab's. <code>sl.py validate</code> refuses an unlabelled dimension or identifier once the repository has an access file. Ask: what label does an identifier get? Restricted: it identifies a person or a business.</p></aside>
+</section>
+
+<section class="slide" id="role-rules" data-lo="LO3" data-minutes="3" data-n="27" data-session="3">
+  <div class="kicker">Role rules</div>
+  <h2>A role is a row filter plus the labels it may not see</h2>
+  <pre class="code" data-file="access.yml"><code class="language-yaml"><span class="hljs-attr">roles:</span>
+  <span class="hljs-attr">queue_q3_lead:</span>
+    <span class="hljs-attr">description:</span> <span class="hljs-string">The</span> <span class="hljs-string">lead</span> <span class="hljs-string">of</span> <span class="hljs-string">queue</span> <span class="hljs-string">Q3.</span> <span class="hljs-string">Q3</span> <span class="hljs-string">rows</span> <span class="hljs-string">only;</span> <span class="hljs-literal">no</span> <span class="hljs-string">personal</span> <span class="hljs-string">data.</span>
+    <span class="hljs-attr">row_filter:</span> <span class="hljs-string">&quot;<span class="hljs-template-variable">{{ Dimension(&#x27;ticket__queue&#x27;) }}</span> = &#x27;Q3&#x27;&quot;</span>
+    <span class="hljs-attr">deny_classifications:</span> [<span class="hljs-string">personal</span>]</code></pre>
+  <p class="lead mt">Every query runs as a role. The filter is added to it; a request that names a denied field is refused.</p>
+  <aside class="notes"><p>MetricFlow has no access rules of its own; the course helper <code>tools/sl.py</code> applies them in the open, so participants can read every line. Products with a semantic layer and access control do the same job in their own syntax.</p></aside>
+</section>
+
+<section class="slide" id="fail-closed" data-lo="LO3" data-minutes="3" data-n="28" data-session="3">
+  <div class="kicker">Failing closed</div>
+  <h2>When a row filter cannot apply, the answer is a refusal, not every row</h2>
+  <div class="cols cols-2">
+    <div class="card c-coral"><h4>Fails open</h4><p class="small mb0">A metric on messages has no queue dimension; the filter is skipped; the Q3 lead sees every queue's messages.</p></div>
+    <div class="card c-teal"><h4>Fails closed</h4><p class="small mb0">The filter cannot be added, so the request is refused and the refusal is logged with its reason.</p></div>
+  </div>
+  <aside class="notes"><p>Ask which of the marketplace's metrics a books-only filter could not reach. Leave the answer for the lab's "check yourself".</p></aside>
+</section>
+
+<section class="slide" id="pin-in-tests" data-lo="LO3" data-minutes="3" data-n="29" data-session="3">
+  <div class="kicker">Tests per role</div>
+  <h2>Pin each role's figures and refusals in tests that CI runs</h2>
+  <pre class="code" data-file="tests/semantic_expectations.yml"><code class="language-yaml"><span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">q3</span> <span class="hljs-string">lead</span> <span class="hljs-string">sees</span> <span class="hljs-string">only</span> <span class="hljs-string">Q3</span> <span class="hljs-string">credits</span>
+  <span class="hljs-attr">role:</span> <span class="hljs-string">queue_q3_lead</span>
+  <span class="hljs-attr">query:</span> {<span class="hljs-attr">metrics:</span> [<span class="hljs-string">credits</span>], <span class="hljs-attr">group_by:</span> [<span class="hljs-string">metric_time__month</span>]}
+  <span class="hljs-attr">reference_sql:</span> <span class="hljs-string">select</span> <span class="hljs-string">...</span> <span class="hljs-string">from</span> <span class="hljs-string">stg_credits</span> <span class="hljs-string">...</span> <span class="hljs-string">where</span> <span class="hljs-string">queue</span> <span class="hljs-string">=</span> <span class="hljs-string">&#x27;Q3&#x27;</span>
+<span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">q3</span> <span class="hljs-string">lead</span> <span class="hljs-string">cannot</span> <span class="hljs-string">group</span> <span class="hljs-string">by</span> <span class="hljs-string">buyer</span> <span class="hljs-string">district</span>
+  <span class="hljs-attr">role:</span> <span class="hljs-string">queue_q3_lead</span>
+  <span class="hljs-attr">query:</span> {<span class="hljs-attr">metrics:</span> [<span class="hljs-string">credits</span>], <span class="hljs-attr">group_by:</span> [<span class="hljs-string">buyer__district</span>]}
+  <span class="hljs-attr">expect:</span> <span class="hljs-string">refused</span></code></pre>
+  <aside class="notes"><p>The reference SQL is written by hand on the staging views, not on the marts or the metrics: an expectation that reuses the layer's answer tests nothing. Why staging and not the marts is a "check yourself" question in the lab. The SQL is shortened on the slide; the lab's file has the full form.</p></aside>
+</section>
+
+<section class="slide" id="genai-preview" data-lo="LO3" data-minutes="3" data-n="30" data-session="3">
+  <div class="kicker">Why labels matter on Day 4</div>
+  <h2>The labels decide what a generative AI tool may ever be shown</h2>
+  <ul class="bullets">
+    <li>SDAIA's Generative Artificial Intelligence Guidelines for Government (version 1, May 2025), section 3.5, item 1: refrain from entering data classified restricted or higher</li>
+    <li>For analysing data with generative AI, the same guidelines' first best practice: public or open data only</li>
+    <li>The marketplace applies that limit to its own fields as its own rule: only names and descriptions of public fields, never a row</li>
+  </ul>
+  <aside class="notes"><p>The guidelines are addressed to government entities; the case is a private company that adopts the limit as its own rule. Keep the two apart when participants write their context review on Day 4.</p></aside>
+</section>
+
+<section class="slide" id="check-access" data-lo="LO3" data-minutes="3" data-n="31" data-session="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>The queue Q3 lead asks for messages by day. What should the layer do?</h2>
+  <div class="quiz" data-type="single" data-lo="LO3" data-id="check-access-q1">
+    <p class="lead">Messages have no queue dimension the Q3 filter can reach.</p>
+    <div class="opts">
+      <div class="opt" data-why="Answering without the filter shows every queue's rows: the layer fails open" data-k="A">Answer without the filter, since it cannot apply</div>
+      <div class="opt" data-why="Zero rows look like a real answer and hide that the request could not be checked" data-k="B">Return an empty result</div>
+      <div class="opt" data-ok data-k="C">Refuse, and log the reason</div>
+      <div class="opt" data-why="Guessing a join path the model does not declare can fan out or leak; the layer joins only on entities" data-k="D">Join messages to queues by the nearest matching column</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A rule that cannot be applied must stop the request. Refusing with a reason fails closed and leaves a trace.</div>
+  </div>
+  <aside class="notes"><p>Answer: refuse and log. The empty result is the subtle wrong answer: it looks like data.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-2-3" data-auto="lab" data-lab="2.3" data-label="Lab 2.3" data-n="32" data-session="3">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 2.3 · 35 min</div><h2>Semantic model with role-based access (part 2 of 3)</h2><p class="lead small">Classify the fields, write the finance and books roles, and pin each role's reference figures and refusals in tests CI runs</p><a class="nb" href="../labs/D2_3_access.html">D2_3_access.html</a></div><ul class="checklist"><li>Start the lab; run validate and read its failures <span class="min">4 min</span></li><li>Classify the dimensions and identifiers <span class="min">8 min</span></li><li>Write the two roles in access.yml <span class="min">7 min</span></li><li>Write the expectations: figures and refusals <span class="min">11 min</span></li><li>Add the test to CI and commit <span class="min">5 min</span></li><li class="stretch">✱ Stretch: Add an operations role and say which expectations it needs</li></ul></div>
+  <aside class="notes"><p>AI-tutor. Participants start from the reference of Lab 2.2, with the commission field added. Watch for buyer segment classified as personal (it is a public grouping) and for identifiers left without a label.</p><p>The check asks the layer as each role and compares with figures it computes from the raw extracts.</p></aside>
+</section>
+
+<!-- Session 4 -->
+
+<section class="slide section" id="s4" data-auto="section" data-session="4" data-minutes="1" data-n="33">
+  <div class="kicker">Session 4</div>
+  <h1>Pre-aggregation, caching and query cost</h1>
+  <ul class="bullets outcomes"><li>Measure a query's cost in rows read and in time</li><li>Declare a rollup and say which queries it may answer</li><li>Say when a cached or rolled-up figure goes stale and what clears it</li></ul>
+  <div class="sess-no">04</div>
+</section>
+
+<section class="slide" id="cost-two-numbers" data-lo="LO3" data-minutes="4" data-n="34" data-session="4">
+  <div class="kicker">Query cost</div>
+  <h2>A query has two costs: rows read, which the data fixes, and time, which the machine does</h2>
+  <pre class="code" data-file="terminal"><code class="language-bash">python tools/sl.py query --metrics net_sales --group-by order__zone --month 2026-03 --cost</code></pre>
+  <ul class="bullets mt">
+    <li>Rows in the tables read: the same on every computer for the same data</li>
+    <li>Seconds: depend on the machine, its load and its cache; always labelled so</li>
+  </ul>
+  <aside class="notes"><p>The helper starts the engine before the clock so start-up is not counted. Ask which number belongs in a report to someone on another machine: rows read.</p></aside>
+</section>
+
+<section class="slide" id="timing-honest" data-lo="LO3" data-minutes="3" data-n="35" data-session="4">
+  <div class="kicker">Measuring honestly</div>
+  <h2>Time a query several times, and say where it ran</h2>
+  <ul class="bullets">
+    <li>The first run pays for reading files; later runs often do not</li>
+    <li>On a small table a rollup may not be faster at all: the gain grows with the data</li>
+    <li>Report the median of a few runs, the machine, and "machine-dependent"</li>
+  </ul>
+  <aside class="notes"><p>On a loaded shared machine the lab's rollup is not always faster. That is fine: the lesson is rows read and correctness. Do not promise a speed-up figure.</p></aside>
+</section>
+
+<section class="slide" id="rollup" data-lo="LO3" data-minutes="3" data-n="36" data-session="4">
+  <div class="kicker">Pre-aggregation</div>
+  <h2>A rollup stores sums at a coarser grain, so a query reads far fewer rows</h2>
+  <pre class="code s" data-file="terminal"><code class="language-text">rows in the tables read: detail 1,744; rollup 101
+March credits: detail 2,159.23; rollup 2,159.23</code></pre>
+  <p class="lead mt">The desk's credits by local day and queue: the same March total from a sixteenth of the rows.</p>
+  <aside class="notes"><p>Real output of <code>labs/_tools/slide_examples.py rollup</code>. The equal totals are the test the lab writes: a rollup that gives a different figure is a bug, however fast.</p></aside>
+</section>
+
+<section class="slide" id="what-rollups-answer" data-lo="LO3" data-minutes="4" data-n="37" data-session="4">
+  <div class="kicker">Which queries a rollup may answer</div>
+  <h2>Sums add up again; distinct counts do not</h2>
+  <pre class="code s" data-file="terminal"><code class="language-text">tickets with a message in March: daily distinct counts added up 929; distinct over the month 807</code></pre>
+  <ul class="bullets mt">
+    <li>A ticket with messages on three days counts three times in the daily counts</li>
+    <li>A rollup may answer a request only at its grain or coarser, with its dimensions, for metrics that are sums</li>
+  </ul>
+  <aside class="notes"><p>The helper refuses to build a rollup of a metric that is not a sum. Ratios are answered by summing the numerator and denominator separately, which only works if both are sums.</p></aside>
+</section>
+
+<section class="slide" id="rollup-and-roles" data-lo="LO3" data-minutes="3" data-n="38" data-session="4">
+  <div class="kicker">Rollups and access</div>
+  <h2>A role's row filter needs its dimension in the rollup</h2>
+  <ul class="bullets">
+    <li>The Q3 lead's filter names <code>ticket__queue</code>: a rollup without queue cannot answer for that role</li>
+    <li>Then the query goes to the detail tables, correctly and more slowly</li>
+    <li>Never the other way: a rollup is not a way round a filter</li>
+  </ul>
+  <aside class="notes"><p>The lab tests the rollup for both roles. A participant who leaves out category will see the books role's queries go to the detail tables; that is the right behaviour.</p></aside>
+</section>
+
+<section class="slide" id="cache-keys" data-lo="LO3" data-minutes="3" data-n="39" data-session="4">
+  <div class="kicker">Caching</div>
+  <h2>A cached answer is safe only while everything it depended on is unchanged</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>The request and the role</li>
+      <li>The compiled semantic manifest</li>
+      <li>The access rules</li>
+      <li>The warehouse file: its size and modification time</li>
+    </ul>
+    <div class="callout warn"><b>What goes wrong.</b> A cache keyed on the request alone serves one role's answer to another role.</div>
+  </div>
+  <aside class="notes"><p>These are the keys of the course helper's cache; read them in the docstring of <code>tools/sl.py</code>. Ask which key protects access: the role, and the access file.</p></aside>
+</section>
+
+<section class="slide" id="stale" data-lo="LO3" data-minutes="3" data-n="40" data-session="4">
+  <div class="kicker">Staleness</div>
+  <h2>A rollup is a copy: it is stale from the next build until it is rebuilt</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>dbt build</b>new rows in the marts</div>
+    <div class="arrow">→</div><div class="step c-coral"><b>Stale</b>the rollup still holds yesterday's sums</div>
+    <div class="arrow">→</div><div class="step c-cyan"><b>Rebuild</b>in the same CI run, after the build</div>
+  </div>
+  <p class="lead mt">The cache clears itself when the warehouse file changes; a rollup does not.</p>
+  <aside class="notes"><p>The lab adds the rollup build to CI right after <code>dbt build</code>. Ask what a dashboard shows between the two steps if they run separately: yesterday's figures with today's date.</p></aside>
+</section>
+
+<section class="slide" id="check-rollup" data-lo="LO3" data-minutes="3" data-n="41" data-session="4">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which request may the desk's rollup answer?</h2>
+  <div class="quiz" data-type="single" data-lo="LO3" data-id="check-rollup-q1">
+    <p class="lead">The rollup holds credits and distinct tickets by local day and queue.</p>
+    <div class="opts">
+      <div class="opt" data-why="Distinct tickets per day cannot be added into a month: a ticket active on several days counts several times" data-k="A">Distinct tickets with credits in March</div>
+      <div class="opt" data-ok data-k="B">Credits by month and queue</div>
+      <div class="opt" data-why="The rollup has no hour; a finer grain than its own cannot be rebuilt from it" data-k="C">Credits by hour of the day</div>
+      <div class="opt" data-why="Buyer segment is not a dimension of the rollup, so the request needs the detail tables" data-k="D">Credits by buyer segment</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Credits are a sum, month is coarser than day, and queue is in the rollup: all three conditions hold.</div>
+  </div>
+  <aside class="notes"><p>Answer: credits by month and queue. The distinct count is the tempting one; tie it back to the 929 against 807.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-2-4" data-auto="lab" data-lab="2.4" data-label="Lab 2.4" data-n="42" data-session="4">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 2.4 · 30 min</div><h2>Semantic model with role-based access (part 3 of 3)</h2><p class="lead small">Measure query cost, add a rollup, prove it returns the detail tables' figures for both roles, and note what it cannot answer</p><a class="nb" href="../labs/D2_4_preagg.html">D2_4_preagg.html</a></div><ul class="checklist"><li>Start the lab; measure three queries without cache or rollup <span class="min">6 min</span></li><li>Declare the rollup and build it <span class="min">6 min</span></li><li>Measure again and compare with the cache <span class="min">6 min</span></li><li>Pin rollup against detail in a test; CI rebuilds it <span class="min">7 min</span></li><li>Write the notes and commit <span class="min">5 min</span></li><li class="stretch">✱ Stretch: Say what the helper would need to know to serve net_revenue from the rollup</li></ul></div>
+  <aside class="notes"><p>AI-tutor. Participants start from the reference of Lab 2.3. Times differ between machines and between runs; rows read do not. If someone's rollup is slower, ask them to report it as measured.</p></aside>
+</section>
+
+<section class="slide" id="wrap-up" data-minutes="2" data-n="43" data-session="4">
+  <div class="kicker">Day 2 · wrap-up</div>
+  <h2>Three things to keep</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Tests that can fail</h4><p class="small mb0">Reconcile to the raw source, on its own casts, and break the model once to prove it.</p></div>
+    <div class="card c-coral"><h4>Entities plan the joins</h4><p class="small mb0">Each metric summed at its own grain, then joined many-to-one.</p></div>
+    <div class="card c-purple"><h4>Refuse rather than leak</h4><p class="small mb0">Labels on every field, rules per role, and a refusal when a rule cannot apply.</p></div>
+  </div>
+  <aside class="notes"><p>Ask each participant for one field at work they would label differently now.</p></aside>
+</section>
+
+<section class="slide dark" id="next" data-label="Next" data-minutes="1" data-n="44" data-session="4">
+  <div class="kicker">Next</div>
+  <h2>Day 3: the semantic layer as the contract</h2>
+  <p class="lead">Before then (about 30 minutes): finish any lab of today, and skim the front page of the open interchange project listed in the README's sources.</p>
+  <aside class="notes"><p>The reading is short and not marked. Day 3 opens with what a transformation framework exports and what another tool can rebuild from it.</p></aside>
+</section>
+</div>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T18:47:58Z","version":"2027.1.1","commit":"474aa00"},"course":{"id":"dev-dat-202","code":"DEV-DAT-202","title":"Analytics Engineering and Semantic Layers","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/dev-dat-202/","repo":"SDAIAAcademy/dev-dat-202","home":"../index.html"},"deck":{"id":"day2","kind":"day","day":2,"label":"Day 2","title":"Tested metrics and the semantic model","prev":"day1.html","next":"day3.html","md":"day2.md","alt":{}},"sessions":[{"n":1,"label":"Session 1","title":"Reconciliation tests, documentation and ownership","slide":"s1","outcomes":["Write a test that reconciles a mart's monthly totals to the raw source","Show that the test can fail by breaking the model on purpose","Give every metric an owner and a description that CI checks"],"minutes":60,"lab":{"id":"2.1","title":"Metrics as code with reconciliation tests (part 4 of 4)","minutes":35,"href":"../labs/D2_1_reconcile_tests.html"}},{"n":2,"label":"Session 2","title":"Entities, joins and dimensions","slide":"s2","outcomes":["Tell a semantic layer from a dimensional model and from a BI tool's internal model","Declare primary and foreign entities so the engine can plan the joins","Query a metric by a dimension that sits one or two joins away"],"minutes":60,"lab":{"id":"2.2","title":"Semantic model with role-based access (part 1 of 3)","minutes":35,"href":"../labs/D2_2_entities.html"}},{"n":3,"label":"Session 3","title":"Access rules and classification-aware fields","slide":"s3","outcomes":["Label every dimension and identifier with a classification level and a personal flag","Write role rules: a row filter and the labels a role may not see","Prove that a rule fails closed when it cannot apply"],"minutes":60,"lab":{"id":"2.3","title":"Semantic model with role-based access (part 2 of 3)","minutes":35,"href":"../labs/D2_3_access.html"}},{"n":4,"label":"Session 4","title":"Pre-aggregation, caching and query cost","slide":"s4","outcomes":["Measure a query's cost in rows read and in time","Declare a rollup and say which queries it may answer","Say when a cached or rolled-up figure goes stale and what clears it"],"minutes":60,"lab":{"id":"2.4","title":"Semantic model with role-based access (part 3 of 3)","minutes":30,"href":"../labs/D2_4_preagg.html"}}],"slides":[{"id":"title","n":1,"title":"Tested metrics and the semantic model","kind":"title","session":0,"hash":"e6611840","md":"#### [day2#title] Tested metrics and the semantic model\n\n*SDAIA Academy · Analytics Engineering and Semantic Layers*\n\nDay 2: Reconciliation tests and owners, entities and joins, access rules that fail closed, and the cost of a query\n\nAI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs · DEV-DAT-202","notes":"Collect the evening task: one figure that two reports give differently, and the rule each participant suspects. Keep three on the board; by the end of Session 1 each should have a test that would catch it.","minutes":1,"lo":[]},{"id":"agenda","n":2,"title":"Tested metrics and the semantic model","kind":"content","session":0,"hash":"d797e37b","md":"#### [day2#agenda] Tested metrics and the semantic model\n\n*Today*\n\n- **Session 1 · Reconciliation tests, documentation and ownership**: Tests that tie a metric to the source, a broken model that proves them, and an owner for every metric\n- **Session 2 · Entities, joins and dimensions**: What a semantic layer adds to a dimensional model, and how entities let an engine join safely\n- **Session 3 · Access rules and classification-aware fields**: Classification labels on fields, role rules with row filters, and a layer that refuses rather than leaks\n- **Session 4 · Pre-aggregation, caching and query cost**: Rows read and time per query, rollups that answer only what they can, and figures that go stale","notes":"Yesterday: one definition per metric, as code, at a stated grain. Today: tests that tie those metrics to the source, a semantic model that knows how tables join, access rules that refuse rather than leak, and the cost of a query.","minutes":1,"lo":[]},{"id":"review-day1","n":3,"title":"Which statement about the support desk's metrics is true?","kind":"quiz","session":0,"hash":"2878b96f","md":"#### [day2#review-day1] Which statement about the support desk's metrics is true?\n\n*Review of Day 1*\n\n**Question:** The desk defines tickets_opened and tickets_resolved as simple metrics on its ticket mart, and resolution share as resolved over opened.\n\n- A. The share by month equals the average of the three queues' monthly shares\n- B. The share stays right by queue or by day, because both sums are taken at the grain asked\n- C. Joining messages to the mart leaves both counts unchanged\n- D. Each dashboard should add the resolved filter itself","notes":"Answer: the ratio stays right at any grain. The bridge into today: a metric that is right at every grain still needs a test that ties it to the source.","minutes":3,"lo":["LO2"]},{"id":"s1","n":4,"title":"Reconciliation tests, documentation and ownership","kind":"section","session":1,"hash":"b6e2e0bf","md":"#### [day2#s1] Reconciliation tests, documentation and ownership\n\n*Session 1*\n\n- Write a test that reconciles a mart's monthly totals to the raw source\n- Show that the test can fail by breaking the model on purpose\n- Give every metric an owner and a description that CI checks","notes":"","minutes":1,"lo":["LO2"]},{"id":"debrief-1-4","n":5,"title":"A key that parses is not a key that arrives","kind":"content","session":1,"hash":"95ffb548","md":"#### [day2#debrief-1-4] A key that parses is not a key that arrives\n\n*Lab 1.4 debrief*\n\n- dbt-core 1.12.8 accepts `fill_nulls_with: 0` on a simple metric\n- The compiled semantic manifest shows `\"fill_nulls_with\": null`: the empty days stayed empty\n- The reference puts refunds on the calendar, then a derived metric applies `coalesce(..., 0)`\n\n> **Habit.** After every change, find your metric in `target/semantic_manifest.json`. Recheck on each upgrade: a later version may carry the key.","notes":"Ask who found it, and how. This is the course's own finding, against the pinned version; it is the reason Day 1 ended on reading the compiled artifact. Also ask which test would have stopped the payments fan-out: a unique test on the payment key.","minutes":3,"lo":["LO2"]},{"id":"reconcile-idea","n":6,"title":"A reconciliation test recomputes a total from the source and compares, month by month","kind":"content","session":1,"hash":"91af2749","md":"#### [day2#reconcile-idea] A reconciliation test recomputes a total from the source and compares, month by month\n\n*Reconciliation tests*\n\n1. **Source side** from the raw extract, its own casts and filters\n2. **Mart side** the same total from the model\n3. **Compare** any month that differs is a failing row\n\nIn dbt, a test is a query that returns the rows that are wrong; no rows, the test passes.","notes":"A singular test in `tests/` is the simplest form. The lab writes three: net sales, refunds and cash collected, each against its raw extract.","minutes":3,"lo":["LO2"]},{"id":"independent-source","n":7,"title":"The source side must not reuse the model it is testing","kind":"content","session":1,"hash":"c94af848","md":"#### [day2#independent-source] The source side must not reuse the model it is testing\n\n*Independence*\n\n- **Tests nothing.** Source side selects from the staging model: both sides share its casts and filters, so a mistake there is on both sides and cancels out.\n- **Tests the model.** Source side reads the raw extract, casts and filters on its own, and states each rule again in plain SQL.\n\n> **What goes wrong.** An inner join between the two sides hides a month that is missing from one of them. Use a full join.","notes":"Ask: what does the test report when a month is missing from the mart? With a full join, a row with an empty side. With an inner join, nothing: the test passes.","minutes":3,"lo":["LO2"]},{"id":"prove-it-fails","n":8,"title":"Break the model on purpose, and watch the test catch it","kind":"content","session":1,"hash":"283f3d6e","md":"#### [day2#prove-it-fails] Break the model on purpose, and watch the test catch it\n\n*A test must be able to fail*\n\n```text\n# file: terminal\nfct_tickets: 0 months differ\nfct_tickets_broken: 3 months differ\n  2026-03: source 653, mart 694\n  2026-04: source 632, mart 659\n  2026-05: source 44, mart 45\n```\n\nThe desk's mart with its test-ticket filter removed: every month with test tickets fails.","notes":"Real output of `labs/_tools/slide_examples.py reconcile`. The lab's check does the same to the participant's repository: it puts test orders back and expects a reconciliation test to fail. A test that cannot fail is decoration.","minutes":3,"lo":["LO2"]},{"id":"tolerance","n":9,"title":"Money reconciles to the cent; anything looser is a stated decision","kind":"content","session":1,"hash":"fa8ff77c","md":"#### [day2#tolerance] Money reconciles to the cent; anything looser is a stated decision\n\n*Tolerances*\n\n- Sums of decimals from the same rows give the same cents: compare exactly\n- A tolerance hides small errors that recur every month; write one only with its reason\n- Counts reconcile exactly too","notes":"Floating-point drift is the usual reason given for a tolerance. Casting money to a decimal type, as staging does, removes it.","minutes":2,"lo":["LO2"]},{"id":"owners-in-ci","n":10,"title":"Every metric has an owner and a description, and CI refuses one without","kind":"content","session":1,"hash":"edbb3c75","md":"#### [day2#owners-in-ci] Every metric has an owner and a description, and CI refuses one without\n\n*Ownership*\n\n```bash\n# file: terminal\npython tools/sl.py validate    # every metric owned and described\n```\n\n- Owners are roles (the finance lead), never a person's name: the repository is shared\n- The owner approves changes to the definition; the author never approves their own","notes":"The lab adds the validate step to the CI file. The owner field is what makes Day 3's review possible: it says who must read a change.","minutes":2,"lo":["LO2"]},{"id":"check-reconcile","n":11,"title":"Why does this test pass while the mart is wrong?","kind":"quiz","session":1,"hash":"c81782d8","md":"#### [day2#check-reconcile] Why does this test pass while the mart is wrong?\n\n*Checkpoint*\n\n**Question:** The desk's test compares resolved tickets by month: source side `from stg_tickets where not is_test`, mart side from `fct_tickets`. A cast in `stg_tickets` drops the time of day, so late tickets land in the wrong month.\n\n- A. The tolerance is too wide\n- B. The error affects too few tickets to show\n- C. The test needs a full join\n- D. Both sides read stg_tickets, so they share the same wrong cast","notes":"Answer: both sides share the cast. Ask what the source side should read instead: the raw extract.","minutes":3,"lo":["LO2"]},{"id":"lab-2-1","n":12,"title":"Metrics as code with reconciliation tests (part 4 of 4)","kind":"lab","session":1,"hash":"01cb928f","md":"#### [day2#lab-2-1] Metrics as code with reconciliation tests (part 4 of 4)\n\nLab 2.1 · 35 min\n\nReconcile net sales, refunds and cash collected to the raw extracts with dbt tests, give every metric an owner, and make CI check both\n\n[D2_1_reconcile_tests.html](https://sdaiaacademy.github.io/dev-dat-202/labs/D2_1_reconcile_tests.html)\n\n- [ ] Start the lab and read the stub test (3 min)\n- [ ] Write the net sales reconciliation test (10 min)\n- [ ] Write the refunds and cash tests (8 min)\n- [ ] Owners and descriptions, checked in CI (8 min)\n- [ ] Break the model on purpose, watch a test fail, undo, commit (6 min)\n- [ ] ✱ Stretch: Decide when a tolerance wider than one cent is acceptable, and who may decide it","notes":"AI-tutor. Participants start from the reference of Lab 1.4. The check puts test orders back into the participant's repository and expects at least one reconciliation test to fail; a test that never fails does not count.\n\nWatch for source sides that select from staging, and for owners written as names.","minutes":null,"lo":[]},{"id":"s2","n":13,"title":"Entities, joins and dimensions","kind":"section","session":2,"hash":"1cdc8f75","md":"#### [day2#s2] Entities, joins and dimensions\n\n*Session 2*\n\n- Tell a semantic layer from a dimensional model and from a BI tool's internal model\n- Declare primary and foreign entities so the engine can plan the joins\n- Query a metric by a dimension that sits one or two joins away","notes":"","minutes":1,"lo":["LO1","LO3"]},{"id":"three-models","n":14,"title":"A semantic layer, a dimensional model and a BI tool's model hold definitions in different places","kind":"content","session":2,"hash":"e7e1676a","md":"#### [day2#three-models] A semantic layer, a dimensional model and a BI tool's model hold definitions in different places\n\n*Three things called a model*\n\n| Kind | Where the metric's definition lives | Who can use it |\n| --- | --- | --- |\n| Dimensional model | Nowhere: tables at a stated grain; each query sums its own way | Anyone with SQL, each in their own way |\n| BI tool's internal model | Inside one tool's files | That tool's users only |\n| Semantic layer | In one place outside every tool, compiled to SQL on request | Every tool, notebook and query service, by name |","notes":"The three are not rivals: a semantic layer sits on a dimensional model, and a BI tool can read the semantic layer instead of keeping its own definitions. LO1 is the ability to tell them apart from a description.","minutes":4,"lo":["LO1"]},{"id":"deciding-sentence","n":15,"title":"One question sorts a description: where is the metric defined, and who else can ask for it?","kind":"content","session":2,"hash":"735d6d85","md":"#### [day2#deciding-sentence] One question sorts a description: where is the metric defined, and who else can ask for it?\n\n*Reading a description*\n\n- **A parallel description.** \"The support desk's staffing workbook has a calculated field for handling time; the quality team rebuilt the same field in their own workbook last quarter.\"\n- **The deciding sentence.** \"Rebuilt ... in their own workbook\": the definition lives inside each tool's files, so each team keeps its own. A BI tool's internal model, with the drift risk that comes with it.","notes":"The lab gives four other descriptions; each participant writes the deciding sentence for each. Ask the room which sentence in this one decides it, then press to reveal the right card.","minutes":3,"lo":["LO1"]},{"id":"entities","n":16,"title":"Entities tell the engine which keys join, and in which direction","kind":"content","session":2,"hash":"90a71366","md":"#### [day2#entities] Entities tell the engine which keys join, and in which direction\n\n*Entities*\n\n```yaml\n# file: models/marts/support.yml\n- name: fct_tickets\n  columns:\n  - name: ticket_id\n    entity: {type: primary, name: ticket}\n  - name: buyer_id\n    entity: {type: foreign, name: buyer}\n- name: dim_buyers\n  columns:\n  - name: buyer_id\n    entity: {type: primary, name: buyer}\n```","notes":"Primary: one row per value in this model. Foreign: many rows may point at one primary. From these two facts the engine knows that tickets to buyers is many-to-one and safe to join for a dimension.","minutes":3,"lo":["LO3"]},{"id":"join-paths","n":17,"title":"A dimension one or two joins away is named by its path","kind":"content","session":2,"hash":"b0b671da","md":"#### [day2#join-paths] A dimension one or two joins away is named by its path\n\n*Join paths*\n\n1. **credit** the metric's model\n2. **ticket** foreign to primary\n3. **buyer** foreign to primary\n4. **segment** `buyer__segment`\n\nAsk for credits by `buyer__segment`; the engine plans both joins, each many-to-one.","notes":"The double underscore names the entity, then the dimension. The engine refuses a path it cannot make many-to-one, which is the protection: no fan-out from a dimension request.","minutes":3,"lo":["LO3"]},{"id":"entities-prevent","n":18,"title":"The engine aggregates each metric at its own grain before it joins","kind":"content","session":2,"hash":"911b843b","md":"#### [day2#entities-prevent] The engine aggregates each metric at its own grain before it joins\n\n*What it prevents*\n\n- Two metrics from two models are summed separately, then joined on the requested dimensions\n- The Day 1 fan-out and chasm traps cannot be written by a consumer who asks by name\n- A wrong entity type still breaks it: a fact marked primary on a key that repeats\n\n> **What goes wrong.** Declaring buyer as primary on a fact table: the engine then believes the fact has one row per buyer.","notes":"Read `--explain` output for a two-metric query once with the room: two subqueries, one per model, then a join. That is the shape that prevents the traps.","minutes":3,"lo":["LO3"]},{"id":"dims-on-facts","n":19,"title":"Put the keys a metric needs on its fact, not in every query","kind":"content","session":2,"hash":"9123587c","md":"#### [day2#dims-on-facts] Put the keys a metric needs on its fact, not in every query\n\n*Modelling for the layer*\n\n- Credits get `buyer_id` from their ticket, once, in the mart\n- Then credits by buyer segment is one hop shorter and one join safer\n- Dimension tables get a key test: one row per buyer, or every join fans out\n\n- **Rule of thumb.** If two consumers would write the same join, the join belongs in the model.","notes":"The lab adds the seller and buyer to refunds for the same reason. A dimension table with two rows for one key is the most common way a semantic layer still fans out.","minutes":3,"lo":["LO3"]},{"id":"query-by-path","n":20,"title":"One request, any reachable dimension","kind":"content","session":2,"hash":"731a3c1a","md":"#### [day2#query-by-path] One request, any reachable dimension\n\n*Querying*\n\n```bash\n# file: terminal\npython tools/sl.py query --metrics refunds --group-by buyer__segment --month 2026-03\npython tools/sl.py query --metrics net_sales --group-by seller__tier --explain\n```","notes":"Run the second command with `--explain` after the lab, not before: the lab asks participants to make both paths work. Here only show that the request names the path.","minutes":2,"lo":["LO3"]},{"id":"check-models","n":21,"title":"Which kind is this description?","kind":"quiz","session":2,"hash":"79c9444a","md":"#### [day2#check-models] Which kind is this description?\n\n*Checkpoint*\n\n**Question:** \"Handling time is defined once in a repository. The staffing workbook, the quality notebook and the desk's chat assistant each ask a query service for it by name, and the service writes the SQL.\"\n\n- A. A semantic layer\n- B. A dimensional model\n- C. A BI tool's internal model\n- D. Three copies of one definition","notes":"Answer: a semantic layer. Ask which sentence decided it; that sentence is what the lab asks for.","minutes":3,"lo":["LO1"]},{"id":"lab-2-2","n":22,"title":"Semantic model with role-based access (part 1 of 3)","kind":"lab","session":2,"hash":"c90bc629","md":"#### [day2#lab-2-2] Semantic model with role-based access (part 1 of 3)\n\nLab 2.2 · 35 min\n\nClassify four architecture descriptions, add buyer and seller dimensions with their entities, and query net sales by seller tier and refunds by buyer segment\n\n[D2_2_entities.html](https://sdaiaacademy.github.io/dev-dat-202/labs/D2_2_entities.html)\n\n- [ ] Start the lab and classify the four architecture descriptions (7 min)\n- [ ] Write stg_buyers, dim_buyers and dim_sellers (8 min)\n- [ ] Declare the buyer and seller entities on the facts (8 min)\n- [ ] Query by seller tier and buyer segment; read the SQL (8 min)\n- [ ] Run the check and commit (4 min)\n- [ ] ✱ Stretch: Group refunds by order_line__order__zone and explain the path the engine took","notes":"AI-tutor. The four descriptions are LO1's evidence; three of four matching the reference passes. Participants start from the reference of Lab 2.1.\n\nWatch for buyer declared primary on a fact, and for dimension tables without a key test.","minutes":null,"lo":[]},{"id":"s3","n":23,"title":"Access rules and classification-aware fields","kind":"section","session":3,"hash":"aea5bfc0","md":"#### [day2#s3] Access rules and classification-aware fields\n\n*Session 3*\n\n- Label every dimension and identifier with a classification level and a personal flag\n- Write role rules: a row filter and the labels a role may not see\n- Prove that a rule fails closed when it cannot apply","notes":"","minutes":1,"lo":["LO3"]},{"id":"national-levels","n":24,"title":"The Data Classification Policy sets four levels for government data","kind":"content","session":3,"hash":"ad63e105","md":"#### [day2#national-levels] The Data Classification Policy sets four levels for government data\n\n*National reference*\n\n- Top Secret, Secret, Restricted, Public\n- Issued by the National Data Management Office (NDMO) of SDAIA, version 1, 2020, as published on SDAIA's website when this course was written\n- It binds government entities; private companies often borrow its levels\n\n- **Also named by the catalog.** NDMO Data Management and Personal Data Protection Standards, Business Intelligence and Analytics domain. Read it before applying these labs at work.","notes":"Both texts are listed with their addresses in the README. Quote the levels as the policy names them. Check on SDAIA's website which version is in force before quoting it at work.","minutes":3,"lo":["LO3"]},{"id":"case-labels","n":25,"title":"The marketplace labels every field: public or restricted, and personal or not","kind":"content","session":3,"hash":"d8d0a929","md":"#### [day2#case-labels] The marketplace labels every field: public or restricted, and personal or not\n\n*The case organisation's own rule*\n\n- **public.** Anyone with the analytics tools: category, zone, channel.\n- **restricted.** Roles that need it: seller contract terms, identifiers.\n- **personal.** About an identifiable buyer: e-mail, birth year, district. Never a report dimension.\n\nThis register is the marketplace's own rule, borrowing two of the national level names. It is not a national text.","notes":"The distinction between national guidance and the case's own rule is a \"check yourself\" question in the lab. Say it plainly here: the marketplace is a private company in the case; its labels are its own.","minutes":3,"lo":["LO3"]},{"id":"labels-in-meta","n":26,"title":"Each label sits on the field, so every tool reads the same one","kind":"content","session":3,"hash":"8df2356e","md":"#### [day2#labels-in-meta] Each label sits on the field, so every tool reads the same one\n\n*Labels as code*\n\n```yaml\n# file: models/marts/support.yml\n- name: contact_email\n  config:\n    meta: {classification: restricted, personal: true}\n- name: queue\n  config:\n    meta: {classification: public}\n  dimension: {type: categorical}\n```","notes":"The desk's fields, not the lab's. `sl.py validate` refuses an unlabelled dimension or identifier once the repository has an access file. Ask: what label does an identifier get? Restricted: it identifies a person or a business.","minutes":3,"lo":["LO3"]},{"id":"role-rules","n":27,"title":"A role is a row filter plus the labels it may not see","kind":"content","session":3,"hash":"eb144799","md":"#### [day2#role-rules] A role is a row filter plus the labels it may not see\n\n*Role rules*\n\n```yaml\n# file: access.yml\nroles:\n  queue_q3_lead:\n    description: The lead of queue Q3. Q3 rows only; no personal data.\n    row_filter: \"{{ Dimension('ticket__queue') }} = 'Q3'\"\n    deny_classifications: [personal]\n```\n\nEvery query runs as a role. The filter is added to it; a request that names a denied field is refused.","notes":"MetricFlow has no access rules of its own; the course helper `tools/sl.py` applies them in the open, so participants can read every line. Products with a semantic layer and access control do the same job in their own syntax.","minutes":3,"lo":["LO3"]},{"id":"fail-closed","n":28,"title":"When a row filter cannot apply, the answer is a refusal, not every row","kind":"content","session":3,"hash":"1a948672","md":"#### [day2#fail-closed] When a row filter cannot apply, the answer is a refusal, not every row\n\n*Failing closed*\n\n- **Fails open.** A metric on messages has no queue dimension; the filter is skipped; the Q3 lead sees every queue's messages.\n- **Fails closed.** The filter cannot be added, so the request is refused and the refusal is logged with its reason.","notes":"Ask which of the marketplace's metrics a books-only filter could not reach. Leave the answer for the lab's \"check yourself\".","minutes":3,"lo":["LO3"]},{"id":"pin-in-tests","n":29,"title":"Pin each role's figures and refusals in tests that CI runs","kind":"content","session":3,"hash":"291e8275","md":"#### [day2#pin-in-tests] Pin each role's figures and refusals in tests that CI runs\n\n*Tests per role*\n\n```yaml\n# file: tests/semantic_expectations.yml\n- name: q3 lead sees only Q3 credits\n  role: queue_q3_lead\n  query: {metrics: [credits], group_by: [metric_time__month]}\n  reference_sql: select ... from stg_credits ... where queue = 'Q3'\n- name: q3 lead cannot group by buyer district\n  role: queue_q3_lead\n  query: {metrics: [credits], group_by: [buyer__district]}\n  expect: refused\n```","notes":"The reference SQL is written by hand on the staging views, not on the marts or the metrics: an expectation that reuses the layer's answer tests nothing. Why staging and not the marts is a \"check yourself\" question in the lab. The SQL is shortened on the slide; the lab's file has the full form.","minutes":3,"lo":["LO3"]},{"id":"genai-preview","n":30,"title":"The labels decide what a generative AI tool may ever be shown","kind":"content","session":3,"hash":"754e12e9","md":"#### [day2#genai-preview] The labels decide what a generative AI tool may ever be shown\n\n*Why labels matter on Day 4*\n\n- SDAIA's Generative Artificial Intelligence Guidelines for Government (version 1, May 2025), section 3.5, item 1: refrain from entering data classified restricted or higher\n- For analysing data with generative AI, the same guidelines' first best practice: public or open data only\n- The marketplace applies that limit to its own fields as its own rule: only names and descriptions of public fields, never a row","notes":"The guidelines are addressed to government entities; the case is a private company that adopts the limit as its own rule. Keep the two apart when participants write their context review on Day 4.","minutes":3,"lo":["LO3"]},{"id":"check-access","n":31,"title":"The queue Q3 lead asks for messages by day. What should the layer do?","kind":"quiz","session":3,"hash":"a4910ab2","md":"#### [day2#check-access] The queue Q3 lead asks for messages by day. What should the layer do?\n\n*Checkpoint*\n\n**Question:** Messages have no queue dimension the Q3 filter can reach.\n\n- A. Answer without the filter, since it cannot apply\n- B. Return an empty result\n- C. Refuse, and log the reason\n- D. Join messages to queues by the nearest matching column","notes":"Answer: refuse and log. The empty result is the subtle wrong answer: it looks like data.","minutes":3,"lo":["LO3"]},{"id":"lab-2-3","n":32,"title":"Semantic model with role-based access (part 2 of 3)","kind":"lab","session":3,"hash":"62a2ce9e","md":"#### [day2#lab-2-3] Semantic model with role-based access (part 2 of 3)\n\nLab 2.3 · 35 min\n\nClassify the fields, write the finance and books roles, and pin each role's reference figures and refusals in tests CI runs\n\n[D2_3_access.html](https://sdaiaacademy.github.io/dev-dat-202/labs/D2_3_access.html)\n\n- [ ] Start the lab; run validate and read its failures (4 min)\n- [ ] Classify the dimensions and identifiers (8 min)\n- [ ] Write the two roles in access.yml (7 min)\n- [ ] Write the expectations: figures and refusals (11 min)\n- [ ] Add the test to CI and commit (5 min)\n- [ ] ✱ Stretch: Add an operations role and say which expectations it needs","notes":"AI-tutor. Participants start from the reference of Lab 2.2, with the commission field added. Watch for buyer segment classified as personal (it is a public grouping) and for identifiers left without a label.\n\nThe check asks the layer as each role and compares with figures it computes from the raw extracts.","minutes":null,"lo":[]},{"id":"s4","n":33,"title":"Pre-aggregation, caching and query cost","kind":"section","session":4,"hash":"2f4ac6ef","md":"#### [day2#s4] Pre-aggregation, caching and query cost\n\n*Session 4*\n\n- Measure a query's cost in rows read and in time\n- Declare a rollup and say which queries it may answer\n- Say when a cached or rolled-up figure goes stale and what clears it","notes":"","minutes":1,"lo":["LO3"]},{"id":"cost-two-numbers","n":34,"title":"A query has two costs: rows read, which the data fixes, and time, which the machine does","kind":"content","session":4,"hash":"52696c66","md":"#### [day2#cost-two-numbers] A query has two costs: rows read, which the data fixes, and time, which the machine does\n\n*Query cost*\n\n```bash\n# file: terminal\npython tools/sl.py query --metrics net_sales --group-by order__zone --month 2026-03 --cost\n```\n\n- Rows in the tables read: the same on every computer for the same data\n- Seconds: depend on the machine, its load and its cache; always labelled so","notes":"The helper starts the engine before the clock so start-up is not counted. Ask which number belongs in a report to someone on another machine: rows read.","minutes":4,"lo":["LO3"]},{"id":"timing-honest","n":35,"title":"Time a query several times, and say where it ran","kind":"content","session":4,"hash":"f5874125","md":"#### [day2#timing-honest] Time a query several times, and say where it ran\n\n*Measuring honestly*\n\n- The first run pays for reading files; later runs often do not\n- On a small table a rollup may not be faster at all: the gain grows with the data\n- Report the median of a few runs, the machine, and \"machine-dependent\"","notes":"On a loaded shared machine the lab's rollup is not always faster. That is fine: the lesson is rows read and correctness. Do not promise a speed-up figure.","minutes":3,"lo":["LO3"]},{"id":"rollup","n":36,"title":"A rollup stores sums at a coarser grain, so a query reads far fewer rows","kind":"content","session":4,"hash":"9e7f88e2","md":"#### [day2#rollup] A rollup stores sums at a coarser grain, so a query reads far fewer rows\n\n*Pre-aggregation*\n\n```text\n# file: terminal\nrows in the tables read: detail 1,744; rollup 101\nMarch credits: detail 2,159.23; rollup 2,159.23\n```\n\nThe desk's credits by local day and queue: the same March total from a sixteenth of the rows.","notes":"Real output of `labs/_tools/slide_examples.py rollup`. The equal totals are the test the lab writes: a rollup that gives a different figure is a bug, however fast.","minutes":3,"lo":["LO3"]},{"id":"what-rollups-answer","n":37,"title":"Sums add up again; distinct counts do not","kind":"content","session":4,"hash":"c18e87a5","md":"#### [day2#what-rollups-answer] Sums add up again; distinct counts do not\n\n*Which queries a rollup may answer*\n\n```text\n# file: terminal\ntickets with a message in March: daily distinct counts added up 929; distinct over the month 807\n```\n\n- A ticket with messages on three days counts three times in the daily counts\n- A rollup may answer a request only at its grain or coarser, with its dimensions, for metrics that are sums","notes":"The helper refuses to build a rollup of a metric that is not a sum. Ratios are answered by summing the numerator and denominator separately, which only works if both are sums.","minutes":4,"lo":["LO3"]},{"id":"rollup-and-roles","n":38,"title":"A role's row filter needs its dimension in the rollup","kind":"content","session":4,"hash":"cb1f8630","md":"#### [day2#rollup-and-roles] A role's row filter needs its dimension in the rollup\n\n*Rollups and access*\n\n- The Q3 lead's filter names `ticket__queue`: a rollup without queue cannot answer for that role\n- Then the query goes to the detail tables, correctly and more slowly\n- Never the other way: a rollup is not a way round a filter","notes":"The lab tests the rollup for both roles. A participant who leaves out category will see the books role's queries go to the detail tables; that is the right behaviour.","minutes":3,"lo":["LO3"]},{"id":"cache-keys","n":39,"title":"A cached answer is safe only while everything it depended on is unchanged","kind":"content","session":4,"hash":"82e55810","md":"#### [day2#cache-keys] A cached answer is safe only while everything it depended on is unchanged\n\n*Caching*\n\n- The request and the role\n- The compiled semantic manifest\n- The access rules\n- The warehouse file: its size and modification time\n\n> **What goes wrong.** A cache keyed on the request alone serves one role's answer to another role.","notes":"These are the keys of the course helper's cache; read them in the docstring of `tools/sl.py`. Ask which key protects access: the role, and the access file.","minutes":3,"lo":["LO3"]},{"id":"stale","n":40,"title":"A rollup is a copy: it is stale from the next build until it is rebuilt","kind":"content","session":4,"hash":"7cd57336","md":"#### [day2#stale] A rollup is a copy: it is stale from the next build until it is rebuilt\n\n*Staleness*\n\n1. **dbt build** new rows in the marts\n2. **Stale** the rollup still holds yesterday's sums\n3. **Rebuild** in the same CI run, after the build\n\nThe cache clears itself when the warehouse file changes; a rollup does not.","notes":"The lab adds the rollup build to CI right after `dbt build`. Ask what a dashboard shows between the two steps if they run separately: yesterday's figures with today's date.","minutes":3,"lo":["LO3"]},{"id":"check-rollup","n":41,"title":"Which request may the desk's rollup answer?","kind":"quiz","session":4,"hash":"9464f772","md":"#### [day2#check-rollup] Which request may the desk's rollup answer?\n\n*Checkpoint*\n\n**Question:** The rollup holds credits and distinct tickets by local day and queue.\n\n- A. Distinct tickets with credits in March\n- B. Credits by month and queue\n- C. Credits by hour of the day\n- D. Credits by buyer segment","notes":"Answer: credits by month and queue. The distinct count is the tempting one; tie it back to the 929 against 807.","minutes":3,"lo":["LO3"]},{"id":"lab-2-4","n":42,"title":"Semantic model with role-based access (part 3 of 3)","kind":"lab","session":4,"hash":"3f32d6c1","md":"#### [day2#lab-2-4] Semantic model with role-based access (part 3 of 3)\n\nLab 2.4 · 30 min\n\nMeasure query cost, add a rollup, prove it returns the detail tables' figures for both roles, and note what it cannot answer\n\n[D2_4_preagg.html](https://sdaiaacademy.github.io/dev-dat-202/labs/D2_4_preagg.html)\n\n- [ ] Start the lab; measure three queries without cache or rollup (6 min)\n- [ ] Declare the rollup and build it (6 min)\n- [ ] Measure again and compare with the cache (6 min)\n- [ ] Pin rollup against detail in a test; CI rebuilds it (7 min)\n- [ ] Write the notes and commit (5 min)\n- [ ] ✱ Stretch: Say what the helper would need to know to serve net_revenue from the rollup","notes":"AI-tutor. Participants start from the reference of Lab 2.3. Times differ between machines and between runs; rows read do not. If someone's rollup is slower, ask them to report it as measured.","minutes":null,"lo":[]},{"id":"wrap-up","n":43,"title":"Three things to keep","kind":"content","session":4,"hash":"eac612cb","md":"#### [day2#wrap-up] Three things to keep\n\n*Day 2 · wrap-up*\n\n- **Tests that can fail.** Reconcile to the raw source, on its own casts, and break the model once to prove it.\n- **Entities plan the joins.** Each metric summed at its own grain, then joined many-to-one.\n- **Refuse rather than leak.** Labels on every field, rules per role, and a refusal when a rule cannot apply.","notes":"Ask each participant for one field at work they would label differently now.","minutes":2,"lo":[]},{"id":"next","n":44,"title":"Day 3: the semantic layer as the contract","kind":"content","session":4,"hash":"ec27bbd4","md":"#### [day2#next] Day 3: the semantic layer as the contract\n\n*Next*\n\nBefore then (about 30 minutes): finish any lab of today, and skim the front page of the open interchange project listed in the README's sources.","notes":"The reading is short and not marked. Day 3 opens with what a transformation framework exports and what another tool can rebuild from it.","minutes":1,"lo":[]}],"activities":[{"id":"review-day1-q1","slide":"review-day1","type":"single","prompt":"The desk defines tickets_opened and tickets_resolved as simple metrics on its ticket mart, and resolution share as resolved over opened.","options":[{"key":"A","text":"The share by month equals the average of the three queues' monthly shares"},{"key":"B","text":"The share stays right by queue or by day, because both sums are taken at the grain asked"},{"key":"C","text":"Joining messages to the mart leaves both counts unchanged"},{"key":"D","text":"Each dashboard should add the resolved filter itself"}],"correct":[1],"explanation":"A ratio metric divides two sums at whatever grain is requested, so it adds up by any dimension.","misconceptions":["The average of the queues' shares weighs a small queue like a large one; it is a different figure","","Joining messages repeats each ticket once per message, so both counts would grow","A metric's filter is part of its definition; a dashboard that repeats it can also forget it"],"lo":["LO2"]},{"id":"check-reconcile-q1","slide":"check-reconcile","type":"single","prompt":"The desk's test compares resolved tickets by month: source side from stg_tickets where not is_test, mart side from fct_tickets. A cast in stg_tickets drops the time of day, so late tickets land in the wrong month.","options":[{"key":"A","text":"The tolerance is too wide"},{"key":"B","text":"The error affects too few tickets to show"},{"key":"C","text":"The test needs a full join"},{"key":"D","text":"Both sides read stg_tickets, so they share the same wrong cast"}],"correct":[3],"explanation":"A test whose two sides share a step cannot see an error in that step. The source side must cast and filter the raw extract on its own.","misconceptions":["The count is exact; there is no tolerance in the test to hide anything","The test would fail on any mismatch in any month; a time-of-day error moves tickets between months","A full join would still show nothing: both sides have the same wrong month",""],"lo":["LO2"]},{"id":"check-models-q1","slide":"check-models","type":"single","prompt":"\"Handling time is defined once in a repository. The staffing workbook, the quality notebook and the desk's chat assistant each ask a query service for it by name, and the service writes the SQL.\"","options":[{"key":"A","text":"A semantic layer"},{"key":"B","text":"A dimensional model"},{"key":"C","text":"A BI tool's internal model"},{"key":"D","text":"Three copies of one definition"}],"correct":[0],"explanation":"\"Defined once\" and \"each ask a query service for it by name\" decide it: one definition, outside the tools, served to all of them.","misconceptions":["","A dimensional model holds tables; it has no named metric a tool can ask for","A BI tool's model serves only that tool's users; here three different tools ask","The definition is in one place and served by name, not copied into each consumer"],"lo":["LO1"]},{"id":"check-access-q1","slide":"check-access","type":"single","prompt":"Messages have no queue dimension the Q3 filter can reach.","options":[{"key":"A","text":"Answer without the filter, since it cannot apply"},{"key":"B","text":"Return an empty result"},{"key":"C","text":"Refuse, and log the reason"},{"key":"D","text":"Join messages to queues by the nearest matching column"}],"correct":[2],"explanation":"A rule that cannot be applied must stop the request. Refusing with a reason fails closed and leaves a trace.","misconceptions":["Answering without the filter shows every queue's rows: the layer fails open","Zero rows look like a real answer and hide that the request could not be checked","","Guessing a join path the model does not declare can fan out or leak; the layer joins only on entities"],"lo":["LO3"]},{"id":"check-rollup-q1","slide":"check-rollup","type":"single","prompt":"The rollup holds credits and distinct tickets by local day and queue.","options":[{"key":"A","text":"Distinct tickets with credits in March"},{"key":"B","text":"Credits by month and queue"},{"key":"C","text":"Credits by hour of the day"},{"key":"D","text":"Credits by buyer segment"}],"correct":[1],"explanation":"Credits are a sum, month is coarser than day, and queue is in the rollup: all three conditions hold.","misconceptions":["Distinct tickets per day cannot be added into a month: a ticket active on several days counts several times","","The rollup has no hour; a finer grain than its own cannot be rebuilt from it","Buyer segment is not a dimension of the rollup, so the request needs the detail tables"],"lo":["LO3"]}],"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":"day2.md","llms":"../llms.txt"},"tasks":[],"tools":[]},"bridge":{"allowedOrigins":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

@@ -1,0 +1,1675 @@
+{
+  "format": "classpulse-bank",
+  "version": 1,
+  "course": {
+    "name": "Analytics Engineering and Semantic Layers",
+    "los": [
+      {
+        "code": "LO1",
+        "description": "Explain how a semantic layer differs from a dimensional model and from a business intelligence (BI) tool's internal model, given four short architecture descriptions"
+      },
+      {
+        "code": "LO2",
+        "description": "Implement metric definitions as code, including ratios, time grains and filters, with tests that reconcile them to source totals, given three conflicting definitions of net revenue"
+      },
+      {
+        "code": "LO3",
+        "description": "Configure a semantic model with entities, joins, dimensions and row-level access rules, given the marketplace marts and two user roles"
+      },
+      {
+        "code": "LO4",
+        "description": "Prepare dashboards as code that read only from the semantic layer and ship through review, given a repository with continuous integration"
+      },
+      {
+        "code": "LO5",
+        "description": "Measure the execution accuracy of natural-language querying with and without the semantic layer, given 60 questions with reference answers and a fixed model"
+      },
+      {
+        "code": "LO6",
+        "description": "Decide which questions may be routed to natural-language querying, and under which safeguards, given the evaluation and a stated tolerance for wrong figures"
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "check-bridge-q1",
+      "type": "single",
+      "prompt": "The bridge runs from the support desk's 610 tickets to the staffing dashboard's 1,728.",
+      "options": [
+        "Keep test tickets",
+        "Count rows after joining messages",
+        "Close the month by UTC or by local time",
+        "Keep spam and test tickets in one step"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Either clock is defensible, so the desk's owner must decide which one closes the month. The other options are errors, or a step that cannot be read.",
+      "misconceptions": [
+        "Test tickets are not work for any reader; nobody would choose to count them",
+        "A ticket counted once per message is a join error, not a definition",
+        "",
+        "A step that changes two rules cannot be sorted at all; it has to be split first"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000,
+      "slide": 11
+    },
+    {
+      "id": "check-layers-q1",
+      "type": "single",
+      "prompt": "Three dashboards and two metrics read the desk's tickets.",
+      "options": [
+        "Once, in the mart every metric reads",
+        "In each dashboard's query",
+        "In the staging model, before any test sees them",
+        "In the filter of every metric"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A rule applied once, in the layer every consumer reads, cannot be forgotten by the next consumer.",
+      "misconceptions": [
+        "",
+        "Each dashboard would repeat the filter, and the next dashboard would forget it",
+        "Staging keeps every source row so tests can compare with the source; removing rows there hides them from those tests",
+        "A filter on every metric repeats the rule and lets a new metric miss it"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000,
+      "slide": 21
+    },
+    {
+      "id": "check-types-q1",
+      "type": "single",
+      "prompt": "The desk has simple metrics tickets_resolved and tickets_reopened_7d.",
+      "options": [
+        "A simple metric with agg: average",
+        "A derived metric dividing two averages",
+        "A cumulative metric",
+        "A ratio of tickets_reopened_7d to tickets_resolved"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A ratio divides the two sums at whatever grain is asked, so it stays right by queue, by day or by month.",
+      "misconceptions": [
+        "A simple metric aggregates one column; a share needs a numerator and a denominator",
+        "A derived metric could divide too, but it cannot re-sum both parts at each grain the way a ratio does",
+        "A running total answers a different question: how many so far",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000,
+      "slide": 31
+    },
+    {
+      "id": "check-grain-q1",
+      "type": "single",
+      "prompt": "A model joins credits to messages and sums the credit amount: 5,150.24 for March instead of 2,180.58.",
+      "options": [
+        "Replace sum(amount) with sum(distinct amount)",
+        "Sum credits in a model at credit grain, with no join to messages",
+        "Divide the total by the average number of messages per ticket",
+        "Add a filter on the month of the message"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The amount belongs to the credit. Summed at its own grain, each credit counts once; any dimension it needs comes from the ticket, many-to-one.",
+      "misconceptions": [
+        "A distinct sum also drops two different credits that happen to have the same amount",
+        "",
+        "The multiplier differs month by month; dividing by an average gives another wrong figure",
+        "The filter does not change how many times each credit is repeated"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000,
+      "slide": 42
+    },
+    {
+      "id": "review-day1-q1",
+      "type": "single",
+      "prompt": "The desk defines tickets_opened and tickets_resolved as simple metrics on its ticket mart, and resolution share as resolved over opened.",
+      "options": [
+        "The share by month equals the average of the three queues' monthly shares",
+        "The share stays right by queue or by day, because both sums are taken at the grain asked",
+        "Joining messages to the mart leaves both counts unchanged",
+        "Each dashboard should add the resolved filter itself"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A ratio metric divides two sums at whatever grain is requested, so it adds up by any dimension.",
+      "misconceptions": [
+        "The average of the queues' shares weighs a small queue like a large one; it is a different figure",
+        "",
+        "Joining messages repeats each ticket once per message, so both counts would grow",
+        "A metric's filter is part of its definition; a dashboard that repeats it can also forget it"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000,
+      "slide": 3
+    },
+    {
+      "id": "check-reconcile-q1",
+      "type": "single",
+      "prompt": "The desk's test compares resolved tickets by month: source side from stg_tickets where not is_test, mart side from fct_tickets. A cast in stg_tickets drops the time of day, so late tickets land in the wrong month.",
+      "options": [
+        "The tolerance is too wide",
+        "The error affects too few tickets to show",
+        "The test needs a full join",
+        "Both sides read stg_tickets, so they share the same wrong cast"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A test whose two sides share a step cannot see an error in that step. The source side must cast and filter the raw extract on its own.",
+      "misconceptions": [
+        "The count is exact; there is no tolerance in the test to hide anything",
+        "The test would fail on any mismatch in any month; a time-of-day error moves tickets between months",
+        "A full join would still show nothing: both sides have the same wrong month",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000,
+      "slide": 11
+    },
+    {
+      "id": "check-models-q1",
+      "type": "single",
+      "prompt": "\"Handling time is defined once in a repository. The staffing workbook, the quality notebook and the desk's chat assistant each ask a query service for it by name, and the service writes the SQL.\"",
+      "options": [
+        "A semantic layer",
+        "A dimensional model",
+        "A BI tool's internal model",
+        "Three copies of one definition"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "\"Defined once\" and \"each ask a query service for it by name\" decide it: one definition, outside the tools, served to all of them.",
+      "misconceptions": [
+        "",
+        "A dimensional model holds tables; it has no named metric a tool can ask for",
+        "A BI tool's model serves only that tool's users; here three different tools ask",
+        "The definition is in one place and served by name, not copied into each consumer"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000,
+      "slide": 21
+    },
+    {
+      "id": "check-access-q1",
+      "type": "single",
+      "prompt": "Messages have no queue dimension the Q3 filter can reach.",
+      "options": [
+        "Answer without the filter, since it cannot apply",
+        "Return an empty result",
+        "Refuse, and log the reason",
+        "Join messages to queues by the nearest matching column"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A rule that cannot be applied must stop the request. Refusing with a reason fails closed and leaves a trace.",
+      "misconceptions": [
+        "Answering without the filter shows every queue's rows: the layer fails open",
+        "Zero rows look like a real answer and hide that the request could not be checked",
+        "",
+        "Guessing a join path the model does not declare can fan out or leak; the layer joins only on entities"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000,
+      "slide": 31
+    },
+    {
+      "id": "check-rollup-q1",
+      "type": "single",
+      "prompt": "The rollup holds credits and distinct tickets by local day and queue.",
+      "options": [
+        "Distinct tickets with credits in March",
+        "Credits by month and queue",
+        "Credits by hour of the day",
+        "Credits by buyer segment"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Credits are a sum, month is coarser than day, and queue is in the rollup: all three conditions hold.",
+      "misconceptions": [
+        "Distinct tickets per day cannot be added into a month: a ticket active on several days counts several times",
+        "",
+        "The rollup has no hour; a finer grain than its own cannot be rebuilt from it",
+        "Buyer segment is not a dimension of the rollup, so the request needs the detail tables"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000,
+      "slide": 41
+    },
+    {
+      "id": "review-day2-q1",
+      "type": "single",
+      "prompt": "The queue Q3 lead and the desk manager ask for the same metric, by month, a minute apart.",
+      "options": [
+        "The second answer is a minute stale",
+        "The access rules stop working for every request",
+        "The manager is served the Q3 lead's filtered figures, or the reverse",
+        "The cache never answers a second request"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The role changes the answer, so it must be part of the key; so must the access rules and the compiled definitions.",
+      "misconceptions": [
+        "Freshness is about the data changing; here nothing changed between the two requests",
+        "The cache stores results, not rules; the rules still apply to a request that reaches the engine",
+        "",
+        "A cache with too few keys answers more often, not less"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000,
+      "slide": 3
+    },
+    {
+      "id": "check-export-q1",
+      "type": "single",
+      "prompt": "The desk exports its semantic model to an interchange document.",
+      "options": [
+        "Recompute the metric from the document alone and compare with the layer",
+        "Validate the file against the specification's schema",
+        "Check that the metric's name appears in the file",
+        "Open the file in a second tool and look for errors"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Only a recomputed figure that matches shows that the document carries the whole definition.",
+      "misconceptions": [
+        "",
+        "A file that validates can still hold an expression that gives another figure",
+        "The metric's name says nothing about whether its expression is complete",
+        "A tool that opens the file without errors can still compute a different figure"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000,
+      "slide": 11
+    },
+    {
+      "id": "check-dashboards-q1",
+      "type": "single",
+      "prompt": "The Q3 lead must never see another queue's tickets, on any page.",
+      "options": [
+        "In a where on every tile of the page",
+        "In the metric's filter",
+        "In a mart built for queue Q3",
+        "In the role's row filter in access.yml"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The role's filter applies to every request as that role, whatever the page says, and is pinned by tests.",
+      "misconceptions": [
+        "A tile's filter is copied or removed with the tile; it is not a control",
+        "The metric serves every role; a queue filter there would hide other queues from everyone",
+        "A separate model per queue multiplies definitions, the drift the layer exists to stop",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000,
+      "slide": 21
+    },
+    {
+      "id": "check-certified-q1",
+      "type": "single",
+      "prompt": "The tile's question has no agreed definition yet.",
+      "options": [
+        "Mark the whole page exploratory",
+        "Move the tile to an exploratory page with an owner and a review date",
+        "Delete the tile",
+        "Add the page to a list of exceptions in the lint step"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The certified page stays certified, the question stays visible, and its owner has a date to decide it by.",
+      "misconceptions": [
+        "CI passes, and the team loses its certified page for the sake of one tile",
+        "",
+        "Deleting a tile the team uses, without asking its owner, moves the question to a spreadsheet",
+        "An exception switches off the rule for the page; the next SQL tile passes too"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000,
+      "slide": 31
+    },
+    {
+      "id": "check-pr-q1",
+      "type": "single",
+      "prompt": "The expectation pinned 610 resolved tickets; the new rule gives 653.",
+      "options": [
+        "Delete the expectation, since the rule changed",
+        "Raise the expectation's tolerance until it passes",
+        "Update its reference SQL to the new rule and explain the change",
+        "Mark the expectation as skipped until next month"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The test keeps checking the metric, now against the new rule, and the reviewer sees why it changed.",
+      "misconceptions": [
+        "Deleting it leaves the new rule with no test at all",
+        "A wider tolerance hides the change and every later error of the same size",
+        "",
+        "A test switched off in CI is a deleted test that still looks present"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000,
+      "slide": 41
+    },
+    {
+      "id": "review-day3-q1",
+      "type": "single",
+      "prompt": "Each changes tickets_resolved to count spam closed by an agent.",
+      "options": [
+        "It edits the filter on each of the three pages that show the metric",
+        "It edits the metric and deletes the expectation that failed",
+        "It edits the metric, updates the tests, and the author merges once CI is green",
+        "It edits the metric once, updates the failing expectation, and lists every moved figure"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "One edit, tests kept honest, and the evidence on the page; then a reviewer who did not write it approves and merges.",
+      "misconceptions": [
+        "Editing every page repeats the definition: the next page would be missed",
+        "A deleted expectation leaves the new rule untested",
+        "The author merging their own change removes the second reader",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000,
+      "slide": 3
+    },
+    {
+      "id": "check-failures-q1",
+      "type": "single",
+      "prompt": "\"Goodwill credits in March\" came back 5,150.24 instead of 2,180.58. The SQL joins credits to messages before summing the amount.",
+      "options": [
+        "definition",
+        "fan-out",
+        "filter",
+        "time"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The join to a finer grain repeats each credit once per message: the Day 1 fan-out, written by a model.",
+      "misconceptions": [
+        "The amount summed is the right column; it is counted several times",
+        "",
+        "No rows were wrongly kept or dropped; every credit is real",
+        "The month is right; the same credits are counted, several times each"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000,
+      "slide": 11
+    },
+    {
+      "id": "check-context-q1",
+      "type": "single",
+      "prompt": "The desk labels queue public, contact_email restricted and personal, and the credit approver restricted.",
+      "options": [
+        "The name and description of the queue dimension",
+        "The name of the contact_email column, without its values",
+        "Ten sample rows of tickets with the e-mail removed",
+        "The credit approver field, since no person's name is in it"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Only names and descriptions of public fields are shown. Restricted and personal fields are withheld, and no row is ever sent.",
+      "misconceptions": [
+        "",
+        "A personal field's name tells a model it exists and invites requests for it; it is withheld",
+        "Rows never leave the computer, whatever their label",
+        "Restricted fields are withheld from the context, by the guideline's limit the desk adopted"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000,
+      "slide": 21
+    },
+    {
+      "id": "check-intervals-q1",
+      "type": "single",
+      "prompt": "19 of 20 test tickets were routed correctly.",
+      "options": [
+        "It routes 95% of tickets correctly",
+        "Its accuracy is about 99%",
+        "Its accuracy is likely between about 76% and 99%",
+        "Nothing at all: 20 tickets are too few"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The Wilson interval for 19 of 20 runs from 76.4% to 99.1%: that range is what the evidence supports.",
+      "misconceptions": [
+        "The observed rate is one point inside a wide range; it is not a guarantee",
+        "Nothing in 20 tickets shows a rate above 99%; that is the upper end of the range",
+        "",
+        "Twenty tickets give a wide range, but a range is still evidence"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000,
+      "slide": 32
+    },
+    {
+      "id": "check-routing-q1",
+      "type": "single",
+      "prompt": "Tolerance: 10% wrong. Evidence: 19 of 20 right, so up to 23.6% wrong at the interval's upper end. No confirmation card exists yet.",
+      "options": [
+        "Route: 5% wrong is inside the tolerance",
+        "Route with confirmation, starting today",
+        "Raise the tolerance to 25% and route",
+        "Do not route yet; gather more questions and build the card"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The upper bound is above the tolerance, and the only safeguard that would allow a supervised route does not exist yet.",
+      "misconceptions": [
+        "The observed 5% is inside 10%, but the upper bound is not: the evidence does not show it",
+        "Confirmation needs a card that shows the request; without it the route cannot start",
+        "The tolerance belongs to the owner, set before the evaluation; raising it to fit the result is the wrong order",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000,
+      "slide": 43
+    },
+    {
+      "id": "d1-bridge-step",
+      "type": "single",
+      "prompt": "The support desk builds a bridge from its own count of tickets resolved in March to the quality dashboard's count. One step changes both the clock that closes the month and the spam filter. What should the analyst do?",
+      "options": [
+        "Keep the step, since the bridge still lands on the other figure",
+        "Split it into two steps, one rule each",
+        "Drop the step and note the gap as unexplained",
+        "Average the two rules' effects"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Each step must change one rule so that each difference has one cause.",
+      "misconceptions": [
+        "A bridge that lands but changes two rules in one step cannot say which rule caused how much",
+        "",
+        "Leaves a known cause unexplained instead of measuring it",
+        "Effects of rules are measured by changing them one at a time, not estimated"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000
+    },
+    {
+      "id": "d1-choice-error",
+      "type": "single",
+      "prompt": "Which difference between two support dashboards is a choice of definition rather than an error?",
+      "options": [
+        "One closes the month in UTC, the other in local time",
+        "One counts each ticket once per message",
+        "One counts the test tickets that the developers created last month",
+        "One sums a text column without casting it"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Either clock is defensible, so the desk's owner must decide which one closes the month.",
+      "misconceptions": [
+        "",
+        "Counting a ticket per message is a join error, not a definition",
+        "Test tickets are no one's work; counting them is an error",
+        "A missing cast is a defect, not a definition someone chooses"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000
+    },
+    {
+      "id": "d1-grain-test",
+      "type": "single",
+      "prompt": "A model of goodwill credits is meant to have one row per credit. Which test catches a join that fans it out?",
+      "options": [
+        "not_null on the amount",
+        "A row count that must be above zero after every build",
+        "accepted_values on the queue column",
+        "unique and not_null on the credit's key"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A key that must be unique at the stated grain fails as soon as any credit appears twice.",
+      "misconceptions": [
+        "A repeated row still has an amount; not_null cannot see repeats",
+        "A fanned-out model has more rows, so the count still passes",
+        "Repeated rows have valid queues; this tests values, not grain",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000
+    },
+    {
+      "id": "d1-ratio-type",
+      "type": "single",
+      "prompt": "The desk wants the share of resolved tickets reopened within seven days, correct by queue, by week and by month. How should it be defined?",
+      "options": [
+        "A ratio: reopened over resolved",
+        "As the average of a per-ticket reopened flag",
+        "As a cumulative metric over seven days",
+        "As each queue's share, averaged over the queues"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A ratio metric divides the two sums at whatever grain is asked, so it is right by any dimension.",
+      "misconceptions": [
+        "",
+        "An average of a flag works only on one table and cannot reuse the two metrics' filters and dates",
+        "A running total answers how many so far, not a share",
+        "Averaging queue shares weighs a small queue like a large one"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000
+    },
+    {
+      "id": "d2-source-side",
+      "type": "single",
+      "prompt": "A reconciliation test for monthly credits reads its source side from the staging model of credits. What is the risk?",
+      "options": [
+        "The test runs too slowly to keep in CI on every pull request",
+        "Staging errors sit on both sides and cancel out",
+        "The test fails every month",
+        "The test needs a tolerance"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The source side must read the raw extract and apply its own casts and filters, or it tests the model against itself.",
+      "misconceptions": [
+        "Speed is not the problem; the test cannot see a class of errors",
+        "",
+        "Both sides share the same steps, so it tends to pass, not fail",
+        "Sums of the same decimals match to the cent; a tolerance hides errors"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000
+    },
+    {
+      "id": "d2-architecture",
+      "type": "single",
+      "prompt": "\"Handling time is a calculated field in the staffing workbook. The quality team copied the formula into its own workbook and changed the rounding.\" What kind of model holds this definition?",
+      "options": [
+        "A semantic layer",
+        "A dimensional model",
+        "A BI tool's internal model, one copy per workbook",
+        "An open interchange document"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The definition lives inside each tool's files and has already drifted: a BI tool's internal model.",
+      "misconceptions": [
+        "A semantic layer holds one definition outside every tool and serves it by name",
+        "A dimensional model holds tables at a grain, not a calculated field in a tool",
+        "",
+        "Nothing is exported; each tool keeps its own copy"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000
+    },
+    {
+      "id": "d2-entity",
+      "type": "single",
+      "prompt": "In the desk's semantic model, fct_credits has a column ticket_id and fct_tickets has one row per ticket. How should ticket_id be declared on fct_credits?",
+      "options": [
+        "As a primary entity named ticket",
+        "As a categorical dimension of credits",
+        "As a time dimension",
+        "As a foreign entity named ticket"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Foreign on the credits side and primary on the tickets side tell the engine the join is many-to-one.",
+      "misconceptions": [
+        "Primary means one row per value here; credits are not the tickets table",
+        "A dimension cannot be used to plan a join",
+        "A ticket identifier is not a time",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000
+    },
+    {
+      "id": "d2-fail-closed",
+      "type": "single",
+      "prompt": "The queue Q3 lead's role has a row filter on ticket__queue. She asks for messages by day, and messages have no path to a queue. What should the semantic layer do?",
+      "options": [
+        "Answer without the filter",
+        "Return an empty table",
+        "Refuse the request and log the reason",
+        "Apply the filter to the nearest column called queue"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A rule that cannot be applied must stop the request; refusing with a logged reason fails closed.",
+      "misconceptions": [
+        "Answering without the filter shows every queue: the layer fails open",
+        "An empty table looks like a real answer and hides that the rule could not apply",
+        "",
+        "Guessing a join the model does not declare can fan out or leak"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000
+    },
+    {
+      "id": "d2-rollup",
+      "type": "single",
+      "prompt": "A rollup holds credits by local day and queue. Which request may it answer?",
+      "options": [
+        "Credits by month and queue",
+        "Distinct tickets with a credit in March",
+        "Credits by hour",
+        "Credits by buyer segment"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Credits are a sum, month is coarser than day, and queue is in the rollup.",
+      "misconceptions": [
+        "",
+        "Distinct counts by day cannot be added into a month",
+        "The rollup has no hour; a finer grain cannot be rebuilt from it",
+        "Buyer segment is not in the rollup, so the request needs the detail tables"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000
+    },
+    {
+      "id": "d3-export",
+      "type": "single",
+      "prompt": "The desk exports its semantic model to an open interchange document. A month-to-date metric appears with the same expression as the daily metric it is built on. What would a tool reading only the document show?",
+      "options": [
+        "The month-to-date figure, correctly",
+        "An error, since the metric is incomplete",
+        "The daily figure under the month-to-date name",
+        "Nothing, since cumulative metrics are not exported"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "With only the daily expression, a tool computes the daily sum and labels it month to date: right name, wrong figure.",
+      "misconceptions": [
+        "The window is not in the expression, so the tool cannot compute it",
+        "The expression is valid; nothing tells the tool it is incomplete",
+        "",
+        "The metric is exported; only its window is missing"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000
+    },
+    {
+      "id": "d3-certified",
+      "type": "single",
+      "prompt": "A certified desk page has a new tile with its own SQL, and CI now fails. The question has no agreed definition yet. What is the right fix?",
+      "options": [
+        "Mark the whole page as exploratory so CI passes again",
+        "Add the page to a list of exceptions",
+        "Delete the tile",
+        "Move the tile to an exploratory page, owned and dated"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The certified page stays certified and the open question stays visible, with an owner and a date.",
+      "misconceptions": [
+        "CI passes, and the team loses its certified page",
+        "An exception switches the rule off for the next SQL tile too",
+        "The question moves to a spreadsheet, and its owner was not asked",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000
+    },
+    {
+      "id": "d3-role-filter",
+      "type": "single",
+      "prompt": "Where should the restriction \"queue Q3 only\" for the Q3 lead live?",
+      "options": [
+        "In the role's row filter",
+        "In a where on every tile of her pages",
+        "In the metric's filter",
+        "In a mart built only for queue Q3"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The role's filter applies to every request as that role, on any page, and is pinned by tests.",
+      "misconceptions": [
+        "",
+        "A tile's filter is copied or removed with the tile; it is not a control",
+        "The metric serves every role; a queue filter there hides other queues from everyone",
+        "A mart per queue multiplies definitions, the drift the layer exists to stop"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000
+    },
+    {
+      "id": "d3-test-after-change",
+      "type": "single",
+      "prompt": "After an approved change to tickets_resolved, an expectation that pinned the old March figure fails. What belongs in the pull request?",
+      "options": [
+        "Delete the expectation",
+        "Widen the expectation's tolerance until the new figure passes",
+        "Update its reference SQL to the new rule, with a reason",
+        "Skip it until next month"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The test keeps checking the metric against the new rule, and the reviewer sees why it changed.",
+      "misconceptions": [
+        "Deleting it leaves the new rule untested",
+        "A wider tolerance hides this change and every later error of its size",
+        "",
+        "A skipped test is a deleted test that still looks present"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000
+    },
+    {
+      "id": "d3-merge",
+      "type": "single",
+      "prompt": "Who should merge a pull request that changes the definition of a certified metric?",
+      "options": [
+        "The author, once CI is green",
+        "Anyone with write access",
+        "The author, after asking the owner by message",
+        "A reviewer who did not write it, after reading the evidence"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Segregation of duties: the author never merges their own change to a definition.",
+      "misconceptions": [
+        "CI checks the tests, not whether the change is what the owner asked for",
+        "Write access is not review",
+        "A message is not a recorded review of the diff",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000
+    },
+    {
+      "id": "d4-plausible",
+      "type": "single",
+      "prompt": "Which wrong answer from a query tool is most likely to do harm?",
+      "options": [
+        "A query that does not run",
+        "A figure 7% too high because spam was counted",
+        "A figure nearly three times too high from a fan-out",
+        "A refusal because a field is personal"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A figure close to the right one is believed and goes into reports.",
+      "misconceptions": [
+        "An error stops the reader; nobody reports it as a figure",
+        "",
+        "A figure that far off is usually questioned before it is used",
+        "A refusal is the intended behaviour, not a wrong answer"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000
+    },
+    {
+      "id": "d4-context",
+      "type": "single",
+      "prompt": "Which item may go into the context the desk sends to a hosted model?",
+      "options": [
+        "The name and description of the public queue dimension",
+        "Ten sample rows with the e-mail removed",
+        "The name of the contact_email column, without values",
+        "Last month's results, so the model can check its own answers"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Only names and descriptions of public fields are shown; no row or result is ever sent.",
+      "misconceptions": [
+        "",
+        "Rows never leave the computer, whatever columns are removed",
+        "A personal field's name is withheld too; it invites requests for it",
+        "Results are data; they stay on the computer"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000
+    },
+    {
+      "id": "d4-leakage",
+      "type": "single",
+      "prompt": "A worked example in the context asks \"How many tickets were resolved in March?\" and a test question asks \"Tickets resolved in March?\". What does this do to the evaluation?",
+      "options": [
+        "Nothing, since the wording differs",
+        "It inflates the measured accuracy",
+        "It lowers the measured accuracy",
+        "It makes the run fail"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "An example that repeats a test question gives the model its answer, so the score overstates it.",
+      "misconceptions": [
+        "The request is the same; the model is shown the answer",
+        "",
+        "Seeing the answer helps the model on that question; it does not hurt",
+        "The run completes; the leak is silent, which is why a check is needed"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000
+    },
+    {
+      "id": "d4-interval",
+      "type": "single",
+      "prompt": "The desk's routing model got 19 of 20 test tickets right. What does the evidence support?",
+      "options": [
+        "An accuracy of 95%",
+        "An accuracy of about 99%",
+        "Nothing at all: twenty tickets are too few to say anything",
+        "An accuracy likely between about 76% and 99%"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The 95% Wilson interval for 19 of 20 runs from 76.4% to 99.1%.",
+      "misconceptions": [
+        "One observed rate inside a wide range is not a guarantee",
+        "That is the upper end of the range, not a finding",
+        "A wide range is still evidence",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000
+    },
+    {
+      "id": "d4-paired",
+      "type": "single",
+      "prompt": "Two routing systems are run on the same 40 tickets: A gets 28 right, B 31. Which tickets decide whether B is better?",
+      "options": [
+        "All 40",
+        "The tickets exactly one of the two got right",
+        "The tickets both got wrong",
+        "The 31 that B got right"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Only the disagreements, 3 for A and 6 for B, tell the two systems apart.",
+      "misconceptions": [
+        "Tickets both get right, or both get wrong, say nothing about the difference",
+        "",
+        "These show what neither can do, not which is better",
+        "Some of those A also got right; they do not separate the two"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000
+    },
+    {
+      "id": "d4-route",
+      "type": "single",
+      "prompt": "Tolerance: 10% wrong. Evidence: 19 of 20 right, so the wrong-answer rate may be as high as 23.6%. No confirmation card exists yet. How should the question type be routed?",
+      "options": [
+        "Route: 5% observed is inside 10%",
+        "Raise the tolerance to 25% and route",
+        "Do not route yet: more questions, then the card",
+        "Route with confirmation from today"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The upper bound is above the tolerance and the safeguard for a supervised route is not built.",
+      "misconceptions": [
+        "The decision must hold at the upper bound, not the observed rate",
+        "The tolerance belongs to the owner and is set before the evaluation",
+        "",
+        "Confirmation needs the card that shows the request; it does not exist"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000
+    },
+    {
+      "id": "d4-sample-size",
+      "type": "single",
+      "prompt": "With every answer correct, about how many questions of a type are needed before the 95% Wilson interval keeps the wrong-answer rate under 10%?",
+      "options": [
+        "10",
+        "20",
+        "35",
+        "100"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "From labs/_tools/wilson_figures.py: 35 questions, all correct.",
+      "misconceptions": [
+        "Ten of ten still allows a wrong-answer rate far above 10%",
+        "Twenty of twenty still allows about 16%",
+        "",
+        "Far more than needed when every answer is correct"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000
+    },
+    {
+      "id": "d4-duties",
+      "type": "single",
+      "prompt": "Who should set the tolerance for wrong figures on finance questions?",
+      "options": [
+        "The finance lead, who owns the figures",
+        "The engineer who runs the evaluation and writes the report",
+        "The model's vendor",
+        "Whoever writes the memo"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The owner of the figures sets the tolerance; the person who measures proposes routes.",
+      "misconceptions": [
+        "",
+        "The person who measures must not set the bar they are measured against",
+        "The vendor does not answer for the organisation's figures",
+        "Writing the memo is not owning the figures"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000
+    },
+    {
+      "id": "d1-tf-layers",
+      "type": "tf",
+      "prompt": "Removing test tickets once, in the mart every metric reads, is safer than removing them in each dashboard.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A rule applied once where every consumer reads cannot be forgotten by the next consumer.",
+      "misconceptions": [
+        "",
+        "Treats repeating a filter in every dashboard as equally safe"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000
+    },
+    {
+      "id": "d1-tf-spine",
+      "type": "tf",
+      "prompt": "A metric joined to a time spine shows 0 on days without rows, with nothing more to do.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The spine gives every day a row; the empty days still need a value, and the compiled artifact must be checked for it.",
+      "misconceptions": [
+        "Assumes the spine alone fills empty days with zero",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000
+    },
+    {
+      "id": "d2-tf-cache",
+      "type": "tf",
+      "prompt": "A cache keyed only on the request can serve one role's filtered answer to another role.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The role changes the answer, so it must be part of the cache key.",
+      "misconceptions": [
+        "",
+        "Assumes the request alone determines the answer"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000
+    },
+    {
+      "id": "d2-tf-labels",
+      "type": "tf",
+      "prompt": "The marketplace's labels public, restricted and personal are the levels of the national Data Classification Policy.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The policy's levels are Top Secret, Secret, Restricted and Public; the marketplace's register is its own rule, borrowing two of those names.",
+      "misconceptions": [
+        "Takes the case organisation's own register for the national text",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000
+    },
+    {
+      "id": "d3-tf-conformant",
+      "type": "tf",
+      "prompt": "A document dbt exports in an earlier version of the interchange format conforms to the specification's current draft.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "An earlier version has another shape; a reader written for the current draft must translate it.",
+      "misconceptions": [
+        "Treats any export in the format as conformant to its latest draft",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000
+    },
+    {
+      "id": "d4-tf-standin",
+      "type": "tf",
+      "prompt": "An accuracy measured with the course's scripted stand-in says nothing about how well a language model answers.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The stand-in's error rates were set by the course; it rehearses the method only.",
+      "misconceptions": [
+        "",
+        "Reads a scripted stand-in's figures as a measurement of a model"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796755678000,
+      "updatedAt": 1796755678000
+    }
+  ]
+}

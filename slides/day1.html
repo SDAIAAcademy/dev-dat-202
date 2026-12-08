@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="deck" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 1 · One definition of net revenue · Analytics Engineering and Semantic Layers</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="day1.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<div class="deck" data-course="Analytics Engineering and Semantic Layers" data-track="ai-engineering" data-day="Day 1">
+<section class="slide title" id="title" data-auto="title" data-minutes="1" data-label="Welcome" data-n="1">
+  <div class="kicker">SDAIA Academy · Analytics Engineering and Semantic Layers</div>
+  <h1>One definition of net revenue</h1>
+  <p class="lead mt">Day 1: Three dashboards disagree; reconcile them, then define each metric once as code with its grain and its calendar</p>
+  <div class="meta"><span class="track">AI Engineering Track</span><span>4 teaching days + capstone day</span><span>4 sessions · 4 labs</span><span>DEV-DAT-202</span></div>
+  <aside class="notes"><p>Welcome the room and introduce yourself. Ask: who has been asked why two reports show different figures for the same month, and how long did the answer take? Keep two or three answers on the board; Session 1 starts from them.</p><p>Rhythm of each day: four one-hour sessions, about 25 minutes of ideas and a lab of 35 minutes (30 and 30 in the last session). Breaks are yours to call (press B).</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-auto="agenda" data-minutes="1" data-label="Agenda" data-n="2">
+  <div class="kicker">Today</div>
+  <h2>One definition of net revenue</h2>
+  <div class="agenda"><div class="item"><div><b>Session 1 · Three dashboards, three numbers</b><small>Why three queries give three figures: rules of time, status, discounts, refunds and joins</small></div></div><div class="item"><div><b>Session 2 · Layered models reviewed through continuous integration</b><small>Staging, intermediate and mart layers, each with one job, a stated grain and tests, run by CI on every change</small></div></div><div class="item"><div><b>Session 3 · Simple, ratio, cumulative and derived metrics</b><small>Metrics declared once in YAML: aggregations, filters, ratios, derived arithmetic and year to date</small></div></div><div class="item"><div><b>Session 4 · Grain, time spines and fan-out traps</b><small>Joins that multiply rows, models at the grain of the fact, and a calendar so empty days show zero</small></div></div></div>
+  <aside class="notes"><p>Today: one definition of net revenue, written once, as code, with its grain and its calendar. Day 2 tests it and puts a semantic model with access rules on top; Day 3 makes the semantic layer the contract for dashboards; Day 4 measures natural-language querying against it.</p></aside>
+</section>
+
+<section class="slide" id="setup-check" data-minutes="3" data-n="3">
+  <div class="kicker">Before the first lab</div>
+  <h2>One environment for every lab, and one command that proves it works</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li><b>uv</b> installs Python and the pinned tools: dbt with DuckDB, MetricFlow</li>
+      <li><b>git</b> keeps each lab folder's history; Day 3 merges a pull request</li>
+      <li><b>An editor</b> with a terminal beside it</li>
+      <li>A network connection for the first install only</li>
+    </ul>
+    <pre class="code" data-file="terminal"><code class="language-bash"><span class="hljs-built_in">cd</span> dev-dat-202/labs
+uv <span class="hljs-built_in">sync</span>                  <span class="hljs-comment"># once: the pinned tools</span>
+<span class="hljs-comment"># activate labs/.venv (labs/README.md)</span>
+<span class="hljs-built_in">cd</span> ..
+python labs/kit/lab.py list</code></pre>
+  </div>
+  <div class="callout tip mt"><b>Proof.</b> <code>lab.py list</code> prints sixteen labs. Each lab starts in its own folder from a reference, so a lab you miss never blocks the next one.</div>
+  <aside class="notes"><p>Do this before Session 1 ends, not during Lab 1.1. The kit writes lab folders into <code>dd202-labs</code> beside the course folder; set <code>DD202_WS</code> to put them elsewhere.</p><p>Common failures: uv not on the path after install (open a new terminal); a proxy blocks the first download (set the proxy variables or install on another network before Day 1); on Windows, long paths (run <code>git config core.longpaths true</code> inside the course folder, never globally); Windows PowerShell refusing to run <code>Activate.ps1</code> because scripts are disabled (run <code>Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass</code> in that terminal, then activate again; <code>labs/README.md</code> has the lines).</p></aside>
+</section>
+
+<!-- Session 1 -->
+
+<section class="slide section" id="s1" data-auto="section" data-session="1" data-minutes="1" data-n="4">
+  <div class="kicker">Session 1</div>
+  <h1>Three dashboards, three numbers</h1>
+  <ul class="bullets outcomes"><li>Trace a dashboard figure back to the rules of the query behind it</li><li>Build a bridge that changes one rule per step between two figures</li><li>Separate the differences that are choices of definition from the ones that are errors</li></ul>
+  <div class="sess-no">01</div>
+</section>
+
+<section class="slide" id="three-figures" data-lo="LO2" data-minutes="3" data-n="5" data-session="1">
+  <div class="kicker">The case</div>
+  <h2>Three dashboards report three figures for the same month's net revenue</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>An online marketplace: independent sellers list books, stationery, toys and hobby supplies</li>
+      <li><b>Finance</b>, the <b>books category team</b> and <b>operations</b> each have a dashboard called net revenue</li>
+      <li>Each was written by a different person, in SQL, at a different time</li>
+      <li>The monthly review spends its first half hour arguing about which one is right</li>
+    </ul>
+    <div class="card c-teal"><h4>What the course builds</h4><p class="small mb0">One definition per metric, written once as code, tested against the source, served by a semantic layer to every dashboard and to a natural-language query tool, and changed only through review.</p></div>
+  </div>
+  <aside class="notes"><p>Everything in the case is synthetic: the marketplace has no name, its data is generated from a seed, and every person is a role (the finance lead, the operations lead). Say so once.</p><p>Do not give the three figures: Lab 1.1 starts by running the three queries.</p></aside>
+</section>
+
+<section class="slide" id="where-figures-diverge" data-lo="LO2" data-minutes="3" data-n="6" data-session="1">
+  <div class="kicker">Where figures part ways</div>
+  <h2>Two queries over the same rows differ in four kinds of rule</h2>
+  <div class="cols cols-2">
+    <div class="card c-navy"><h4>Which rows count</h4><p class="small mb0">Test records, cancelled or spam records, records of another status.</p></div>
+    <div class="card c-cyan"><h4>Which amount</h4><p class="small mb0">Lines or payments; before or after discounts; refunds deducted or not.</p></div>
+    <div class="card c-purple"><h4>Which clock</h4><p class="small mb0">UTC or local time; the date of the order, the payment or the refund.</p></div>
+    <div class="card c-coral"><h4>Which joins</h4><p class="small mb0">A join to a table with several rows per key repeats every amount.</p></div>
+  </div>
+  <aside class="notes"><p>Ask the room which of the four they have met. Most will name joins and time zones. The four kinds are the checklist for Lab 1.1's second step.</p></aside>
+</section>
+
+<section class="slide" id="desk-bridge" data-lo="LO2" data-minutes="3" data-n="7" data-session="1">
+  <div class="kicker">A parallel example: the buyer support desk</div>
+  <h2>A bridge changes one rule per step, so each step has one cause</h2>
+  <table class="t small">
+    <tr><th>Step</th><th>Rule changed</th><th>Tickets</th></tr>
+    <tr><td>D0</td><td>Support desk: real tickets, local month</td><td>610</td></tr>
+    <tr><td>D1</td><td>Keep spam</td><td>653</td></tr>
+    <tr><td>D2</td><td>Month by UTC: the quality dashboard</td><td>654</td></tr>
+    <tr><td>D3</td><td>Keep test tickets</td><td>696</td></tr>
+    <tr><td>D4</td><td>Count rows after joining messages: the staffing dashboard</td><td>1,728</td></tr>
+  </table>
+  <p class="small mt">Tickets resolved in March 2026. Synthetic; from <code>labs/_tools/slide_examples.py bridge</code>.</p>
+  <aside class="notes"><p>The marketplace's support desk counts tickets resolved in March three ways. Walk the table from the top: each row is the one above with one rule changed. The last step is the largest by far and nobody would choose it.</p><p>The lab bridges net revenue, with other rules and other figures; this table is only the shape.</p></aside>
+</section>
+
+<section class="slide" id="bridge-steps" data-lo="LO2" data-minutes="2" data-n="8" data-session="1">
+  <div class="kicker">Step by step</div>
+  <h2>Build a bridge from one figure to the other</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>1 · List</b>every rule on which the two queries differ</div>
+    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · Order</b>start from one figure; change one rule per step</div>
+    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · Land</b>the last step must equal the other figure exactly</div>
+  </div>
+  <div class="callout tip mt frag"><b>Takeaway.</b> If the last step misses, a step changed two rules or none. Go back to where the gap opens.</div>
+  <aside class="notes"><p>Press once per step. The rule that the bridge must land exactly is what makes it evidence rather than a story.</p></aside>
+</section>
+
+<section class="slide" id="choice-or-error" data-lo="LO2" data-minutes="3" data-n="9" data-session="1">
+  <div class="kicker">Sorting the steps</div>
+  <h2>Some differences are choices someone must make; others are plain errors</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>Choices of definition</h4><p class="small mb0">Which clock closes the month; whether spam counts as work done. Both answers are defensible, so a named owner decides and writes it down.</p></div>
+    <div class="card c-coral"><h4>Errors</h4><p class="small mb0">Counting test tickets; counting a ticket once per message. Nobody would choose them, so they are fixed, not decided.</p></div>
+  </div>
+  <div class="callout warn mt"><b>What goes wrong.</b> Calling a whole dashboard wrong. The staffing team may need messages, not tickets: that is another metric, with another name.</div>
+  <aside class="notes"><p>Ask the room for one choice and one error from their own work. The distinction drives the bridge note in Lab 1.1: two lists, for two different conversations.</p></aside>
+</section>
+
+<section class="slide" id="who-decides" data-lo="LO2" data-minutes="2" data-n="10" data-session="1">
+  <div class="kicker">Ownership</div>
+  <h2>The analyst shows the choices; the metric's owner makes them</h2>
+  <ul class="bullets">
+    <li>Each metric has one <b>owner</b> by role: finance metrics, the finance lead; operations metrics, the operations lead</li>
+    <li>The analyst who built the bridge presents the choices and does not decide them</li>
+    <li>The decision is written next to the metric, where a reviewer can check it</li>
+  </ul>
+  <aside class="notes"><p>This is segregation of duties at its smallest: the person who computes a figure is not the person who decides what it means. It comes back on Day 3, when a change to a metric needs a reviewer who did not write it.</p></aside>
+</section>
+
+<section class="slide" id="check-bridge" data-lo="LO2" data-minutes="3" data-n="11" data-session="1">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which step of the support desk's bridge is a choice of definition?</h2>
+  <div class="quiz" data-type="single" data-lo="LO2" data-id="check-bridge-q1">
+    <p class="lead">The bridge runs from the support desk's 610 tickets to the staffing dashboard's 1,728.</p>
+    <div class="opts">
+      <div class="opt" data-why="Test tickets are not work for any reader; nobody would choose to count them" data-k="A">Keep test tickets</div>
+      <div class="opt" data-why="A ticket counted once per message is a join error, not a definition" data-k="B">Count rows after joining messages</div>
+      <div class="opt" data-ok data-k="C">Close the month by UTC or by local time</div>
+      <div class="opt" data-why="A step that changes two rules cannot be sorted at all; it has to be split first" data-k="D">Keep spam and test tickets in one step</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Either clock is defensible, so the desk's owner must decide which one closes the month. The other options are errors, or a step that cannot be read.</div>
+  </div>
+  <aside class="notes"><p>Answer: the clock. If the room hesitates on spam, agree that spam could be argued too; it was not offered here.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-1-1" data-auto="lab" data-lab="1.1" data-label="Lab 1.1" data-n="12" data-session="1">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 1.1 · 35 min</div><h2>Reconcile three definitions of net revenue (AI-off)</h2><p class="lead small">With the assistant off, bridge the finance figure for March 2026 to the category and operations figures one rule at a time, and write which differences are decisions and which are errors</p><a class="nb" href="../labs/D1_1_reconcile.html">D1_1_reconcile.html</a></div><ul class="checklist"><li>Start the lab and run the three old queries <span class="min">5 min</span></li><li>List every rule on which the queries differ <span class="min">7 min</span></li><li>Build the bridge, one rule per step <span class="min">13 min</span></li><li>Write the bridge note: choices and errors <span class="min">6 min</span></li><li>Run the check and commit <span class="min">4 min</span></li><li class="stretch">✱ Stretch: Name the one rule you would ask the finance lead to decide first, and say why</li></ul></div>
+  <aside class="notes"><p>AI-off for the whole lab, and it is graded: assistants closed, the bridge is the evidence that each participant reads SQL rules unaided. Walk the room during the listing step; the common slip is changing two rules in one step.</p><p>Do not say which step is largest or which rules are choices before the debrief at the start of Session 2.</p></aside>
+</section>
+
+<!-- Session 2 -->
+
+<section data-label="Session 2 · Layered models" class="slide section" id="s2" data-auto="section" data-session="2" data-minutes="1" data-n="13">
+  <div class="kicker">Session 2</div>
+  <h1>Layered models reviewed through continuous integration</h1>
+  <ul class="bullets outcomes"><li>Split a transformation into staging, intermediate and mart layers with one job each</li><li>State the grain of each mart and prove it with unique and not-null tests</li><li>Run the repository's continuous integration on your computer and read a failing step</li></ul>
+  <div class="sess-no">02</div>
+</section>
+
+<section data-label="Session 2 · Layered models" class="slide" id="debrief-1-1" data-lo="LO2" data-minutes="3" data-n="14" data-session="2">
+  <div class="kicker">Lab 1.1 debrief</div>
+  <h2>The finance lead decided the choices; the errors were simply removed</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>Decided</h4><p class="small mb0">Months close in local time. Refunds count when they are paid. Both discounts, the seller's and the marketplace voucher, are deducted. Sales (lines) and cash (payments) are two metrics with two names.</p></div>
+    <div class="card c-coral"><h4>Removed</h4><p class="small mb0">Test orders. Cancelled orders in sales. Payments joined to order lines.</p></div>
+  </div>
+  <aside class="notes"><p>Ask two participants to read their largest step and whether they filed it as a choice or an error. On the category side, refunds and cancelled orders were the two large steps; on the operations side, the join to lines was by far the largest.</p><p>These decisions are the input of Lab 1.3. Write them on the board and leave them there.</p></aside>
+</section>
+
+<section data-label="Session 2 · Layered models" class="slide" id="three-layers" data-lo="LO2" data-minutes="3" data-n="15" data-session="2">
+  <div class="kicker">Layers</div>
+  <h2>Each layer has one job, so each mistake has one place to be fixed</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>Staging</b>one model per source table: types, names, local dates</div>
+    <div class="arrow">→</div><div class="step c-cyan"><b>Intermediate</b>joins and enrichment, many-to-one only</div>
+    <div class="arrow">→</div><div class="step c-purple"><b>Marts</b>one row per business event, at a stated grain</div>
+  </div>
+  <p class="lead mt">Dashboards and metrics read the marts, never the raw extracts.</p>
+  <aside class="notes"><p>A short recap for those who took DEV-DAT-201: the same layers as the dimensional models there. What is new today is that metrics sit on top of the marts as code, not inside each dashboard.</p></aside>
+</section>
+
+<section data-label="Session 2 · Layered models" class="slide" id="types-once" data-lo="LO2" data-minutes="3" data-n="16" data-session="2">
+  <div class="kicker">Staging</div>
+  <h2>Fix types and dates once, at the edge</h2>
+  <pre class="code" data-file="models/staging/stg_orders.sql"><code class="language-sql"><span class="hljs-keyword">select</span>
+  order_id,
+  <span class="hljs-built_in">cast</span>(placed_at <span class="hljs-keyword">as</span> <span class="hljs-type">timestamp</span>)                                 <span class="hljs-keyword">as</span> placed_at_utc,
+  <span class="hljs-built_in">cast</span>(<span class="hljs-built_in">cast</span>(placed_at <span class="hljs-keyword">as</span> <span class="hljs-type">timestamp</span>) <span class="hljs-operator">+</span> <span class="hljs-type">interval</span> <span class="hljs-number">3</span> <span class="hljs-keyword">hour</span> <span class="hljs-keyword">as</span> <span class="hljs-type">date</span>) <span class="hljs-keyword">as</span> order_date,
+  status,
+  is_test <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;1&#x27;</span>                                                <span class="hljs-keyword">as</span> is_test
+<span class="hljs-keyword">from</span> {{ source(<span class="hljs-string">&#x27;raw&#x27;</span>, <span class="hljs-string">&#x27;orders&#x27;</span>) }}</code></pre>
+  <div class="callout warn mt"><b>What goes wrong.</b> The extracts are text. Compared as text, <code>'10' &lt; '9'</code>, and a sum of text fails or, worse, casts differently in each dashboard.</div>
+  <aside class="notes"><p>This model is given in the lab's starting folder; participants write the other staging models in the same style. Point at the local date: it is computed once, here, and every later model uses it.</p></aside>
+</section>
+
+<section data-label="Session 2 · Layered models" class="slide" id="grain-tested" data-lo="LO2" data-minutes="3" data-n="17" data-session="2">
+  <div class="kicker">Grain</div>
+  <h2>State what one row is, then prove it with two tests</h2>
+  <pre class="code" data-file="models/marts/support.yml"><code class="language-yaml"><span class="hljs-attr">models:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">fct_tickets</span>
+    <span class="hljs-attr">description:</span> <span class="hljs-string">&quot;Grain: one row per ticket of a real buyer. Spam stays, flagged.&quot;</span>
+    <span class="hljs-attr">columns:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">ticket_id</span>
+        <span class="hljs-attr">data_tests:</span> [<span class="hljs-string">unique</span>, <span class="hljs-string">not_null</span>]</code></pre>
+  <p class="lead mt">If <code>ticket_id</code> is unique and never null, the model is at ticket grain, whatever its SQL says.</p>
+  <aside class="notes"><p>The support desk again, not the marketplace's marts: participants write those in the lab. Ask: where would a duplicate key come from? Answer: a join that is not many-to-one, which is the next slide.</p></aside>
+</section>
+
+<section data-label="Session 2 · Layered models" class="slide" id="many-to-one" data-lo="LO2" data-minutes="3" data-n="18" data-session="2">
+  <div class="kicker">Intermediate</div>
+  <h2>Every join in the intermediate layer must be many-to-one</h2>
+  <ul class="bullets">
+    <li>Each line has one order, one item and one seller: joining them keeps one row per line</li>
+    <li>Prove it: the joined model has exactly as many rows as the lines it started from</li>
+    <li>A join to payments or messages is one-to-many: it belongs in no enrichment model</li>
+  </ul>
+  <div class="callout tip mt"><b>Quick test.</b> <code>select count(*)</code> on the model and on its first input. Equal or wrong.</div>
+  <aside class="notes"><p>The row count check is one line in the lab. Common failure in the lab: joining items on the line's seller instead of the item, which duplicates rows for sellers with many items.</p></aside>
+</section>
+
+<section data-label="Session 2 · Layered models" class="slide" id="ci-same-file" data-lo="LO2" data-minutes="3" data-n="19" data-session="2">
+  <div class="kicker">Continuous integration</div>
+  <h2>The same workflow file runs on your computer and on every pull request</h2>
+  <div class="cols cols-2">
+    <pre class="code" data-file=".github/workflows/ci.yml"><code class="language-yaml"><span class="hljs-attr">steps:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">run:</span> <span class="hljs-string">python</span> <span class="hljs-string">tools/gen_data.py</span> <span class="hljs-string">data/raw</span> <span class="hljs-string">--if-missing</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">run:</span> <span class="hljs-string">dbt</span> <span class="hljs-string">build</span></code></pre>
+    <ul class="bullets">
+      <li><code>tools/ci_local.py</code> runs each <code>run:</code> line in order and stops at the first failure</li>
+      <li>It writes <code>ci-logs/latest.log</code>; read a failure from the bottom</li>
+      <li>A hosted service runs the same file when a pull request opens</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Show one failing run if time allows: break a test on purpose (a unique test on a non-unique column), run <code>ci_local.py</code>, read the log from the bottom, undo the break.</p></aside>
+</section>
+
+<section data-label="Session 2 · Layered models" class="slide" id="review-gate" data-lo="LO2" data-minutes="3" data-n="20" data-session="2">
+  <div class="kicker">Review</div>
+  <h2>A change reaches the main branch only after CI passes and someone else reads it</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>Branch</b>the author's change</div>
+    <div class="arrow">→</div><div class="step c-cyan"><b>CI</b>build and tests pass</div>
+    <div class="arrow">→</div><div class="step c-purple"><b>Review</b>a second person reads the diff</div>
+    <div class="arrow">→</div><div class="step c-amber"><b>Merge</b>by the reviewer, never by the author</div>
+  </div>
+  <aside class="notes"><p>Today the labs commit on a branch; Day 3 completes the loop with a reviewer who merges. In the labs the reviewer is a second git identity; in an organisation it is a second person.</p></aside>
+</section>
+
+<section data-label="Session 2 · Layered models" class="slide" id="check-layers" data-lo="LO2" data-minutes="3" data-n="21" data-session="2">
+  <div class="kicker">Checkpoint</div>
+  <h2>Where should the support desk remove test tickets?</h2>
+  <div class="quiz" data-type="single" data-lo="LO2" data-id="check-layers-q1">
+    <p class="lead">Three dashboards and two metrics read the desk's tickets.</p>
+    <div class="opts">
+      <div class="opt" data-ok data-k="A">Once, in the mart every metric reads</div>
+      <div class="opt" data-why="Each dashboard would repeat the filter, and the next dashboard would forget it" data-k="B">In each dashboard's query</div>
+      <div class="opt" data-why="Staging keeps every source row so tests can compare with the source; removing rows there hides them from those tests" data-k="C">In the staging model, before any test sees them</div>
+      <div class="opt" data-why="A filter on every metric repeats the rule and lets a new metric miss it" data-k="D">In the filter of every metric</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A rule applied once, in the layer every consumer reads, cannot be forgotten by the next consumer.</div>
+  </div>
+  <aside class="notes"><p>Answer: once, in the mart. Ask why staging is not the place: tests that reconcile to the source compare with all its rows (Day 2).</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-1-2" data-auto="lab" data-lab="1.2" data-label="Lab 1.2" data-n="22" data-session="2">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 1.2 · 35 min</div><h2>Metrics as code with reconciliation tests (part 1 of 4)</h2><p class="lead small">Write the staging, intermediate and mart models of the marketplace, test the grain of each mart, and run the repository's CI locally</p><a class="nb" href="../labs/D1_2_layers.html">D1_2_layers.html</a></div><ul class="checklist"><li>Start the lab and build the starting project <span class="min">4 min</span></li><li>Write stg_order_lines and stg_refunds <span class="min">7 min</span></li><li>Join lines to orders, items and sellers in the intermediate model <span class="min">7 min</span></li><li>Write the three marts and test their keys <span class="min">10 min</span></li><li>Run the local CI, read it, commit <span class="min">7 min</span></li><li class="stretch">✱ Stretch: Add a relationships test from stg_refunds.line_id to stg_order_lines and run it</li></ul></div>
+  <aside class="notes"><p>AI-tutor: an assistant may explain a dbt error or a DuckDB function; participants write the models. Everyone starts from the same folder, so nobody depends on Lab 1.1.</p><p>Watch for missing casts and for joins that change the row count. A participant whose CI fails should read <code>ci-logs/latest.log</code> from the bottom before asking.</p></aside>
+</section>
+
+<!-- Session 3 -->
+
+<section data-label="Session 3 · Metric types" class="slide section" id="s3" data-auto="section" data-session="3" data-minutes="1" data-n="23">
+  <div class="kicker">Session 3</div>
+  <h1>Simple, ratio, cumulative and derived metrics</h1>
+  <ul class="bullets outcomes"><li>Define a simple metric with its aggregation, expression and filter</li><li>Build ratio, derived and cumulative metrics from simple ones</li><li>Record each metric's decisions in a note a reviewer can check</li></ul>
+  <div class="sess-no">03</div>
+</section>
+
+<section data-label="Session 3 · Metric types" class="slide" id="define-once" data-lo="LO2" data-minutes="3" data-n="24" data-session="3">
+  <div class="kicker">Metrics as code</div>
+  <h2>A metric defined once is a name every consumer can ask for</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>The definition lives in YAML beside the models, in version control</li>
+      <li>A dashboard, a notebook or a query tool asks for <code>tickets_resolved</code> by name</li>
+      <li>MetricFlow, the open-source engine of dbt's semantic layer, writes the SQL with the right joins</li>
+    </ul>
+    <div class="card c-teal"><h4>What changes</h4><p class="small mb0">A change to the definition is one reviewed edit, and every consumer moves with it.</p></div>
+  </div>
+  <aside class="notes"><p>Name the tools as examples: dbt Core with the DuckDB adapter, MetricFlow. Other semantic layers exist; the ideas carry over. In the lab, <code>tools/sl.py</code> hands requests to MetricFlow and adds access rules and a cache that MetricFlow does not have.</p></aside>
+</section>
+
+<section data-label="Session 3 · Metric types" class="slide" id="simple-metric" data-lo="LO2" data-minutes="3" data-n="25" data-session="3">
+  <div class="kicker">Simple metrics</div>
+  <h2>A simple metric is an aggregation, an expression and a filter</h2>
+  <pre class="code" data-file="models/marts/support.yml"><code class="language-yaml"><span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">fct_tickets</span>
+  <span class="hljs-attr">semantic_model:</span>
+    <span class="hljs-attr">enabled:</span> <span class="hljs-literal">true</span>
+  <span class="hljs-attr">metrics:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">tickets_resolved</span>
+    <span class="hljs-attr">type:</span> <span class="hljs-string">simple</span>
+    <span class="hljs-attr">agg:</span> <span class="hljs-string">count_distinct</span>
+    <span class="hljs-attr">expr:</span> <span class="hljs-string">ticket_id</span>
+    <span class="hljs-attr">filter:</span> <span class="hljs-string">&quot;<span class="hljs-template-variable">{{ Dimension(&#x27;ticket__status&#x27;) }}</span> = &#x27;resolved&#x27;&quot;</span></code></pre>
+  <div class="callout warn mt"><b>What goes wrong.</b> A filter on <code>status</code> without its entity, <code>ticket__</code>: dbt parse refuses it and names the line.</div>
+  <aside class="notes"><p>The support desk's metric, not one of the lab's. The entity prefix is how the engine knows which semantic model the dimension comes from; it matters on Day 2 when there are several.</p></aside>
+</section>
+
+<section data-label="Session 3 · Metric types" class="slide" id="four-types" data-lo="LO2" data-minutes="4" data-n="26" data-session="3">
+  <div class="kicker">Four types</div>
+  <h2>Ratio, derived and cumulative metrics are built from simple ones</h2>
+  <table class="t small">
+    <tr><th>Type</th><th>Desk example</th><th>March 2026</th></tr>
+    <tr><td>simple</td><td>tickets_opened; tickets_resolved</td><td>705; 610</td></tr>
+    <tr><td>ratio</td><td>tickets_resolved over tickets_opened</td><td>0.865</td></tr>
+    <tr><td>derived</td><td>backlog change: opened less resolved</td><td>+95</td></tr>
+    <tr><td>cumulative</td><td>tickets_opened, running total from 1 March</td><td>29, 48, 65 on 1 to 3 March</td></tr>
+  </table>
+  <p class="small mt">Synthetic; from <code>labs/_tools/slide_examples.py types</code>.</p>
+  <aside class="notes"><p>Ask what the ratio means: resolved in March over opened in March are two different sets of tickets. A ratio of two metrics with different dates needs a sentence in its decision note.</p></aside>
+</section>
+
+<section data-label="Session 3 · Metric types" class="slide" id="ratio-of-sums" data-lo="LO2" data-minutes="3" data-n="27" data-session="3">
+  <div class="kicker">Ratios</div>
+  <h2>A ratio metric divides two sums; it never averages ratios</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>Ratio of the sums</h4><p class="small mb0">Share of March's tickets resolved, all queues: <b>0.8667</b></p></div>
+    <div class="card c-coral"><h4>Average of three queue ratios</h4><p class="small mb0">The same share, averaged over queues: <b>0.8648</b></p></div>
+  </div>
+  <p class="lead mt">Close here; far apart when one queue is much smaller than the others. Only the first can be grouped by any dimension and still add up.</p>
+  <aside class="notes"><p>Figures from <code>slide_examples.py types</code>. Ask: why is an average order value a ratio metric, not the average of a column? Leave the answer for the lab's "check yourself".</p></aside>
+</section>
+
+<section data-label="Session 3 · Metric types" class="slide" id="cumulative" data-lo="LO2" data-minutes="3" data-n="28" data-session="3">
+  <div class="kicker">Cumulative metrics</div>
+  <h2>A cumulative metric needs a window, or a grain to date, and a rule for coarser grains</h2>
+  <pre class="code" data-file="models/marts/support_metrics.yml"><code class="language-yaml"><span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">tickets_opened_mtd</span>
+  <span class="hljs-attr">type:</span> <span class="hljs-string">cumulative</span>
+  <span class="hljs-attr">input_metric:</span> <span class="hljs-string">tickets_opened</span>
+  <span class="hljs-attr">grain_to_date:</span> <span class="hljs-string">month</span>
+  <span class="hljs-attr">period_agg:</span> <span class="hljs-string">last</span>       <span class="hljs-comment"># at a coarser grain: the last day&#x27;s value</span></code></pre>
+  <aside class="notes"><p>Without <code>period_agg</code>, a query at a coarser grain than the day reports the first day's value (the default), which surprises everyone once. The lab's stretch asks participants to see it for themselves; do not show the output here.</p></aside>
+</section>
+
+<section data-label="Session 3 · Metric types" class="slide" id="decision-note" data-lo="LO2" data-minutes="3" data-n="29" data-session="3">
+  <div class="kicker">Decision notes</div>
+  <h2>Every metric carries a note a reviewer can approve without asking you</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li><b>Counts</b>: the rows and the amount</li>
+      <li><b>Excludes</b>: and where each exclusion is applied</li>
+      <li><b>Date</b>: which date, which clock</li>
+      <li><b>Decided by</b>: the owner, by role</li>
+      <li><b>Why</b>: one sentence</li>
+    </ul>
+    <div class="card c-purple"><h4>Desk example</h4><p class="small mb0">tickets_resolved counts real tickets with status resolved, by the local date of resolution; spam excluded by the metric's filter; decided by the support lead, because staffing plans in local days.</p></div>
+  </div>
+  <aside class="notes"><p>The note is the evidence for LO2 alongside passing tests. A reviewer reads the note and the YAML side by side and checks that they say the same thing.</p></aside>
+</section>
+
+<section data-label="Session 3 · Metric types" class="slide" id="parse-validates" data-lo="LO2" data-minutes="2" data-n="30" data-session="3">
+  <div class="kicker">Feedback</div>
+  <h2>dbt parse validates the semantic manifest before anything runs</h2>
+  <ul class="bullets">
+    <li>A metric that names a missing measure or dimension fails at parse, with its line</li>
+    <li><code>python tools/sl.py query ... --explain</code> prints the SQL MetricFlow wrote</li>
+    <li>Read that SQL once: the joins and filters you no longer write by hand</li>
+  </ul>
+  <aside class="notes"><p>Run <code>dbt parse</code> on a broken metric once with the room and read the error aloud. The errors are precise; participants who read them fix the YAML in one try.</p></aside>
+</section>
+
+<section data-label="Session 3 · Metric types" class="slide" id="check-types" data-lo="LO2" data-minutes="3" data-n="31" data-session="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which type fits "share of tickets reopened within seven days"?</h2>
+  <div class="quiz" data-type="single" data-lo="LO2" data-id="check-types-q1">
+    <p class="lead">The desk has simple metrics tickets_resolved and tickets_reopened_7d.</p>
+    <div class="opts">
+      <div class="opt" data-why="A simple metric aggregates one column; a share needs a numerator and a denominator" data-k="A">A simple metric with agg: average</div>
+      <div class="opt" data-why="A derived metric could divide too, but it cannot re-sum both parts at each grain the way a ratio does" data-k="B">A derived metric dividing two averages</div>
+      <div class="opt" data-why="A running total answers a different question: how many so far" data-k="C">A cumulative metric</div>
+      <div class="opt" data-ok data-k="D">A ratio of tickets_reopened_7d to tickets_resolved</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A ratio divides the two sums at whatever grain is asked, so it stays right by queue, by day or by month.</div>
+  </div>
+  <aside class="notes"><p>Answer: the ratio. If anyone chose the derived metric, ask what it would show by queue if each part were already an average.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-1-3" data-auto="lab" data-lab="1.3" data-label="Lab 1.3" data-n="32" data-session="3">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 1.3 · 35 min</div><h2>Metrics as code with reconciliation tests (part 2 of 4)</h2><p class="lead small">Define net sales, orders and refunds, then net revenue, average order value, refund rate and year-to-date net sales, each with a decision note</p><a class="nb" href="../labs/D1_3_metric_types.html">D1_3_metric_types.html</a></div><ul class="checklist"><li>Start the lab; parse and query the example metric <span class="min">4 min</span></li><li>Add net sales, orders and refunds with their filters <span class="min">10 min</span></li><li>Add the derived, ratio and cumulative metrics <span class="min">9 min</span></li><li>Query March 2026 through the semantic layer <span class="min">5 min</span></li><li>Write a decision note per metric and commit <span class="min">7 min</span></li><li class="stretch">✱ Stretch: Remove period_agg from net_sales_ytd, query it by month, and explain what changed</li></ul></div>
+  <aside class="notes"><p>AI-tutor. The finance lead's decisions from the Lab 1.1 debrief are the input: leave them on the board. Participants start from the reference of Lab 1.2.</p><p>Common failures: the entity prefix missing from a filter; counting orders on the lines table; the cumulative metric at month grain without <code>period_agg</code>. Let dbt parse name the problem before helping.</p></aside>
+</section>
+
+<!-- Session 4 -->
+
+<section class="slide section" id="s4" data-auto="section" data-session="4" data-minutes="1" data-n="33">
+  <div class="kicker">Session 4</div>
+  <h1>Grain, time spines and fan-out traps</h1>
+  <ul class="bullets outcomes"><li>Spot a join that multiplies rows before an aggregate</li><li>Fix a fan-out by modelling at the grain of the fact</li><li>Put a metric on the calendar and check what the compiled artifact kept</li></ul>
+  <div class="sess-no">04</div>
+</section>
+
+<section class="slide" id="grain-statement" data-lo="LO2" data-minutes="3" data-n="34" data-session="4">
+  <div class="kicker">Grain</div>
+  <h2>Every fact table answers one question: what is one row?</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Tickets</h4><p class="small mb0">One row per ticket. Key: ticket_id.</p></div>
+    <div class="card c-cyan"><h4>Messages</h4><p class="small mb0">One row per message. Key: message_id. Several per ticket.</p></div>
+    <div class="card c-purple"><h4>Credits</h4><p class="small mb0">One row per goodwill credit. Key: ticket_id here: at most one per ticket.</p></div>
+  </div>
+  <aside class="notes"><p>A grain statement has three parts: what one row is, the key that is unique at that grain, and the time column. The lab asks for a grain register with all three for every mart.</p></aside>
+</section>
+
+<section class="slide" id="fan-out" data-lo="LO2" data-minutes="3" data-n="35" data-session="4">
+  <div class="kicker">Fan-out</div>
+  <h2>A join to a finer grain repeats every amount once per matching row</h2>
+  <pre class="code s" data-file="terminal"><code class="language-text">credits at credit grain: 71 rows, total 2,180.58
+after joining messages:  178 rows, total 5,150.24  (2.36 times)</code></pre>
+  <p class="lead mt">Goodwill credits granted in March 2026: each credit was summed once per message on its ticket.</p>
+  <aside class="notes"><p>Real output of <code>labs/_tools/slide_examples.py fanout</code> on the synthetic desk data. The multiplier is not a constant: it is the average number of messages per credited ticket, so the error is different every month and nobody can correct it afterwards.</p></aside>
+</section>
+
+<section class="slide" id="chasm" data-lo="LO2" data-minutes="2" data-n="36" data-session="4">
+  <div class="kicker">Chasm</div>
+  <h2>Two facts joined through a shared key multiply each other</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>messages</b>several per ticket</div>
+    <div class="arrow">→</div><div class="step c-navy"><b>ticket</b>the shared key</div>
+    <div class="arrow">←</div><div class="step c-coral"><b>status changes</b>several per ticket</div>
+  </div>
+  <p class="lead mt">Three messages and two status changes give six rows: both counts are wrong.</p>
+  <aside class="notes"><p>The chasm trap is the fan-out on both sides at once. The semantic layer avoids it by aggregating each fact at its own grain before joining, which is what MetricFlow does for metrics from different semantic models.</p></aside>
+</section>
+
+<section class="slide" id="fix-at-grain" data-lo="LO2" data-minutes="3" data-n="37" data-session="4">
+  <div class="kicker">The fix</div>
+  <h2>Model each fact at its own grain; aggregate before you join</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>Credits get their own model, one row per credit, with no join to messages</li>
+      <li>A metric on credits reads that model only</li>
+      <li>A question that mixes credits and messages joins the two aggregates by ticket or by day</li>
+    </ul>
+    <div class="callout warn"><b>What goes wrong.</b> Keeping the join "for a dimension": the dimension belongs on the ticket, reached many-to-one.</div>
+  </div>
+  <aside class="notes"><p>In the lab a model added last week for the operations page has the same problem with other tables. Let participants find it by counting rows; do not name it.</p></aside>
+</section>
+
+<section class="slide" id="grain-test" data-lo="LO2" data-minutes="3" data-n="38" data-session="4">
+  <div class="kicker">Catching it</div>
+  <h2>A key test at the stated grain fails the moment a join fans out</h2>
+  <pre class="code s" data-file="terminal"><code class="language-text">grain test after the join: count(*) 357, count(distinct ticket_id) 144</code></pre>
+  <p class="lead mt">A model said to be one row per credit has 357 rows for 144 tickets. A <code>unique</code> test on its key fails in CI before anyone sees the figure.</p>
+  <aside class="notes"><p>Same script, all months. The point: the test is cheap and the figure it protects is expensive. Ask which test the lab's operations model was missing.</p></aside>
+</section>
+
+<section class="slide" id="time-spine" data-lo="LO2" data-minutes="4" data-n="39" data-session="4">
+  <div class="kicker">Calendars</div>
+  <h2>A day with no rows is not a day with zero, until a calendar says so</h2>
+  <div class="cols cols-2">
+    <table class="t small">
+      <tr><th>Local day</th><th>Credits, queue Q3</th></tr>
+      <tr><td>1 March</td><td>no row</td></tr>
+      <tr><td>2 March</td><td>no row</td></tr>
+      <tr><td>3 March</td><td>33.49</td></tr>
+      <tr><td>4 March</td><td>no row</td></tr>
+      <tr><td>5 March</td><td>41.71</td></tr>
+    </table>
+    <ul class="bullets">
+      <li>A chart draws a line straight across a missing day</li>
+      <li>A time spine is a table with one row per day</li>
+      <li>A metric joined to the spine returns every day; the empty ones still need a value</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Figures from <code>slide_examples.py spine</code>. In MetricFlow a simple metric can be joined to the time spine. How the empty days get their zero is part of the lab: participants check what the compiled artifact kept.</p></aside>
+</section>
+
+<section class="slide" id="local-time" data-lo="LO2" data-minutes="2" data-n="40" data-session="4">
+  <div class="kicker">Clocks</div>
+  <h2>The month a record falls in depends on the clock that closes it</h2>
+  <ul class="bullets">
+    <li>Timestamps arrive in UTC; the business works in local time, three hours ahead</li>
+    <li>Records in the last three hours of a UTC month belong to the next local month</li>
+    <li>Compute the local date once, in staging, and use it everywhere</li>
+  </ul>
+  <aside class="notes"><p>The desk's bridge moved by one ticket at this step; in other months and other data it moves by more, in either direction. Ask why the step can go either way: records move out at one end of the month and in at the other.</p></aside>
+</section>
+
+<section class="slide" id="read-artifact" data-lo="LO2" data-minutes="3" data-n="41" data-session="4">
+  <div class="kicker">Trust, then verify</div>
+  <h2>Read what the tool compiled, not only what you wrote</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>dbt compiles the YAML into <code>target/semantic_manifest.json</code></li>
+      <li>MetricFlow reads only that file</li>
+      <li>A key that parses but does not arrive in the manifest changes nothing</li>
+    </ul>
+    <pre class="code s" data-file="python"><code class="language-python"><span class="hljs-keyword">import</span> json
+m = json.load(<span class="hljs-built_in">open</span>(<span class="hljs-string">&quot;target/semantic_manifest.json&quot;</span>))
+[x <span class="hljs-keyword">for</span> x <span class="hljs-keyword">in</span> m[<span class="hljs-string">&quot;metrics&quot;</span>]
+ <span class="hljs-keyword">if</span> x[<span class="hljs-string">&quot;name&quot;</span>] == <span class="hljs-string">&quot;tickets_resolved&quot;</span>]</code></pre>
+  </div>
+  <aside class="notes"><p>The habit to build: after a change, find your metric in the compiled artifact and check every key you wrote. Do not say what participants will find in Lab 1.4; the debrief on Day 2 can.</p></aside>
+</section>
+
+<section class="slide" id="check-grain" data-lo="LO2" data-minutes="3" data-n="42" data-session="4">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which change fixes the desk's credits total?</h2>
+  <div class="quiz" data-type="single" data-lo="LO2" data-id="check-grain-q1">
+    <p class="lead">A model joins credits to messages and sums the credit amount: 5,150.24 for March instead of 2,180.58.</p>
+    <div class="opts">
+      <div class="opt" data-why="A distinct sum also drops two different credits that happen to have the same amount" data-k="A">Replace sum(amount) with sum(distinct amount)</div>
+      <div class="opt" data-ok data-k="B">Sum credits in a model at credit grain, with no join to messages</div>
+      <div class="opt" data-why="The multiplier differs month by month; dividing by an average gives another wrong figure" data-k="C">Divide the total by the average number of messages per ticket</div>
+      <div class="opt" data-why="The filter does not change how many times each credit is repeated" data-k="D">Add a filter on the month of the message</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The amount belongs to the credit. Summed at its own grain, each credit counts once; any dimension it needs comes from the ticket, many-to-one.</div>
+  </div>
+  <aside class="notes"><p>Answer: sum at credit grain. The distinct sum is the tempting wrong fix: show it fails when two credits have the same amount.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-1-4" data-auto="lab" data-lab="1.4" data-label="Lab 1.4" data-n="43" data-session="4">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 1.4 · 30 min</div><h2>Metrics as code with reconciliation tests (part 3 of 4)</h2><p class="lead small">Find and fix the fan-out in the payments model, add cash collected at payment grain, and put refunds on the calendar</p><a class="nb" href="../labs/D1_4_grain.html">D1_4_grain.html</a></div><ul class="checklist"><li>Start the lab and count the payments model's rows <span class="min">5 min</span></li><li>Write the grain register <span class="min">5 min</span></li><li>Replace the model with one at payment grain <span class="min">8 min</span></li><li>Put refunds on the calendar and read the semantic manifest <span class="min">8 min</span></li><li>Run the check and commit <span class="min">4 min</span></li><li class="stretch">✱ Stretch: Explain why cash collected by category is the wrong question, and name the metric that answers it</li></ul></div>
+  <aside class="notes"><p>AI-tutor. Participants start from the reference of Lab 1.3 with one model added. They find the fan-out by counting rows; do not name the model.</p><p>When they read the semantic manifest, let them find for themselves whether every key they wrote arrived. Fallback for anyone who did not finish Lab 1.3: the starting folder already has its reference.</p></aside>
+</section>
+
+<section class="slide" id="wrap-up" data-minutes="2" data-n="44" data-session="4">
+  <div class="kicker">Day 1 · wrap-up</div>
+  <h2>Three things to keep</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>A bridge, one rule per step</h4><p class="small mb0">Every difference gets a cause, and each cause is a choice or an error.</p></div>
+    <div class="card c-coral"><h4>Metrics defined once</h4><p class="small mb0">As code, with a decision note, read by every consumer by name.</p></div>
+    <div class="card c-purple"><h4>Grain before sums</h4><p class="small mb0">State what one row is, test it, and never sum across a finer join.</p></div>
+  </div>
+  <aside class="notes"><p>Ask each participant which of the three they will take back first. Unfinished labs can be finished at home: each starts from its own folder.</p></aside>
+</section>
+
+<section class="slide dark" id="next" data-label="Next" data-minutes="1" data-n="45" data-session="4">
+  <div class="kicker">Next</div>
+  <h2>Day 2: tested metrics and the semantic model</h2>
+  <p class="lead">Before then (about 30 minutes): finish any lab of today, and write down one figure in your own work that two reports give differently, with the rule you think causes it.</p>
+  <aside class="notes"><p>The evening task is not marked; it opens Day 2's review. No new installs are needed.</p></aside>
+</section>
+</div>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T18:47:58Z","version":"2027.1.1","commit":"474aa00"},"course":{"id":"dev-dat-202","code":"DEV-DAT-202","title":"Analytics Engineering and Semantic Layers","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/dev-dat-202/","repo":"SDAIAAcademy/dev-dat-202","home":"../index.html"},"deck":{"id":"day1","kind":"day","day":1,"label":"Day 1","title":"One definition of net revenue","prev":null,"next":"day2.html","md":"day1.md","alt":{}},"sessions":[{"n":1,"label":"Session 1","title":"Three dashboards, three numbers","slide":"s1","outcomes":["Trace a dashboard figure back to the rules of the query behind it","Build a bridge that changes one rule per step between two figures","Separate the differences that are choices of definition from the ones that are errors"],"minutes":60,"lab":{"id":"1.1","title":"Reconcile three definitions of net revenue (AI-off)","minutes":35,"href":"../labs/D1_1_reconcile.html"}},{"n":2,"label":"Session 2","title":"Layered models reviewed through continuous integration","slide":"s2","outcomes":["Split a transformation into staging, intermediate and mart layers with one job each","State the grain of each mart and prove it with unique and not-null tests","Run the repository's continuous integration on your computer and read a failing step"],"minutes":60,"lab":{"id":"1.2","title":"Metrics as code with reconciliation tests (part 1 of 4)","minutes":35,"href":"../labs/D1_2_layers.html"}},{"n":3,"label":"Session 3","title":"Simple, ratio, cumulative and derived metrics","slide":"s3","outcomes":["Define a simple metric with its aggregation, expression and filter","Build ratio, derived and cumulative metrics from simple ones","Record each metric's decisions in a note a reviewer can check"],"minutes":60,"lab":{"id":"1.3","title":"Metrics as code with reconciliation tests (part 2 of 4)","minutes":35,"href":"../labs/D1_3_metric_types.html"}},{"n":4,"label":"Session 4","title":"Grain, time spines and fan-out traps","slide":"s4","outcomes":["Spot a join that multiplies rows before an aggregate","Fix a fan-out by modelling at the grain of the fact","Put a metric on the calendar and check what the compiled artifact kept"],"minutes":60,"lab":{"id":"1.4","title":"Metrics as code with reconciliation tests (part 3 of 4)","minutes":30,"href":"../labs/D1_4_grain.html"}}],"slides":[{"id":"title","n":1,"title":"One definition of net revenue","kind":"title","session":0,"hash":"7acc5807","md":"#### [day1#title] One definition of net revenue\n\n*SDAIA Academy · Analytics Engineering and Semantic Layers*\n\nDay 1: Three dashboards disagree; reconcile them, then define each metric once as code with its grain and its calendar\n\nAI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs · DEV-DAT-202","notes":"Welcome the room and introduce yourself. Ask: who has been asked why two reports show different figures for the same month, and how long did the answer take? Keep two or three answers on the board; Session 1 starts from them.\n\nRhythm of each day: four one-hour sessions, about 25 minutes of ideas and a lab of 35 minutes (30 and 30 in the last session). Breaks are yours to call (press B).","minutes":1,"lo":[]},{"id":"agenda","n":2,"title":"One definition of net revenue","kind":"content","session":0,"hash":"98fba14a","md":"#### [day1#agenda] One definition of net revenue\n\n*Today*\n\n- **Session 1 · Three dashboards, three numbers**: Why three queries give three figures: rules of time, status, discounts, refunds and joins\n- **Session 2 · Layered models reviewed through continuous integration**: Staging, intermediate and mart layers, each with one job, a stated grain and tests, run by CI on every change\n- **Session 3 · Simple, ratio, cumulative and derived metrics**: Metrics declared once in YAML: aggregations, filters, ratios, derived arithmetic and year to date\n- **Session 4 · Grain, time spines and fan-out traps**: Joins that multiply rows, models at the grain of the fact, and a calendar so empty days show zero","notes":"Today: one definition of net revenue, written once, as code, with its grain and its calendar. Day 2 tests it and puts a semantic model with access rules on top; Day 3 makes the semantic layer the contract for dashboards; Day 4 measures natural-language querying against it.","minutes":1,"lo":[]},{"id":"setup-check","n":3,"title":"One environment for every lab, and one command that proves it works","kind":"content","session":0,"hash":"0f0b0fb5","md":"#### [day1#setup-check] One environment for every lab, and one command that proves it works\n\n*Before the first lab*\n\n- **uv** installs Python and the pinned tools: dbt with DuckDB, MetricFlow\n- **git** keeps each lab folder's history; Day 3 merges a pull request\n- **An editor** with a terminal beside it\n- A network connection for the first install only\n\n```bash\n# file: terminal\ncd dev-dat-202/labs\nuv sync                  # once: the pinned tools\n# activate labs/.venv (labs/README.md)\ncd ..\npython labs/kit/lab.py list\n```\n\n> **Proof.** `lab.py list` prints sixteen labs. Each lab starts in its own folder from a reference, so a lab you miss never blocks the next one.","notes":"Do this before Session 1 ends, not during Lab 1.1. The kit writes lab folders into `dd202-labs` beside the course folder; set `DD202_WS` to put them elsewhere.\n\nCommon failures: uv not on the path after install (open a new terminal); a proxy blocks the first download (set the proxy variables or install on another network before Day 1); on Windows, long paths (run `git config core.longpaths true` inside the course folder, never globally); Windows PowerShell refusing to run `Activate.ps1` because scripts are disabled (run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` in that terminal, then activate again; `labs/README.md` has the lines).","minutes":3,"lo":[]},{"id":"s1","n":4,"title":"Three dashboards, three numbers","kind":"section","session":1,"hash":"bed81742","md":"#### [day1#s1] Three dashboards, three numbers\n\n*Session 1*\n\n- Trace a dashboard figure back to the rules of the query behind it\n- Build a bridge that changes one rule per step between two figures\n- Separate the differences that are choices of definition from the ones that are errors","notes":"","minutes":1,"lo":["LO2"]},{"id":"three-figures","n":5,"title":"Three dashboards report three figures for the same month's net revenue","kind":"content","session":1,"hash":"2a04175c","md":"#### [day1#three-figures] Three dashboards report three figures for the same month's net revenue\n\n*The case*\n\n- An online marketplace: independent sellers list books, stationery, toys and hobby supplies\n- **Finance**, the **books category team** and **operations** each have a dashboard called net revenue\n- Each was written by a different person, in SQL, at a different time\n- The monthly review spends its first half hour arguing about which one is right\n\n- **What the course builds.** One definition per metric, written once as code, tested against the source, served by a semantic layer to every dashboard and to a natural-language query tool, and changed only through review.","notes":"Everything in the case is synthetic: the marketplace has no name, its data is generated from a seed, and every person is a role (the finance lead, the operations lead). Say so once.\n\nDo not give the three figures: Lab 1.1 starts by running the three queries.","minutes":3,"lo":["LO2"]},{"id":"where-figures-diverge","n":6,"title":"Two queries over the same rows differ in four kinds of rule","kind":"content","session":1,"hash":"599137c4","md":"#### [day1#where-figures-diverge] Two queries over the same rows differ in four kinds of rule\n\n*Where figures part ways*\n\n- **Which rows count.** Test records, cancelled or spam records, records of another status.\n- **Which amount.** Lines or payments; before or after discounts; refunds deducted or not.\n- **Which clock.** UTC or local time; the date of the order, the payment or the refund.\n- **Which joins.** A join to a table with several rows per key repeats every amount.","notes":"Ask the room which of the four they have met. Most will name joins and time zones. The four kinds are the checklist for Lab 1.1's second step.","minutes":3,"lo":["LO2"]},{"id":"desk-bridge","n":7,"title":"A bridge changes one rule per step, so each step has one cause","kind":"content","session":1,"hash":"96c01995","md":"#### [day1#desk-bridge] A bridge changes one rule per step, so each step has one cause\n\n*A parallel example: the buyer support desk*\n\n| Step | Rule changed | Tickets |\n| --- | --- | --- |\n| D0 | Support desk: real tickets, local month | 610 |\n| D1 | Keep spam | 653 |\n| D2 | Month by UTC: the quality dashboard | 654 |\n| D3 | Keep test tickets | 696 |\n| D4 | Count rows after joining messages: the staffing dashboard | 1,728 |\n\nTickets resolved in March 2026. Synthetic; from `labs/_tools/slide_examples.py bridge`.","notes":"The marketplace's support desk counts tickets resolved in March three ways. Walk the table from the top: each row is the one above with one rule changed. The last step is the largest by far and nobody would choose it.\n\nThe lab bridges net revenue, with other rules and other figures; this table is only the shape.","minutes":3,"lo":["LO2"]},{"id":"bridge-steps","n":8,"title":"Build a bridge from one figure to the other","kind":"content","session":1,"hash":"f13b0d24","md":"#### [day1#bridge-steps] Build a bridge from one figure to the other\n\n*Step by step*\n\n1. **1 · List** every rule on which the two queries differ\n2. **2 · Order** start from one figure; change one rule per step\n3. **3 · Land** the last step must equal the other figure exactly\n\n> **Takeaway.** If the last step misses, a step changed two rules or none. Go back to where the gap opens.","notes":"Press once per step. The rule that the bridge must land exactly is what makes it evidence rather than a story.","minutes":2,"lo":["LO2"]},{"id":"choice-or-error","n":9,"title":"Some differences are choices someone must make; others are plain errors","kind":"content","session":1,"hash":"c6475877","md":"#### [day1#choice-or-error] Some differences are choices someone must make; others are plain errors\n\n*Sorting the steps*\n\n- **Choices of definition.** Which clock closes the month; whether spam counts as work done. Both answers are defensible, so a named owner decides and writes it down.\n- **Errors.** Counting test tickets; counting a ticket once per message. Nobody would choose them, so they are fixed, not decided.\n\n> **What goes wrong.** Calling a whole dashboard wrong. The staffing team may need messages, not tickets: that is another metric, with another name.","notes":"Ask the room for one choice and one error from their own work. The distinction drives the bridge note in Lab 1.1: two lists, for two different conversations.","minutes":3,"lo":["LO2"]},{"id":"who-decides","n":10,"title":"The analyst shows the choices; the metric's owner makes them","kind":"content","session":1,"hash":"bc7522f2","md":"#### [day1#who-decides] The analyst shows the choices; the metric's owner makes them\n\n*Ownership*\n\n- Each metric has one **owner** by role: finance metrics, the finance lead; operations metrics, the operations lead\n- The analyst who built the bridge presents the choices and does not decide them\n- The decision is written next to the metric, where a reviewer can check it","notes":"This is segregation of duties at its smallest: the person who computes a figure is not the person who decides what it means. It comes back on Day 3, when a change to a metric needs a reviewer who did not write it.","minutes":2,"lo":["LO2"]},{"id":"check-bridge","n":11,"title":"Which step of the support desk's bridge is a choice of definition?","kind":"quiz","session":1,"hash":"1d31b228","md":"#### [day1#check-bridge] Which step of the support desk's bridge is a choice of definition?\n\n*Checkpoint*\n\n**Question:** The bridge runs from the support desk's 610 tickets to the staffing dashboard's 1,728.\n\n- A. Keep test tickets\n- B. Count rows after joining messages\n- C. Close the month by UTC or by local time\n- D. Keep spam and test tickets in one step","notes":"Answer: the clock. If the room hesitates on spam, agree that spam could be argued too; it was not offered here.","minutes":3,"lo":["LO2"]},{"id":"lab-1-1","n":12,"title":"Reconcile three definitions of net revenue (AI-off)","kind":"lab","session":1,"hash":"764bf07a","md":"#### [day1#lab-1-1] Reconcile three definitions of net revenue (AI-off)\n\nLab 1.1 · 35 min\n\nWith the assistant off, bridge the finance figure for March 2026 to the category and operations figures one rule at a time, and write which differences are decisions and which are errors\n\n[D1_1_reconcile.html](https://sdaiaacademy.github.io/dev-dat-202/labs/D1_1_reconcile.html)\n\n- [ ] Start the lab and run the three old queries (5 min)\n- [ ] List every rule on which the queries differ (7 min)\n- [ ] Build the bridge, one rule per step (13 min)\n- [ ] Write the bridge note: choices and errors (6 min)\n- [ ] Run the check and commit (4 min)\n- [ ] ✱ Stretch: Name the one rule you would ask the finance lead to decide first, and say why","notes":"AI-off for the whole lab, and it is graded: assistants closed, the bridge is the evidence that each participant reads SQL rules unaided. Walk the room during the listing step; the common slip is changing two rules in one step.\n\nDo not say which step is largest or which rules are choices before the debrief at the start of Session 2.","minutes":null,"lo":[]},{"id":"s2","n":13,"title":"Layered models reviewed through continuous integration","kind":"section","session":2,"hash":"ebeb4a96","md":"#### [day1#s2] Layered models reviewed through continuous integration\n\n*Session 2*\n\n- Split a transformation into staging, intermediate and mart layers with one job each\n- State the grain of each mart and prove it with unique and not-null tests\n- Run the repository's continuous integration on your computer and read a failing step","notes":"","minutes":1,"lo":["LO2"]},{"id":"debrief-1-1","n":14,"title":"The finance lead decided the choices; the errors were simply removed","kind":"content","session":2,"hash":"1b7cbad0","md":"#### [day1#debrief-1-1] The finance lead decided the choices; the errors were simply removed\n\n*Lab 1.1 debrief*\n\n- **Decided.** Months close in local time. Refunds count when they are paid. Both discounts, the seller's and the marketplace voucher, are deducted. Sales (lines) and cash (payments) are two metrics with two names.\n- **Removed.** Test orders. Cancelled orders in sales. Payments joined to order lines.","notes":"Ask two participants to read their largest step and whether they filed it as a choice or an error. On the category side, refunds and cancelled orders were the two large steps; on the operations side, the join to lines was by far the largest.\n\nThese decisions are the input of Lab 1.3. Write them on the board and leave them there.","minutes":3,"lo":["LO2"]},{"id":"three-layers","n":15,"title":"Each layer has one job, so each mistake has one place to be fixed","kind":"content","session":2,"hash":"fa474fed","md":"#### [day1#three-layers] Each layer has one job, so each mistake has one place to be fixed\n\n*Layers*\n\n1. **Staging** one model per source table: types, names, local dates\n2. **Intermediate** joins and enrichment, many-to-one only\n3. **Marts** one row per business event, at a stated grain\n\nDashboards and metrics read the marts, never the raw extracts.","notes":"A short recap for those who took DEV-DAT-201: the same layers as the dimensional models there. What is new today is that metrics sit on top of the marts as code, not inside each dashboard.","minutes":3,"lo":["LO2"]},{"id":"types-once","n":16,"title":"Fix types and dates once, at the edge","kind":"content","session":2,"hash":"20e9b52f","md":"#### [day1#types-once] Fix types and dates once, at the edge\n\n*Staging*\n\n```sql\n-- file: models/staging/stg_orders.sql\nselect\n  order_id,\n  cast(placed_at as timestamp)                                 as placed_at_utc,\n  cast(cast(placed_at as timestamp) + interval 3 hour as date) as order_date,\n  status,\n  is_test = '1'                                                as is_test\nfrom {{ source('raw', 'orders') }}\n```\n\n> **What goes wrong.** The extracts are text. Compared as text, `'10' \u003c '9'`, and a sum of text fails or, worse, casts differently in each dashboard.","notes":"This model is given in the lab's starting folder; participants write the other staging models in the same style. Point at the local date: it is computed once, here, and every later model uses it.","minutes":3,"lo":["LO2"]},{"id":"grain-tested","n":17,"title":"State what one row is, then prove it with two tests","kind":"content","session":2,"hash":"7f6e82ce","md":"#### [day1#grain-tested] State what one row is, then prove it with two tests\n\n*Grain*\n\n```yaml\n# file: models/marts/support.yml\nmodels:\n  - name: fct_tickets\n    description: \"Grain: one row per ticket of a real buyer. Spam stays, flagged.\"\n    columns:\n      - name: ticket_id\n        data_tests: [unique, not_null]\n```\n\nIf `ticket_id` is unique and never null, the model is at ticket grain, whatever its SQL says.","notes":"The support desk again, not the marketplace's marts: participants write those in the lab. Ask: where would a duplicate key come from? Answer: a join that is not many-to-one, which is the next slide.","minutes":3,"lo":["LO2"]},{"id":"many-to-one","n":18,"title":"Every join in the intermediate layer must be many-to-one","kind":"content","session":2,"hash":"ddc66841","md":"#### [day1#many-to-one] Every join in the intermediate layer must be many-to-one\n\n*Intermediate*\n\n- Each line has one order, one item and one seller: joining them keeps one row per line\n- Prove it: the joined model has exactly as many rows as the lines it started from\n- A join to payments or messages is one-to-many: it belongs in no enrichment model\n\n> **Quick test.** `select count(*)` on the model and on its first input. Equal or wrong.","notes":"The row count check is one line in the lab. Common failure in the lab: joining items on the line's seller instead of the item, which duplicates rows for sellers with many items.","minutes":3,"lo":["LO2"]},{"id":"ci-same-file","n":19,"title":"The same workflow file runs on your computer and on every pull request","kind":"content","session":2,"hash":"f0f4f2c7","md":"#### [day1#ci-same-file] The same workflow file runs on your computer and on every pull request\n\n*Continuous integration*\n\n```yaml\n# file: .github/workflows/ci.yml\nsteps:\n  - run: python tools/gen_data.py data/raw --if-missing\n  - run: dbt build\n```\n\n- `tools/ci_local.py` runs each `run:` line in order and stops at the first failure\n- It writes `ci-logs/latest.log`; read a failure from the bottom\n- A hosted service runs the same file when a pull request opens","notes":"Show one failing run if time allows: break a test on purpose (a unique test on a non-unique column), run `ci_local.py`, read the log from the bottom, undo the break.","minutes":3,"lo":["LO2"]},{"id":"review-gate","n":20,"title":"A change reaches the main branch only after CI passes and someone else reads it","kind":"content","session":2,"hash":"370dcc2e","md":"#### [day1#review-gate] A change reaches the main branch only after CI passes and someone else reads it\n\n*Review*\n\n1. **Branch** the author's change\n2. **CI** build and tests pass\n3. **Review** a second person reads the diff\n4. **Merge** by the reviewer, never by the author","notes":"Today the labs commit on a branch; Day 3 completes the loop with a reviewer who merges. In the labs the reviewer is a second git identity; in an organisation it is a second person.","minutes":3,"lo":["LO2"]},{"id":"check-layers","n":21,"title":"Where should the support desk remove test tickets?","kind":"quiz","session":2,"hash":"f562260f","md":"#### [day1#check-layers] Where should the support desk remove test tickets?\n\n*Checkpoint*\n\n**Question:** Three dashboards and two metrics read the desk's tickets.\n\n- A. Once, in the mart every metric reads\n- B. In each dashboard's query\n- C. In the staging model, before any test sees them\n- D. In the filter of every metric","notes":"Answer: once, in the mart. Ask why staging is not the place: tests that reconcile to the source compare with all its rows (Day 2).","minutes":3,"lo":["LO2"]},{"id":"lab-1-2","n":22,"title":"Metrics as code with reconciliation tests (part 1 of 4)","kind":"lab","session":2,"hash":"e93d33c8","md":"#### [day1#lab-1-2] Metrics as code with reconciliation tests (part 1 of 4)\n\nLab 1.2 · 35 min\n\nWrite the staging, intermediate and mart models of the marketplace, test the grain of each mart, and run the repository's CI locally\n\n[D1_2_layers.html](https://sdaiaacademy.github.io/dev-dat-202/labs/D1_2_layers.html)\n\n- [ ] Start the lab and build the starting project (4 min)\n- [ ] Write stg_order_lines and stg_refunds (7 min)\n- [ ] Join lines to orders, items and sellers in the intermediate model (7 min)\n- [ ] Write the three marts and test their keys (10 min)\n- [ ] Run the local CI, read it, commit (7 min)\n- [ ] ✱ Stretch: Add a relationships test from stg_refunds.line_id to stg_order_lines and run it","notes":"AI-tutor: an assistant may explain a dbt error or a DuckDB function; participants write the models. Everyone starts from the same folder, so nobody depends on Lab 1.1.\n\nWatch for missing casts and for joins that change the row count. A participant whose CI fails should read `ci-logs/latest.log` from the bottom before asking.","minutes":null,"lo":[]},{"id":"s3","n":23,"title":"Simple, ratio, cumulative and derived metrics","kind":"section","session":3,"hash":"45bd438c","md":"#### [day1#s3] Simple, ratio, cumulative and derived metrics\n\n*Session 3*\n\n- Define a simple metric with its aggregation, expression and filter\n- Build ratio, derived and cumulative metrics from simple ones\n- Record each metric's decisions in a note a reviewer can check","notes":"","minutes":1,"lo":["LO2"]},{"id":"define-once","n":24,"title":"A metric defined once is a name every consumer can ask for","kind":"content","session":3,"hash":"13e3e0d8","md":"#### [day1#define-once] A metric defined once is a name every consumer can ask for\n\n*Metrics as code*\n\n- The definition lives in YAML beside the models, in version control\n- A dashboard, a notebook or a query tool asks for `tickets_resolved` by name\n- MetricFlow, the open-source engine of dbt's semantic layer, writes the SQL with the right joins\n\n- **What changes.** A change to the definition is one reviewed edit, and every consumer moves with it.","notes":"Name the tools as examples: dbt Core with the DuckDB adapter, MetricFlow. Other semantic layers exist; the ideas carry over. In the lab, `tools/sl.py` hands requests to MetricFlow and adds access rules and a cache that MetricFlow does not have.","minutes":3,"lo":["LO2"]},{"id":"simple-metric","n":25,"title":"A simple metric is an aggregation, an expression and a filter","kind":"content","session":3,"hash":"eb0142e5","md":"#### [day1#simple-metric] A simple metric is an aggregation, an expression and a filter\n\n*Simple metrics*\n\n```yaml\n# file: models/marts/support.yml\n- name: fct_tickets\n  semantic_model:\n    enabled: true\n  metrics:\n  - name: tickets_resolved\n    type: simple\n    agg: count_distinct\n    expr: ticket_id\n    filter: \"{{ Dimension('ticket__status') }} = 'resolved'\"\n```\n\n> **What goes wrong.** A filter on `status` without its entity, `ticket__`: dbt parse refuses it and names the line.","notes":"The support desk's metric, not one of the lab's. The entity prefix is how the engine knows which semantic model the dimension comes from; it matters on Day 2 when there are several.","minutes":3,"lo":["LO2"]},{"id":"four-types","n":26,"title":"Ratio, derived and cumulative metrics are built from simple ones","kind":"content","session":3,"hash":"6384cd3d","md":"#### [day1#four-types] Ratio, derived and cumulative metrics are built from simple ones\n\n*Four types*\n\n| Type | Desk example | March 2026 |\n| --- | --- | --- |\n| simple | tickets_opened; tickets_resolved | 705; 610 |\n| ratio | tickets_resolved over tickets_opened | 0.865 |\n| derived | backlog change: opened less resolved | +95 |\n| cumulative | tickets_opened, running total from 1 March | 29, 48, 65 on 1 to 3 March |\n\nSynthetic; from `labs/_tools/slide_examples.py types`.","notes":"Ask what the ratio means: resolved in March over opened in March are two different sets of tickets. A ratio of two metrics with different dates needs a sentence in its decision note.","minutes":4,"lo":["LO2"]},{"id":"ratio-of-sums","n":27,"title":"A ratio metric divides two sums; it never averages ratios","kind":"content","session":3,"hash":"0e87fd8f","md":"#### [day1#ratio-of-sums] A ratio metric divides two sums; it never averages ratios\n\n*Ratios*\n\n- **Ratio of the sums.** Share of March's tickets resolved, all queues: **0.8667**\n- **Average of three queue ratios.** The same share, averaged over queues: **0.8648**\n\nClose here; far apart when one queue is much smaller than the others. Only the first can be grouped by any dimension and still add up.","notes":"Figures from `slide_examples.py types`. Ask: why is an average order value a ratio metric, not the average of a column? Leave the answer for the lab's \"check yourself\".","minutes":3,"lo":["LO2"]},{"id":"cumulative","n":28,"title":"A cumulative metric needs a window, or a grain to date, and a rule for coarser grains","kind":"content","session":3,"hash":"3d2a917b","md":"#### [day1#cumulative] A cumulative metric needs a window, or a grain to date, and a rule for coarser grains\n\n*Cumulative metrics*\n\n```yaml\n# file: models/marts/support_metrics.yml\n- name: tickets_opened_mtd\n  type: cumulative\n  input_metric: tickets_opened\n  grain_to_date: month\n  period_agg: last       # at a coarser grain: the last day's value\n```","notes":"Without `period_agg`, a query at a coarser grain than the day reports the first day's value (the default), which surprises everyone once. The lab's stretch asks participants to see it for themselves; do not show the output here.","minutes":3,"lo":["LO2"]},{"id":"decision-note","n":29,"title":"Every metric carries a note a reviewer can approve without asking you","kind":"content","session":3,"hash":"b2a50305","md":"#### [day1#decision-note] Every metric carries a note a reviewer can approve without asking you\n\n*Decision notes*\n\n- **Counts**: the rows and the amount\n- **Excludes**: and where each exclusion is applied\n- **Date**: which date, which clock\n- **Decided by**: the owner, by role\n- **Why**: one sentence\n\n- **Desk example.** tickets_resolved counts real tickets with status resolved, by the local date of resolution; spam excluded by the metric's filter; decided by the support lead, because staffing plans in local days.","notes":"The note is the evidence for LO2 alongside passing tests. A reviewer reads the note and the YAML side by side and checks that they say the same thing.","minutes":3,"lo":["LO2"]},{"id":"parse-validates","n":30,"title":"dbt parse validates the semantic manifest before anything runs","kind":"content","session":3,"hash":"fa40b525","md":"#### [day1#parse-validates] dbt parse validates the semantic manifest before anything runs\n\n*Feedback*\n\n- A metric that names a missing measure or dimension fails at parse, with its line\n- `python tools/sl.py query ... --explain` prints the SQL MetricFlow wrote\n- Read that SQL once: the joins and filters you no longer write by hand","notes":"Run `dbt parse` on a broken metric once with the room and read the error aloud. The errors are precise; participants who read them fix the YAML in one try.","minutes":2,"lo":["LO2"]},{"id":"check-types","n":31,"title":"Which type fits \"share of tickets reopened within seven days\"?","kind":"quiz","session":3,"hash":"cd0585f3","md":"#### [day1#check-types] Which type fits \"share of tickets reopened within seven days\"?\n\n*Checkpoint*\n\n**Question:** The desk has simple metrics tickets_resolved and tickets_reopened_7d.\n\n- A. A simple metric with agg: average\n- B. A derived metric dividing two averages\n- C. A cumulative metric\n- D. A ratio of tickets_reopened_7d to tickets_resolved","notes":"Answer: the ratio. If anyone chose the derived metric, ask what it would show by queue if each part were already an average.","minutes":3,"lo":["LO2"]},{"id":"lab-1-3","n":32,"title":"Metrics as code with reconciliation tests (part 2 of 4)","kind":"lab","session":3,"hash":"e4433641","md":"#### [day1#lab-1-3] Metrics as code with reconciliation tests (part 2 of 4)\n\nLab 1.3 · 35 min\n\nDefine net sales, orders and refunds, then net revenue, average order value, refund rate and year-to-date net sales, each with a decision note\n\n[D1_3_metric_types.html](https://sdaiaacademy.github.io/dev-dat-202/labs/D1_3_metric_types.html)\n\n- [ ] Start the lab; parse and query the example metric (4 min)\n- [ ] Add net sales, orders and refunds with their filters (10 min)\n- [ ] Add the derived, ratio and cumulative metrics (9 min)\n- [ ] Query March 2026 through the semantic layer (5 min)\n- [ ] Write a decision note per metric and commit (7 min)\n- [ ] ✱ Stretch: Remove period_agg from net_sales_ytd, query it by month, and explain what changed","notes":"AI-tutor. The finance lead's decisions from the Lab 1.1 debrief are the input: leave them on the board. Participants start from the reference of Lab 1.2.\n\nCommon failures: the entity prefix missing from a filter; counting orders on the lines table; the cumulative metric at month grain without `period_agg`. Let dbt parse name the problem before helping.","minutes":null,"lo":[]},{"id":"s4","n":33,"title":"Grain, time spines and fan-out traps","kind":"section","session":4,"hash":"3d96826e","md":"#### [day1#s4] Grain, time spines and fan-out traps\n\n*Session 4*\n\n- Spot a join that multiplies rows before an aggregate\n- Fix a fan-out by modelling at the grain of the fact\n- Put a metric on the calendar and check what the compiled artifact kept","notes":"","minutes":1,"lo":["LO2"]},{"id":"grain-statement","n":34,"title":"Every fact table answers one question: what is one row?","kind":"content","session":4,"hash":"4c3f9b60","md":"#### [day1#grain-statement] Every fact table answers one question: what is one row?\n\n*Grain*\n\n- **Tickets.** One row per ticket. Key: ticket_id.\n- **Messages.** One row per message. Key: message_id. Several per ticket.\n- **Credits.** One row per goodwill credit. Key: ticket_id here: at most one per ticket.","notes":"A grain statement has three parts: what one row is, the key that is unique at that grain, and the time column. The lab asks for a grain register with all three for every mart.","minutes":3,"lo":["LO2"]},{"id":"fan-out","n":35,"title":"A join to a finer grain repeats every amount once per matching row","kind":"content","session":4,"hash":"357ffa0b","md":"#### [day1#fan-out] A join to a finer grain repeats every amount once per matching row\n\n*Fan-out*\n\n```text\n# file: terminal\ncredits at credit grain: 71 rows, total 2,180.58\nafter joining messages:  178 rows, total 5,150.24  (2.36 times)\n```\n\nGoodwill credits granted in March 2026: each credit was summed once per message on its ticket.","notes":"Real output of `labs/_tools/slide_examples.py fanout` on the synthetic desk data. The multiplier is not a constant: it is the average number of messages per credited ticket, so the error is different every month and nobody can correct it afterwards.","minutes":3,"lo":["LO2"]},{"id":"chasm","n":36,"title":"Two facts joined through a shared key multiply each other","kind":"content","session":4,"hash":"fe60a2ea","md":"#### [day1#chasm] Two facts joined through a shared key multiply each other\n\n*Chasm*\n\n**messages** several per ticket → **ticket** the shared key → **status changes** several per ticket\n\nThree messages and two status changes give six rows: both counts are wrong.","notes":"The chasm trap is the fan-out on both sides at once. The semantic layer avoids it by aggregating each fact at its own grain before joining, which is what MetricFlow does for metrics from different semantic models.","minutes":2,"lo":["LO2"]},{"id":"fix-at-grain","n":37,"title":"Model each fact at its own grain; aggregate before you join","kind":"content","session":4,"hash":"fba88485","md":"#### [day1#fix-at-grain] Model each fact at its own grain; aggregate before you join\n\n*The fix*\n\n- Credits get their own model, one row per credit, with no join to messages\n- A metric on credits reads that model only\n- A question that mixes credits and messages joins the two aggregates by ticket or by day\n\n> **What goes wrong.** Keeping the join \"for a dimension\": the dimension belongs on the ticket, reached many-to-one.","notes":"In the lab a model added last week for the operations page has the same problem with other tables. Let participants find it by counting rows; do not name it.","minutes":3,"lo":["LO2"]},{"id":"grain-test","n":38,"title":"A key test at the stated grain fails the moment a join fans out","kind":"content","session":4,"hash":"0903adc8","md":"#### [day1#grain-test] A key test at the stated grain fails the moment a join fans out\n\n*Catching it*\n\n```text\n# file: terminal\ngrain test after the join: count(*) 357, count(distinct ticket_id) 144\n```\n\nA model said to be one row per credit has 357 rows for 144 tickets. A `unique` test on its key fails in CI before anyone sees the figure.","notes":"Same script, all months. The point: the test is cheap and the figure it protects is expensive. Ask which test the lab's operations model was missing.","minutes":3,"lo":["LO2"]},{"id":"time-spine","n":39,"title":"A day with no rows is not a day with zero, until a calendar says so","kind":"content","session":4,"hash":"9e87312e","md":"#### [day1#time-spine] A day with no rows is not a day with zero, until a calendar says so\n\n*Calendars*\n\n| Local day | Credits, queue Q3 |\n| --- | --- |\n| 1 March | no row |\n| 2 March | no row |\n| 3 March | 33.49 |\n| 4 March | no row |\n| 5 March | 41.71 |\n\n- A chart draws a line straight across a missing day\n- A time spine is a table with one row per day\n- A metric joined to the spine returns every day; the empty ones still need a value","notes":"Figures from `slide_examples.py spine`. In MetricFlow a simple metric can be joined to the time spine. How the empty days get their zero is part of the lab: participants check what the compiled artifact kept.","minutes":4,"lo":["LO2"]},{"id":"local-time","n":40,"title":"The month a record falls in depends on the clock that closes it","kind":"content","session":4,"hash":"aaf969f5","md":"#### [day1#local-time] The month a record falls in depends on the clock that closes it\n\n*Clocks*\n\n- Timestamps arrive in UTC; the business works in local time, three hours ahead\n- Records in the last three hours of a UTC month belong to the next local month\n- Compute the local date once, in staging, and use it everywhere","notes":"The desk's bridge moved by one ticket at this step; in other months and other data it moves by more, in either direction. Ask why the step can go either way: records move out at one end of the month and in at the other.","minutes":2,"lo":["LO2"]},{"id":"read-artifact","n":41,"title":"Read what the tool compiled, not only what you wrote","kind":"content","session":4,"hash":"c41cf58b","md":"#### [day1#read-artifact] Read what the tool compiled, not only what you wrote\n\n*Trust, then verify*\n\n- dbt compiles the YAML into `target/semantic_manifest.json`\n- MetricFlow reads only that file\n- A key that parses but does not arrive in the manifest changes nothing\n\n```python\n# file: python\nimport json\nm = json.load(open(\"target/semantic_manifest.json\"))\n[x for x in m[\"metrics\"]\n if x[\"name\"] == \"tickets_resolved\"]\n```","notes":"The habit to build: after a change, find your metric in the compiled artifact and check every key you wrote. Do not say what participants will find in Lab 1.4; the debrief on Day 2 can.","minutes":3,"lo":["LO2"]},{"id":"check-grain","n":42,"title":"Which change fixes the desk's credits total?","kind":"quiz","session":4,"hash":"2c96568e","md":"#### [day1#check-grain] Which change fixes the desk's credits total?\n\n*Checkpoint*\n\n**Question:** A model joins credits to messages and sums the credit amount: 5,150.24 for March instead of 2,180.58.\n\n- A. Replace sum(amount) with sum(distinct amount)\n- B. Sum credits in a model at credit grain, with no join to messages\n- C. Divide the total by the average number of messages per ticket\n- D. Add a filter on the month of the message","notes":"Answer: sum at credit grain. The distinct sum is the tempting wrong fix: show it fails when two credits have the same amount.","minutes":3,"lo":["LO2"]},{"id":"lab-1-4","n":43,"title":"Metrics as code with reconciliation tests (part 3 of 4)","kind":"lab","session":4,"hash":"b145d59b","md":"#### [day1#lab-1-4] Metrics as code with reconciliation tests (part 3 of 4)\n\nLab 1.4 · 30 min\n\nFind and fix the fan-out in the payments model, add cash collected at payment grain, and put refunds on the calendar\n\n[D1_4_grain.html](https://sdaiaacademy.github.io/dev-dat-202/labs/D1_4_grain.html)\n\n- [ ] Start the lab and count the payments model's rows (5 min)\n- [ ] Write the grain register (5 min)\n- [ ] Replace the model with one at payment grain (8 min)\n- [ ] Put refunds on the calendar and read the semantic manifest (8 min)\n- [ ] Run the check and commit (4 min)\n- [ ] ✱ Stretch: Explain why cash collected by category is the wrong question, and name the metric that answers it","notes":"AI-tutor. Participants start from the reference of Lab 1.3 with one model added. They find the fan-out by counting rows; do not name the model.\n\nWhen they read the semantic manifest, let them find for themselves whether every key they wrote arrived. Fallback for anyone who did not finish Lab 1.3: the starting folder already has its reference.","minutes":null,"lo":[]},{"id":"wrap-up","n":44,"title":"Three things to keep","kind":"content","session":4,"hash":"099e4488","md":"#### [day1#wrap-up] Three things to keep\n\n*Day 1 · wrap-up*\n\n- **A bridge, one rule per step.** Every difference gets a cause, and each cause is a choice or an error.\n- **Metrics defined once.** As code, with a decision note, read by every consumer by name.\n- **Grain before sums.** State what one row is, test it, and never sum across a finer join.","notes":"Ask each participant which of the three they will take back first. Unfinished labs can be finished at home: each starts from its own folder.","minutes":2,"lo":[]},{"id":"next","n":45,"title":"Day 2: tested metrics and the semantic model","kind":"content","session":4,"hash":"27819ab8","md":"#### [day1#next] Day 2: tested metrics and the semantic model\n\n*Next*\n\nBefore then (about 30 minutes): finish any lab of today, and write down one figure in your own work that two reports give differently, with the rule you think causes it.","notes":"The evening task is not marked; it opens Day 2's review. No new installs are needed.","minutes":1,"lo":[]}],"activities":[{"id":"check-bridge-q1","slide":"check-bridge","type":"single","prompt":"The bridge runs from the support desk's 610 tickets to the staffing dashboard's 1,728.","options":[{"key":"A","text":"Keep test tickets"},{"key":"B","text":"Count rows after joining messages"},{"key":"C","text":"Close the month by UTC or by local time"},{"key":"D","text":"Keep spam and test tickets in one step"}],"correct":[2],"explanation":"Either clock is defensible, so the desk's owner must decide which one closes the month. The other options are errors, or a step that cannot be read.","misconceptions":["Test tickets are not work for any reader; nobody would choose to count them","A ticket counted once per message is a join error, not a definition","","A step that changes two rules cannot be sorted at all; it has to be split first"],"lo":["LO2"]},{"id":"check-layers-q1","slide":"check-layers","type":"single","prompt":"Three dashboards and two metrics read the desk's tickets.","options":[{"key":"A","text":"Once, in the mart every metric reads"},{"key":"B","text":"In each dashboard's query"},{"key":"C","text":"In the staging model, before any test sees them"},{"key":"D","text":"In the filter of every metric"}],"correct":[0],"explanation":"A rule applied once, in the layer every consumer reads, cannot be forgotten by the next consumer.","misconceptions":["","Each dashboard would repeat the filter, and the next dashboard would forget it","Staging keeps every source row so tests can compare with the source; removing rows there hides them from those tests","A filter on every metric repeats the rule and lets a new metric miss it"],"lo":["LO2"]},{"id":"check-types-q1","slide":"check-types","type":"single","prompt":"The desk has simple metrics tickets_resolved and tickets_reopened_7d.","options":[{"key":"A","text":"A simple metric with agg: average"},{"key":"B","text":"A derived metric dividing two averages"},{"key":"C","text":"A cumulative metric"},{"key":"D","text":"A ratio of tickets_reopened_7d to tickets_resolved"}],"correct":[3],"explanation":"A ratio divides the two sums at whatever grain is asked, so it stays right by queue, by day or by month.","misconceptions":["A simple metric aggregates one column; a share needs a numerator and a denominator","A derived metric could divide too, but it cannot re-sum both parts at each grain the way a ratio does","A running total answers a different question: how many so far",""],"lo":["LO2"]},{"id":"check-grain-q1","slide":"check-grain","type":"single","prompt":"A model joins credits to messages and sums the credit amount: 5,150.24 for March instead of 2,180.58.","options":[{"key":"A","text":"Replace sum(amount) with sum(distinct amount)"},{"key":"B","text":"Sum credits in a model at credit grain, with no join to messages"},{"key":"C","text":"Divide the total by the average number of messages per ticket"},{"key":"D","text":"Add a filter on the month of the message"}],"correct":[1],"explanation":"The amount belongs to the credit. Summed at its own grain, each credit counts once; any dimension it needs comes from the ticket, many-to-one.","misconceptions":["A distinct sum also drops two different credits that happen to have the same amount","","The multiplier differs month by month; dividing by an average gives another wrong figure","The filter does not change how many times each credit is repeated"],"lo":["LO2"]}],"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":"day1.md","llms":"../llms.txt"},"tasks":[],"tools":[]},"bridge":{"allowedOrigins":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

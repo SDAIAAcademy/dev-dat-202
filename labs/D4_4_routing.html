@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 4.4 · Addition: the routing decision memo and the capstone subject area · Analytics Engineering and Semantic Layers</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D4_4_routing.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day4.html#lab-4-4">Back to the slides</a></nav></div>
+<span class="tag">Lab 4.4</span>
+<h1>Addition: the routing decision memo and the capstone subject area</h1>
+<p>Write the routing memo from the report, with a decision and safeguards per question type, and choose the capstone subject area</p>
+<div class="meta"><span>30 minutes</span><span>Day 4</span><span>Session 4: Deciding what to route</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="4.4">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>A routing memo: a stated tolerance for wrong figures, a decision per question type (route, route with confirmation, or do not route) from the upper bound of each wrong-answer rate, the safeguards, and who may change what. Then the capstone subject area, chosen.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The course environment active; the lab's folder from the kit (the reference of Lab 4.3, <code>memo/routing_memo.md</code> and <code>capstone/subject_area.md</code>)</li>
+    <li>This lab is an addition to the catalog's lab lines: it prepares the capstone's decision memo</li>
+    <li>AI policy: <b>tutor</b>. The decisions and their reasons are yours</li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and regenerate the report <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">python labs/kit/lab.py start 4.4
+cd ../dd202-labs/4.4
+dbt build
+python tools/nlq_eval.py run --condition raw --out runs/raw.jsonl
+python tools/nlq_eval.py run --condition semantic --out runs/semantic.jsonl
+python tools/nlq_eval.py report runs/raw.jsonl runs/semantic.jsonl --out reports/nlq_report.md</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>State the tolerance and read the upper bounds <span class="min">6 min</span></h3>
+    <p>Write the share of wrong figures the readers accept, as a number, and who set it. For each question type, the upper bound of the wrong-answer rate is one minus the lower bound of accuracy's interval.</p>
+  </div>
+
+  <div class="step">
+    <h3>Decide each question type and its safeguards <span class="min">10 min</span></h3>
+    <p>Fill the table: route only when the upper bound is within the tolerance; route with confirmation (the asker sees the request and the metric's definition and confirms) when the observed rate is low but the evidence too thin; otherwise do not route. Then what is never routed, what would change the decision, and the segregation of duties.</p>
+  </div>
+
+  <div class="step">
+    <h3>Choose the capstone subject area <span class="min">6 min</span></h3>
+    <p>Seller payouts and commissions, delivery performance, or returns. The capstone brief, <code>labs/capstone/BRIEF.md</code> in the course folder, gives each area's owner and stated rules and says how its extracts reach your repository (<code>python labs/kit/lab.py capstone</code>, after this lab's commit). Fill <code>capstone/subject_area.md</code>.</p>
+  </div>
+
+  <div class="step">
+    <h3>Commit <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">git add memo capstone runs reports
+git commit -m "Routing memo and capstone subject area"
+python labs/kit/lab.py check 4.4     # in the course folder</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Work out how many questions of one type would show a wrong-answer rate under 5% with 95% confidence, if every answer were right.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Which question type would you route first, and what evidence would make you stop?</li>
+    <li>Who may change the tolerance, and who may not?</li>
+    <li>If the figures came from the stand-in, what is this memo, and what is it not?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference: <code>labs/solutions/4_4/</code>, from a stand-in run on seed 202. With ten questions per type, even ten correct out of ten leaves a 95% Wilson interval whose lower bound is about 72%, so no type can be shown to meet a tolerance of a few percent: the defensible memo routes nothing unsupervised and asks for more questions. Participants who see this have understood the lab.</p>
+    <p>Stretch answer: with every answer right, the Wilson lower bound passes 95% at about 73 questions. The memo is rehearsed in the capstone review: five minutes of defence, then a metric change the assessor names.</p>
+  </details>
+</article>
+<nav class="pager"><a href="D4_3_accuracy.html" rel="prev">← Previous lab</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Analytics Engineering and Semantic Layers<br><span class="muted">Course version 2027.1.1 · engine 1.0.0 · built 2026-12-08 · commit 474aa00</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T18:47:58Z","version":"2027.1.1","commit":"474aa00"},"course":{"id":"dev-dat-202","code":"DEV-DAT-202","title":"Analytics Engineering and Semantic Layers","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/dev-dat-202/","repo":"SDAIAAcademy/dev-dat-202","home":"../index.html"},"lab":{"id":"4.4","title":"Addition: the routing decision memo and the capstone subject area","summary":"Write the routing memo from the report, with a decision and safeguards per question type, and choose the capstone subject area","minutes":30,"day":4,"unit":"Day 4","session":4,"deck":"../slides/day4.html#lab-4-4","prev":"D4_3_accuracy.html","next":null,"alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

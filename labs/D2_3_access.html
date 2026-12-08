@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 2.3 · Semantic model with role-based access (part 2 of 3) · Analytics Engineering and Semantic Layers</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D2_3_access.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day2.html#lab-2-3">Back to the slides</a></nav></div>
+<span class="tag">Lab 2.3</span>
+<h1>Semantic model with role-based access (part 2 of 3)</h1>
+<p>Classify the fields, write the finance and books roles, and pin each role's reference figures and refusals in tests CI runs</p>
+<div class="meta"><span>35 minutes</span><span>Day 2</span><span>Session 3: Access rules and classification-aware fields</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="2.3">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Every dimension and identifier classified, two roles written as access rules (finance sees every category but no personal data; the books category manager sees books rows only, and neither seller terms nor personal data), and each role's reference figures and refusals pinned in tests that CI runs.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The course environment active; the lab's folder from the kit (the reference of Lab 2.2, a commission metric, and an empty <code>access.yml</code>)</li>
+    <li>The classification levels of the Data Classification Policy (top secret, secret, restricted, public) and the case organisation's own rule, on the slides</li>
+    <li>AI policy: <b>tutor</b></li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab; run validate and read its failures <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">python labs/kit/lab.py start 2.3
+cd ../dd202-labs/2.3
+dbt build
+python tools/sl.py validate</code></pre>
+    <p>Once <code>access.yml</code> exists, validate asks for a classification on every dimension and on the buyer and seller identifiers.</p>
+  </div>
+
+  <div class="step">
+    <h3>Classify the dimensions and identifiers <span class="min">8 min</span></h3>
+    <p>On each column, <code>config: meta: classification:</code> public or restricted, and <code>personal: true</code> for data about an identifiable buyer.</p>
+    <pre class="code" data-file="models/marts/marts.yml"><code class="language-yaml">      - name: postcode_area          # an example column, not one of the lab
+        config:
+          meta: {classification: restricted, personal: true}
+        dimension: {type: categorical}</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Write the two roles in access.yml <span class="min">7 min</span></h3>
+    <p>Each role lists <code>deny_classifications</code> and, for the books category manager, a <code>row_filter</code> in the semantic layer's filter syntax. Try both roles on a few queries; a refused query prints <code>REFUSED</code> and the reason.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">python tools/sl.py query --metrics net_sales --group-by order_line__category --month 2026-03 --role books_category_manager
+python tools/sl.py query --metrics orders --month 2026-03 --role books_category_manager</code></pre>
+    <p>The second query cannot apply the books filter (an order has no single category), so it is refused: the layer fails closed.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write the expectations: figures and refusals <span class="min">11 min</span></h3>
+    <p>In <code>tests/semantic_expectations.yml</code>, at least six cases: reference figures for each role from <code>reference_sql</code> written against the staging views (not the marts), and the refusals each role must get. Run <code>python tools/sl.py test</code>.</p>
+  </div>
+
+  <div class="step">
+    <h3>Add the test to CI and commit <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">python tools/ci_local.py
+git add -A
+git commit -m "Classified fields, two roles, expectations in CI"
+python labs/kit/lab.py check 2.3     # in the course folder</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Add an operations role and say which expectations it needs.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Why is the reference SQL written on staging views and not on the marts?</li>
+    <li>Which of your rules is national guidance and which is the case organisation's own?</li>
+    <li>What would the books category manager see if the layer failed open on <code>orders</code>?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference: <code>labs/solutions/2_3/</code>. The access rules are applied by the course helper <code>tools/sl.py</code>, in the open: MetricFlow itself has no access rules. Products with a semantic layer and access control do the same job with their own syntax; the habits (classify every field, deny by label, filter rows by role, refuse when a filter cannot apply, pin it in tests) carry over.</p>
+    <p>Traps: classifying the buyer segment as personal (it is a public grouping); forgetting the identifiers themselves (validate names them); reference SQL that reuses the semantic layer's answer, which then tests nothing. The check asks the layer as each role and compares with figures it computes from the raw extracts.</p>
+  </details>
+</article>
+<nav class="pager"><a href="D2_2_entities.html" rel="prev">← Previous lab</a><a href="D2_4_preagg.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Analytics Engineering and Semantic Layers<br><span class="muted">Course version 2027.1.1 · engine 1.0.0 · built 2026-12-08 · commit 474aa00</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T18:47:58Z","version":"2027.1.1","commit":"474aa00"},"course":{"id":"dev-dat-202","code":"DEV-DAT-202","title":"Analytics Engineering and Semantic Layers","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/dev-dat-202/","repo":"SDAIAAcademy/dev-dat-202","home":"../index.html"},"lab":{"id":"2.3","title":"Semantic model with role-based access (part 2 of 3)","summary":"Classify the fields, write the finance and books roles, and pin each role's reference figures and refusals in tests CI runs","minutes":35,"day":2,"unit":"Day 2","session":3,"deck":"../slides/day2.html#lab-2-3","prev":"D2_2_entities.html","next":"D2_4_preagg.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

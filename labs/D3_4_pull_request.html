@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 3.4 · Dashboards as code through a pull request (part 3 of 3) · Analytics Engineering and Semantic Layers</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D3_4_pull_request.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day3.html#lab-3-4">Back to the slides</a></nav></div>
+<span class="tag">Lab 3.4</span>
+<h1>Dashboards as code through a pull request (part 3 of 3)</h1>
+<p>Change net sales for change request CR-07 on a branch, show every moved figure, update the pinned tests, get a review and merge</p>
+<div class="meta"><span>30 minutes</span><span>Day 3</span><span>Session 4: One metric edit through a pull request</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="3.4">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Change request CR-07 carried from a branch to a reviewed merge: one edit to the definition of net sales, every moved dashboard figure shown before and after, the tests that pinned the old rule updated, and the decision recorded.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The course environment active; the lab's folder from the kit (the reference of Lab 3.3, <code>requests/CR-07.md</code> and a pull-request template in <code>pr/</code>)</li>
+    <li>A neighbour to review your change, and to be reviewed by you</li>
+    <li>AI policy: <b>tutor</b></li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab, render before, branch <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">python labs/kit/lab.py start 3.4
+cd ../dd202-labs/3.4
+dbt build
+python tools/sl.py preagg build
+python tools/dash.py render
+cp site/figures.json pr/figures_before.json
+git switch -c cr-07</code></pre>
+    <p>Read <code>requests/CR-07.md</code>: what changes, from when, and the acceptance list. On Windows PowerShell, <code>cp</code> works as well.</p>
+  </div>
+
+  <div class="step">
+    <h3>Edit net_sales; update the decision note and glossary <span class="min">6 min</span></h3>
+    <p>One edit in <code>models/marts/marts.yml</code>. Then the places that repeat the old definition in words: the metric's description, its section in <code>metrics/decisions.md</code>, and the net sales note in <code>nlq/glossary.yml</code>, which Day 4 shows to a model.</p>
+  </div>
+
+  <div class="step">
+    <h3>Run the tests; update the ones that pinned the old rule <span class="min">7 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">dbt build
+python tools/sl.py preagg build
+python tools/sl.py test</code></pre>
+    <p>Some tests fail: they encode the old rule. Change each to the new rule and say why in the pull request. Delete none. Ask yourself which tests should still pass unchanged (commission is not part of CR-07).</p>
+  </div>
+
+  <div class="step">
+    <h3>Diff the dashboards and write the pull request <span class="min">8 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">python tools/dash.py render
+python tools/dash.py diff pr/figures_before.json site/figures.json
+python tools/ci_local.py</code></pre>
+    <p>Paste the diff table into <code>pr/CR-07.md</code> (keep the March rows at least, and the count of changed values), list the tests you changed, and commit on the branch.</p>
+  </div>
+
+  <div class="step">
+    <h3>Review with a neighbour and merge <span class="min">5 min</span></h3>
+    <p>Your neighbour reads the diff of your branch against <code>main</code> and the checklist in <code>pr/CR-07.md</code>, ticks it and adds their role as reviewer. The reviewer makes the merge:</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">git switch main
+git -c user.name="Participant B" -c user.email="participant-b@example.invalid" merge --no-ff cr-07 -m "Merge CR-07 after review"
+python labs/kit/lab.py check 3.4     # in the course folder</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Say which readers must hear about CR-07 before the merge, and how you would tell them.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>How many dashboard files did the change touch, and why is that the point?</li>
+    <li>Which failing test told you something you did not already know?</li>
+    <li>What would have happened to Day 4's evaluation if the glossary still said vouchers are deducted?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference: <code>labs/solutions/3_4/</code> (the YAML is generated by <code>labs/_tools/make_stages.py</code>, stage 3.4). LO4's evidence is this merge: one metric edit, both certified dashboards moved, no dashboard file changed. In class the reviewer's identity is set on the command line; on a hosted service the pull request and its review record it.</p>
+    <p>The live review of the capstone repeats this move with a metric the assessor names, so make sure every participant does the merge, not only watches it. Traps: editing <code>commission</code> too (CR-07 says nothing about it); deleting the failing expectations; skipping the rollup rebuild (the page then shows the old figures).</p>
+  </details>
+</article>
+<nav class="pager"><a href="D3_3_certified.html" rel="prev">← Previous lab</a><a href="D4_1_raw_schema.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Analytics Engineering and Semantic Layers<br><span class="muted">Course version 2027.1.1 · engine 1.0.0 · built 2026-12-08 · commit 474aa00</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T18:47:58Z","version":"2027.1.1","commit":"474aa00"},"course":{"id":"dev-dat-202","code":"DEV-DAT-202","title":"Analytics Engineering and Semantic Layers","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/dev-dat-202/","repo":"SDAIAAcademy/dev-dat-202","home":"../index.html"},"lab":{"id":"3.4","title":"Dashboards as code through a pull request (part 3 of 3)","summary":"Change net sales for change request CR-07 on a branch, show every moved figure, update the pinned tests, get a review and merge","minutes":30,"day":3,"unit":"Day 3","session":4,"deck":"../slides/day3.html#lab-3-4","prev":"D3_3_certified.html","next":"D4_1_raw_schema.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

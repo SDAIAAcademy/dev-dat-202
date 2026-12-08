@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="deck" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 3 · The semantic layer as the contract · Analytics Engineering and Semantic Layers</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="day3.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<div class="deck" data-course="Analytics Engineering and Semantic Layers" data-track="ai-engineering" data-day="Day 3">
+<section class="slide title" id="title" data-auto="title" data-minutes="1" data-label="Welcome" data-n="1">
+  <div class="kicker">SDAIA Academy · Analytics Engineering and Semantic Layers</div>
+  <h1>The semantic layer as the contract</h1>
+  <p class="lead mt">Day 3: What an open interchange document carries, dashboards as code, certified against exploratory content, and one definition changed through review</p>
+  <div class="meta"><span class="track">AI Engineering Track</span><span>4 teaching days + capstone day</span><span>4 sessions · 4 labs</span><span>DEV-DAT-202</span></div>
+  <aside class="notes"><p>Ask who read the front page of the open interchange project, and what they think "incubating" means for a team that wants to rely on it. Keep the answers for Session 1.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-auto="agenda" data-minutes="1" data-label="Agenda" data-n="2">
+  <div class="kicker">Today</div>
+  <h2>The semantic layer as the contract</h2>
+  <div class="agenda"><div class="item"><div><b>Session 1 · Open interchange specifications and portability</b><small>The document a transformation framework exports, what another tool can rebuild from it, and the state of the open specification</small></div></div><div class="item"><div><b>Session 2 · Version-controlled definitions</b><small>Dashboards as files of tiles that name metrics, rendered as a role, linted and rendered in CI</small></div></div><div class="item"><div><b>Session 3 · Certified versus exploratory content</b><small>What makes a page certified, where unreviewed queries live, and a rule CI enforces</small></div></div><div class="item"><div><b>Session 4 · One metric edit through a pull request</b><small>A change request carried from branch to merge, every moved figure shown, tests updated and a second reviewer</small></div></div></div>
+  <aside class="notes"><p>Yesterday: tests, entities, access rules, cost. Today the semantic layer becomes the contract: what leaves it in an open document, dashboards that only read it, the line between certified and exploratory pages, and one definition changed through review so that every page moves at once.</p></aside>
+</section>
+
+<section class="slide" id="review-day2" data-lo="LO3" data-minutes="3" data-n="3">
+  <div class="kicker">Review of Day 2</div>
+  <h2>The support desk's cache keys its answers on the request alone. What can go wrong?</h2>
+  <div class="quiz" data-type="single" data-lo="LO3" data-id="review-day2-q1">
+    <p class="lead">The queue Q3 lead and the desk manager ask for the same metric, by month, a minute apart.</p>
+    <div class="opts">
+      <div class="opt" data-why="Freshness is about the data changing; here nothing changed between the two requests" data-k="A">The second answer is a minute stale</div>
+      <div class="opt" data-why="The cache stores results, not rules; the rules still apply to a request that reaches the engine" data-k="B">The access rules stop working for every request</div>
+      <div class="opt" data-ok data-k="C">The manager is served the Q3 lead's filtered figures, or the reverse</div>
+      <div class="opt" data-why="A cache with too few keys answers more often, not less" data-k="D">The cache never answers a second request</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The role changes the answer, so it must be part of the key; so must the access rules and the compiled definitions.</div>
+  </div>
+  <aside class="notes"><p>Answer: one role is served the other's figures. The reverse case is a leak: the Q3 lead sees every queue. Bridge into today: everything that serves figures must go through the same rules.</p></aside>
+</section>
+
+<!-- Session 1 -->
+
+<section data-label="Session 1 · Open interchange" class="slide section" id="s1" data-auto="section" data-session="1" data-minutes="1" data-n="4">
+  <div class="kicker">Session 1</div>
+  <h1>Open interchange specifications and portability</h1>
+  <ul class="bullets outcomes"><li>Read the interchange document a transformation framework writes</li><li>Judge which definitions survive the trip to another tool</li><li>Say what the open specification's status means for a team today</li></ul>
+  <div class="sess-no">01</div>
+</section>
+
+<section data-label="Session 1 · Open interchange" class="slide" id="why-interchange" data-lo="LO1" data-minutes="3" data-n="5" data-session="1">
+  <div class="kicker">Portability</div>
+  <h2>An open interchange document lets another tool read the definitions instead of copying them</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>Without it, each BI tool keeps its own copy of each metric: Day 2's drift again</li>
+      <li>With it, one export, many readers, the same definitions</li>
+      <li>Only if the document carries everything the definition depends on</li>
+    </ul>
+    <div class="card c-teal"><h4>The test of a document</h4><p class="small mb0">Can someone recompute a metric from the document alone and get the semantic layer's figure?</p></div>
+  </div>
+  <aside class="notes"><p>The open specification grew out of an industry initiative called Open Semantic Interchange; it now incubates at the Apache Software Foundation as Apache Ossie. Both names appear in the sources; use the current one.</p></aside>
+</section>
+
+<section data-label="Session 1 · Open interchange" class="slide" id="document-parts" data-lo="LO1" data-minutes="3" data-n="6" data-session="1">
+  <div class="kicker">What a document holds</div>
+  <h2>Datasets, fields, relationships and metrics written as expressions</h2>
+  <pre class="code" data-file="support_semantics.json"><code class="language-json"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;datasets&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;fct_tickets&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;fields&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;ticket_id&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;queue&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;status&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+ <span class="hljs-attr">&quot;relationships&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;from&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;fct_credits.ticket_id&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;to&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;fct_tickets.ticket_id&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+ <span class="hljs-attr">&quot;metrics&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;tickets_resolved&quot;</span><span class="hljs-punctuation">,</span>
+              <span class="hljs-attr">&quot;expression&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;COUNT(CASE WHEN status = &#x27;resolved&#x27; THEN ticket_id END)&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">}</span></code></pre>
+  <p class="small mt">A simplified sketch on the desk's tables, not a document of any version of the specification.</p>
+  <aside class="notes"><p>The real export is larger; the lab reads the one dbt writes for the marketplace. Here only the four parts matter: what a reader of the file can know, and therefore what it cannot.</p></aside>
+</section>
+
+<section data-label="Session 1 · Open interchange" class="slide" id="spec-status" data-lo="LO1" data-minutes="3" data-n="7" data-session="1">
+  <div class="kicker">Status</div>
+  <h2>The specification is incubating and moving; the exports are early versions of it</h2>
+  <ul class="bullets">
+    <li>Apache Ossie (incubating): the core specification's draft is at 0.3.0.dev0, with datasets, relationships and metrics at the top level</li>
+    <li>dbt-core 1.12.8 writes <code>target/osi_document.json</code>, version 0.1.1, in an earlier shape</li>
+    <li>So the export is not a document that conforms to the current draft; a reader written for the draft must translate it</li>
+  </ul>
+  <div class="callout warn mt"><b>Perishable.</b> Both move. Check the versions on the project's pages before each delivery of this session.</div>
+  <aside class="notes"><p>Versions as read when the course was written; the README lists the addresses. Never call the export "conformant". For a team today: read the export as a convenience, keep the semantic layer's interface as the source of truth.</p></aside>
+</section>
+
+<section data-label="Session 1 · Open interchange" class="slide" id="questions-for-export" data-lo="LO1" data-minutes="4" data-n="8" data-session="1">
+  <div class="kicker">Reading an export</div>
+  <h2>Five questions to ask of every metric in an export</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>Does every name in the expression exist as a column of a dataset?</li>
+      <li>Does each part of a metric keep its own date?</li>
+      <li>Is a window or a calendar written down, or only the sum?</li>
+    </ul>
+    <ul class="bullets">
+      <li>Does a field carry its classification, so a reader knows it is personal?</li>
+      <li>Does a relationship say many-to-one, or only which columns match?</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>These are the questions the lab answers metric by metric for the marketplace; do not answer them here for dbt's export. Ask the room to guess which question an export is most likely to fail, then leave it open until the debrief.</p></aside>
+</section>
+
+<section data-label="Session 1 · Open interchange" class="slide" id="recompute" data-lo="LO1" data-minutes="2" data-n="9" data-session="1">
+  <div class="kicker">Proof</div>
+  <h2>Recompute one metric from the document alone, then compare</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>Read</b>the metric's expression and its datasets</div>
+    <div class="arrow">→</div><div class="step c-cyan"><b>Write</b>plain SQL from that, nothing else</div>
+    <div class="arrow">→</div><div class="step c-coral"><b>Compare</b>with the semantic layer's figure</div>
+  </div>
+  <aside class="notes"><p>A metric that recomputes to the cent can be read from the file. A metric that cannot is read through the semantic layer's interface until the format carries what it lost.</p></aside>
+</section>
+
+<section data-label="Session 1 · Open interchange" class="slide" id="perishable" data-lo="LO1" data-minutes="1" data-n="10" data-session="1">
+  <div class="kicker">Decision</div>
+  <h2>For now: read simple metrics from the file; everything else through the layer</h2>
+  <aside class="notes"><p>This is the course's recommendation as of its writing, not a rule. It is the shape of the recommendation participants write at the end of the lab, with their own evidence.</p></aside>
+</section>
+
+<section data-label="Session 1 · Open interchange" class="slide" id="check-export" data-lo="LO1" data-minutes="3" data-n="11" data-session="1">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which test shows whether another tool can use an exported metric?</h2>
+  <div class="quiz" data-type="single" data-lo="LO1" data-id="check-export-q1">
+    <p class="lead">The desk exports its semantic model to an interchange document.</p>
+    <div class="opts">
+      <div class="opt" data-ok data-k="A">Recompute the metric from the document alone and compare with the layer</div>
+      <div class="opt" data-why="A file that validates can still hold an expression that gives another figure" data-k="B">Validate the file against the specification's schema</div>
+      <div class="opt" data-why="The metric's name says nothing about whether its expression is complete" data-k="C">Check that the metric's name appears in the file</div>
+      <div class="opt" data-why="A tool that opens the file without errors can still compute a different figure" data-k="D">Open the file in a second tool and look for errors</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Only a recomputed figure that matches shows that the document carries the whole definition.</div>
+  </div>
+  <aside class="notes"><p>Answer: recompute and compare. The schema check is the tempting one; a valid file can be incomplete.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-3-1" data-auto="lab" data-lab="3.1" data-label="Lab 3.1" data-n="12" data-session="1">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 3.1 · 35 min</div><h2>Addition: the semantic model in an open interchange document</h2><p class="lead small">Read the interchange document dbt writes, recompute March net sales from it alone, and judge which metrics another tool would get right</p><a class="nb" href="../labs/D3_1_interchange.html">D3_1_interchange.html</a></div><ul class="checklist"><li>Start the lab and open the interchange document <span class="min">5 min</span></li><li>Write March net sales from the document alone <span class="min">10 min</span></li><li>Compute net revenue the literal way and compare <span class="min">6 min</span></li><li>Fill the portability table <span class="min">9 min</span></li><li>Write the recommendation and commit <span class="min">5 min</span></li><li class="stretch">✱ Stretch: Rewrite the document's net_sales in the specification's flat shape by hand</li></ul></div>
+  <aside class="notes"><p>An addition to the catalog's lab lines, not scored. AI-tutor. Participants start from the reference of Day 2. The document is written by <code>dbt parse</code>. Let participants find what each metric loses; the debrief opens Session 2.</p></aside>
+</section>
+
+<!-- Session 2 -->
+
+<section data-label="Session 2 · Dashboard definitions" class="slide section" id="s2" data-auto="section" data-session="2" data-minutes="1" data-n="13">
+  <div class="kicker">Session 2</div>
+  <h1>Version-controlled definitions</h1>
+  <ul class="bullets outcomes"><li>Write a dashboard as a file of tiles that name metrics, not SQL</li><li>Render it as a role so the access rules apply to every tile</li><li>Lint and render the dashboards in continuous integration</li></ul>
+  <div class="sess-no">02</div>
+</section>
+
+<section data-label="Session 2 · Dashboard definitions" class="slide" id="debrief-3-1" data-lo="LO1" data-minutes="3" data-n="14" data-session="2">
+  <div class="kicker">Lab 3.1 debrief</div>
+  <h2>The export carried the sums and lost what made the other metrics right</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>Year to date was exported with net sales' expression: right name, wrong figure</li>
+      <li>Net revenue lost each part's own date</li>
+      <li><code>order__status</code> is MetricFlow's name, not a column</li>
+    </ul>
+    <ul class="bullets">
+      <li>Buyers' personal fields were exported as ordinary dimensions</li>
+      <li>No owners, no access rules, no cardinality on relationships</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Ask which finding worried the room most. Usually the year-to-date metric: a reader would trust it. The personal fields are the finding for the data protection officer.</p></aside>
+</section>
+
+<section data-label="Session 2 · Dashboard definitions" class="slide" id="dashboard-file" data-lo="LO4" data-minutes="3" data-n="15" data-session="2">
+  <div class="kicker">Dashboards as code</div>
+  <h2>A dashboard is a file of tiles, and each tile names metrics, not SQL</h2>
+  <pre class="code" data-file="dashboards/desk_weekly.yml"><code class="language-yaml"><span class="hljs-attr">dashboard:</span> <span class="hljs-string">desk_weekly</span>
+<span class="hljs-attr">title:</span> <span class="hljs-string">Support</span> <span class="hljs-string">desk,</span> <span class="hljs-string">weekly</span>
+<span class="hljs-attr">status:</span> <span class="hljs-string">certified</span>
+<span class="hljs-attr">owner:</span> <span class="hljs-string">the</span> <span class="hljs-string">support</span> <span class="hljs-string">lead</span>
+<span class="hljs-attr">role:</span> <span class="hljs-string">desk_manager</span>
+<span class="hljs-attr">tiles:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">title:</span> <span class="hljs-string">Tickets</span> <span class="hljs-string">resolved</span> <span class="hljs-string">by</span> <span class="hljs-string">week</span>
+    <span class="hljs-attr">metrics:</span> [<span class="hljs-string">tickets_resolved</span>]
+    <span class="hljs-attr">group_by:</span> [<span class="hljs-string">metric_time__week</span>]</code></pre>
+  <aside class="notes"><p>The tool slot's examples (versioned exports of a BI tool, Markdown-and-SQL report generators) share this idea: the page is a text file in the repository. The course's <code>tools/dash.py</code> is deliberately small so its rules can be read in a minute.</p></aside>
+</section>
+
+<section data-label="Session 2 · Dashboard definitions" class="slide" id="render-as-role" data-lo="LO4" data-minutes="3" data-n="16" data-session="2">
+  <div class="kicker">Rendering</div>
+  <h2>Every tile is asked as the dashboard's role, so the access rules apply to the page</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>File</b>tiles and a role</div>
+    <div class="arrow">→</div><div class="step c-cyan"><b>Layer</b>each tile as that role</div>
+    <div class="arrow">→</div><div class="step c-purple"><b>Page</b>Markdown and HTML</div>
+    <div class="arrow">→</div><div class="step c-amber"><b>Figures</b>a JSON file of every value</div>
+  </div>
+  <aside class="notes"><p>The JSON of figures is what makes a pull request reviewable: two renders can be compared value by value. That comes back in Session 4.</p></aside>
+</section>
+
+<section data-label="Session 2 · Dashboard definitions" class="slide" id="filter-in-role" data-lo="LO4" data-minutes="3" data-n="17" data-session="2">
+  <div class="kicker">Where filters live</div>
+  <h2>A restriction belongs to the role, not to the page</h2>
+  <div class="cols cols-2">
+    <div class="card c-coral"><h4>On the page</h4><p class="small mb0">A tile's <code>where</code> limits the Q3 lead's page to Q3. Copy the tile to a new page and the limit is gone.</p></div>
+    <div class="card c-teal"><h4>On the role</h4><p class="small mb0">The role's row filter applies to every request as that role, on any page, and cannot be removed by the page.</p></div>
+  </div>
+  <aside class="notes"><p>A tile's <code>where</code> is fine for a question ("March only"); it is not a control. Ask which of the two a reviewer must read when the page changes: only the page, because the control is elsewhere and pinned by tests.</p></aside>
+</section>
+
+<section data-label="Session 2 · Dashboard definitions" class="slide" id="lint-rules" data-lo="LO4" data-minutes="3" data-n="18" data-session="2">
+  <div class="kicker">Rules a machine can check</div>
+  <h2>Lint refuses a dashboard file that breaks a rule, before anyone reviews it</h2>
+  <ul class="bullets">
+    <li>A certified dashboard has an owner and a role</li>
+    <li>Every tile of a certified dashboard reads metrics from the semantic layer</li>
+    <li>A tile with SQL of its own makes a page exploratory: owner and review date required</li>
+  </ul>
+  <pre class="code mt" data-file="terminal"><code class="language-bash">python tools/dash.py lint
+python tools/dash.py render</code></pre>
+  <aside class="notes"><p>These are the rules in the docstring of <code>tools/dash.py</code>. A rule a machine checks is a rule a reviewer does not have to remember.</p></aside>
+</section>
+
+<section data-label="Session 2 · Dashboard definitions" class="slide" id="ci-renders" data-lo="LO4" data-minutes="3" data-n="19" data-session="2">
+  <div class="kicker">Continuous integration</div>
+  <h2>CI builds, tests, lints and renders, in that order</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>dbt build</b>models and tests</div>
+    <div class="arrow">→</div><div class="step c-cyan"><b>sl.py test</b>figures per role</div>
+    <div class="arrow">→</div><div class="step c-purple"><b>dash.py lint</b>certification rules</div>
+    <div class="arrow">→</div><div class="step c-amber"><b>dash.py render</b>every page</div>
+  </div>
+  <aside class="notes"><p>The order matters: a page is rendered only from a warehouse whose tests passed. In the lab participants add the last two steps to the CI file.</p></aside>
+</section>
+
+<section data-label="Session 2 · Dashboard definitions" class="slide" id="review-a-tile" data-lo="LO4" data-minutes="3" data-n="20" data-session="2">
+  <div class="kicker">Review</div>
+  <h2>A reviewer reads a small diff of names, not a page of SQL</h2>
+  <pre class="code" data-file="dashboards/desk_weekly.yml (diff)"><code class="language-diff">   - title: Tickets resolved by week
+<span class="hljs-deletion">-    metrics: [tickets_resolved]</span>
+<span class="hljs-addition">+    metrics: [tickets_resolved, tickets_opened]</span>
+     group_by: [metric_time__week]</code></pre>
+  <aside class="notes"><p>The definitions are reviewed once, where they live. A page change only says which metrics, by which dimensions: anyone can review it.</p></aside>
+</section>
+
+<section data-label="Session 2 · Dashboard definitions" class="slide" id="check-dashboards" data-lo="LO4" data-minutes="3" data-n="21" data-session="2">
+  <div class="kicker">Checkpoint</div>
+  <h2>Where should "Q3 tickets only" live for the queue Q3 lead's page?</h2>
+  <div class="quiz" data-type="single" data-lo="LO4" data-id="check-dashboards-q1">
+    <p class="lead">The Q3 lead must never see another queue's tickets, on any page.</p>
+    <div class="opts">
+      <div class="opt" data-why="A tile's filter is copied or removed with the tile; it is not a control" data-k="A">In a where on every tile of the page</div>
+      <div class="opt" data-why="The metric serves every role; a queue filter there would hide other queues from everyone" data-k="B">In the metric's filter</div>
+      <div class="opt" data-why="A separate model per queue multiplies definitions, the drift the layer exists to stop" data-k="C">In a mart built for queue Q3</div>
+      <div class="opt" data-ok data-k="D">In the role's row filter in access.yml</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The role's filter applies to every request as that role, whatever the page says, and is pinned by tests.</div>
+  </div>
+  <aside class="notes"><p>Answer: the role's row filter. Ask what a new page for the Q3 lead needs to be safe: only the role.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-3-2" data-auto="lab" data-lab="3.2" data-label="Lab 3.2" data-n="22" data-session="2">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 3.2 · 35 min</div><h2>Dashboards as code through a pull request (part 1 of 3)</h2><p class="lead small">Write the finance and books dashboards as files that read only from the semantic layer, render them as their roles, and add lint and render to CI</p><a class="nb" href="../labs/D3_2_dashboards.html">D3_2_dashboards.html</a></div><ul class="checklist"><li>Start the lab and render the example <span class="min">4 min</span></li><li>Write the finance dashboard <span class="min">9 min</span></li><li>Write the books dashboard and render it as its role <span class="min">9 min</span></li><li>Compare a tile with the semantic layer's answer <span class="min">6 min</span></li><li>Lint and render in CI; commit <span class="min">7 min</span></li><li class="stretch">✱ Stretch: Add a tile the books role may not see, render, and read what the page shows</li></ul></div>
+  <aside class="notes"><p>AI-tutor. Participants start from the reference of Lab 3.1. Watch for a role in the dashboard that is not in <code>access.yml</code>: every tile is then refused.</p></aside>
+</section>
+
+<!-- Session 3 -->
+
+<section class="slide section" id="s3" data-auto="section" data-session="3" data-minutes="1" data-n="23">
+  <div class="kicker">Session 3</div>
+  <h1>Certified versus exploratory content</h1>
+  <ul class="bullets outcomes"><li>State what certifies a dashboard and who may certify it</li><li>Move an unreviewed query to an exploratory page with an owner and a review date</li><li>Make CI refuse a certified page that bypasses the semantic layer</li></ul>
+  <div class="sess-no">03</div>
+</section>
+
+<section class="slide" id="what-certifies" data-lo="LO4" data-minutes="3" data-n="24" data-session="3">
+  <div class="kicker">Certified content</div>
+  <h2>A certified page reads only reviewed definitions, has an owner, and is in the register</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Reviewed definitions</h4><p class="small mb0">Every tile names metrics from the semantic layer.</p></div>
+    <div class="card c-cyan"><h4>An owner</h4><p class="small mb0">A role who answers for its figures.</p></div>
+    <div class="card c-purple"><h4>In the register</h4><p class="small mb0">Listed with who certified it and when.</p></div>
+  </div>
+  <aside class="notes"><p>Certified means "you may put this figure in a report without asking". Ask the room how they would know a page is certified at work today. Often: they would not.</p></aside>
+</section>
+
+<section class="slide" id="who-certifies" data-lo="LO4" data-minutes="3" data-n="25" data-session="3">
+  <div class="kicker">Segregation of duties</div>
+  <h2>The author asks for certification; the metric's owner grants it</h2>
+  <ul class="bullets">
+    <li>The analyst who built the page never certifies it</li>
+    <li>The owner checks that every tile answers the question its title asks</li>
+    <li>The register records both, by role, with the date</li>
+  </ul>
+  <aside class="notes"><p>The same rule as Day 1's decisions and Day 2's owners: the person who computes is not the person who approves.</p></aside>
+</section>
+
+<section class="slide" id="exploratory" data-lo="LO4" data-minutes="3" data-n="26" data-session="3">
+  <div class="kicker">Exploratory content</div>
+  <h2>Unreviewed queries are allowed, on a page that says so, with an owner and a date</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li><code>status: exploratory</code>: never listed as certified</li>
+      <li>An owner who answers questions about it</li>
+      <li>A <code>review_by</code> date: by then it is certified or removed</li>
+    </ul>
+    <div class="callout tip"><b>Why not forbid them?</b> New questions start as exploration. Forbidding it moves it to spreadsheets, where nobody can see it.</div>
+  </div>
+  <aside class="notes"><p>The review date is what stops exploratory pages from becoming permanent. Ask who checks it: CI can, when the date is in the file.</p></aside>
+</section>
+
+<section class="slide" id="decay" data-lo="LO4" data-minutes="3" data-n="27" data-session="3">
+  <div class="kicker">How certified pages decay</div>
+  <h2>A certified page goes wrong one convenient tile at a time</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>Certified</b>metrics only</div>
+    <div class="arrow">→</div><div class="step c-amber"><b>A request</b>"just add this one number"</div>
+    <div class="arrow">→</div><div class="step c-coral"><b>A SQL tile</b>on the trusted page, unreviewed</div>
+  </div>
+  <div class="callout warn mt"><b>What goes wrong.</b> A rule written only in a wiki. A rule in CI fails the build the day the tile is added.</div>
+  <aside class="notes"><p>In the lab the operations page was certified before CI had the rule. Let participants find why it reached certified status; that is a "check yourself" question.</p></aside>
+</section>
+
+<section class="slide" id="ci-refuses" data-lo="LO4" data-minutes="3" data-n="28" data-session="3">
+  <div class="kicker">The rule in CI</div>
+  <h2>CI refuses a certified page with a tile that bypasses the semantic layer</h2>
+  <pre class="code s" data-file="terminal"><code class="language-text">FAIL desk_weekly.yml: tile &#x27;Messages per ticket&#x27; has its own SQL; a certified dashboard reads only from the semantic layer
+lint: 2 dashboards, 1 problem</code></pre>
+  <p class="lead mt">Two honest fixes: make the tile a metric, through review, or move it to an exploratory page.</p>
+  <aside class="notes"><p>The message format of <code>tools/dash.py lint</code>, written out for the desk's page (the desk has no repository; the lab shows the marketplace's real run). The dishonest fix is to mark the whole page exploratory: CI passes and the team loses its certified page.</p></aside>
+</section>
+
+<section class="slide" id="unagreed-question" data-lo="LO4" data-minutes="3" data-n="29" data-session="3">
+  <div class="kicker">A fair question without a definition</div>
+  <h2>Some tiles are not wrong, only not agreed yet</h2>
+  <div class="cols cols-2">
+    <div class="card c-navy"><h4>Messages per ticket</h4><p class="small mb0">Count automatic replies? Spam tickets? Tickets still open? Until the support lead decides, the figure has no definition.</p></div>
+    <div class="card c-teal"><h4>Where it goes</h4><p class="small mb0">An exploratory page, owned, with a review date, and a request to the owner to decide.</p></div>
+  </div>
+  <aside class="notes"><p>Contrast with an error: an error is fixed, a question without a definition is sent to its owner. Do not delete a tile someone uses without asking them.</p></aside>
+</section>
+
+<section class="slide" id="register" data-lo="LO4" data-minutes="3" data-n="30" data-session="3">
+  <div class="kicker">The register</div>
+  <h2>One table lists every page, its status, its owner and who certified it</h2>
+  <table class="t small">
+    <tr><th>Page</th><th>Status</th><th>Owner</th><th>Certified by</th></tr>
+    <tr><td>desk_weekly</td><td>certified</td><td>support lead</td><td>support lead, on the analyst's request</td></tr>
+    <tr><td>desk_explore</td><td>exploratory, review by a set date</td><td>support lead</td><td>not certified</td></tr>
+  </table>
+  <aside class="notes"><p>The register is a file in the repository, reviewed like everything else. The lab fills it for the marketplace's four pages.</p></aside>
+</section>
+
+<section class="slide" id="check-certified" data-lo="LO4" data-minutes="3" data-n="31" data-session="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>CI fails: a certified page has a SQL tile the operations team uses daily. What is the right fix?</h2>
+  <div class="quiz" data-type="single" data-lo="LO4" data-id="check-certified-q1">
+    <p class="lead">The tile's question has no agreed definition yet.</p>
+    <div class="opts">
+      <div class="opt" data-why="CI passes, and the team loses its certified page for the sake of one tile" data-k="A">Mark the whole page exploratory</div>
+      <div class="opt" data-ok data-k="B">Move the tile to an exploratory page with an owner and a review date</div>
+      <div class="opt" data-why="Deleting a tile the team uses, without asking its owner, moves the question to a spreadsheet" data-k="C">Delete the tile</div>
+      <div class="opt" data-why="An exception switches off the rule for the page; the next SQL tile passes too" data-k="D">Add the page to a list of exceptions in the lint step</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The certified page stays certified, the question stays visible, and its owner has a date to decide it by.</div>
+  </div>
+  <aside class="notes"><p>Answer: move it to an exploratory page. The trap answer for most rooms is the first one, because it makes CI green fastest.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-3-3" data-auto="lab" data-lab="3.3" data-label="Lab 3.3" data-n="32" data-session="3">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 3.3 · 35 min</div><h2>Dashboards as code through a pull request (part 2 of 3)</h2><p class="lead small">Make CI pass again by certifying the operations dashboard properly: metrics only, with the unreviewed query moved to an exploratory page</p><a class="nb" href="../labs/D3_3_certified.html">D3_3_certified.html</a></div><ul class="checklist"><li>Start the lab, run CI and read the failure <span class="min">4 min</span></li><li>Read the two SQL tiles: which is an error, which a question <span class="min">7 min</span></li><li>Replace the cash tile with cash_collected <span class="min">7 min</span></li><li>Move lines per order to an exploratory page <span class="min">7 min</span></li><li>Register the dashboards, run CI, commit <span class="min">10 min</span></li><li class="stretch">✱ Stretch: Turn lines per order into a metric and say which dashboard the tile moves to</li></ul></div>
+  <aside class="notes"><p>AI-tutor. The starting folder's operations page is certified and has two SQL tiles; CI now refuses it. Do not say what is wrong with either tile; participants find it by reading the SQL and asking the layer.</p></aside>
+</section>
+
+<!-- Session 4 -->
+
+<section class="slide section" id="s4" data-auto="section" data-session="4" data-minutes="1" data-n="33">
+  <div class="kicker">Session 4</div>
+  <h1>One metric edit through a pull request</h1>
+  <ul class="bullets outcomes"><li>Carry a change request from a branch to a merge with the evidence a reviewer needs</li><li>Show every dashboard figure the change moves, before and after</li><li>Keep tests honest when a definition changes: update them, never delete them</li></ul>
+  <div class="sess-no">04</div>
+</section>
+
+<section class="slide" id="change-request" data-lo="LO4" data-minutes="3" data-n="34" data-session="4">
+  <div class="kicker">A change request</div>
+  <h2>A definition changes because its owner asks, in writing, with acceptance criteria</h2>
+  <div class="cols cols-2">
+    <div class="card c-navy"><h4>The desk's request</h4><p class="small mb0">"From next month, spam tickets that an agent closed count as resolved work." From: the support lead.</p></div>
+    <ul class="bullets">
+      <li>One edit to the definition; no page file changes</li>
+      <li>Every moved figure shown before and after</li>
+      <li>Tests updated in the same pull request</li>
+      <li>Reviewed and merged by someone else</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The lab's request, CR-07, comes from the finance lead and changes net sales. The desk's request is the parallel; its figures follow.</p></aside>
+</section>
+
+<section class="slide" id="one-edit-moves" data-lo="LO4" data-minutes="3" data-n="35" data-session="4">
+  <div class="kicker">The point of the layer</div>
+  <h2>One edit to the metric moves every page that reads it</h2>
+  <table class="t small">
+    <tr><th>March 2026, tickets_resolved</th><th>Before</th><th>After</th></tr>
+    <tr><td>Desk monthly page, March</td><td>610</td><td>653</td></tr>
+    <tr><td>Staffing page, March</td><td>610</td><td>653</td></tr>
+  </table>
+  <p class="small mt">The metric's filter dropped "not spam"; no page file changed. From <code>labs/_tools/slide_examples.py bridge</code>, steps D0 and D1.</p>
+  <aside class="notes"><p>Before the layer, this request meant finding every query that counted resolved tickets and hoping none was missed. Ask: how many files changed? One.</p></aside>
+</section>
+
+<section class="slide" id="pr-flow" data-lo="LO4" data-minutes="3" data-n="36" data-session="4">
+  <div class="kicker">From branch to merge</div>
+  <h2>The pull request carries the evidence a reviewer needs</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>Before</b>render; keep the figures</div>
+    <div class="arrow">→</div><div class="step c-cyan"><b>Branch</b>edit, update tests, rebuild</div>
+    <div class="arrow">→</div><div class="step c-purple"><b>After</b>render; diff the figures</div>
+    <div class="arrow">→</div><div class="step c-amber"><b>Review</b>a second person merges</div>
+  </div>
+  <pre class="code mt" data-file="terminal"><code class="language-bash">python tools/dash.py diff figures_before.json site/figures.json</code></pre>
+  <aside class="notes"><p>Render before the branch, or there is nothing to compare with. The diff lists every changed value with its page and tile.</p></aside>
+</section>
+
+<section class="slide" id="tests-honest" data-lo="LO4" data-minutes="3" data-n="37" data-session="4">
+  <div class="kicker">Tests after a change</div>
+  <h2>When a definition changes, the tests that pinned the old one fail: update them, never delete them</h2>
+  <ul class="bullets">
+    <li>A failing expectation is the evidence that the change reached the figures</li>
+    <li>Update its reference SQL to the new rule, in the same pull request</li>
+    <li>A deleted test is a rule nobody checks any more</li>
+  </ul>
+  <aside class="notes"><p>Ask which failing test told the participants something they did not already know; it is a "check yourself" question of the lab. Usually one they had forgotten existed.</p></aside>
+</section>
+
+<section class="slide" id="rebuild-copies" data-lo="LO4" data-minutes="2" data-n="38" data-session="4">
+  <div class="kicker">Copies</div>
+  <h2>Rebuild the rollups before rendering, or the page shows the old rule</h2>
+  <aside class="notes"><p>Day 2's staleness, now with a cost: the page would show yesterday's definition under today's. The CI order (build, rollups, tests, lint, render) prevents it.</p></aside>
+</section>
+
+<section class="slide" id="pr-template" data-lo="LO4" data-minutes="3" data-n="39" data-session="4">
+  <div class="kicker">The reviewer's checklist</div>
+  <h2>A reviewer approves what the pull request shows, nothing it only claims</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>The request and its owner</li>
+      <li>The one edit</li>
+      <li>Every changed figure, before and after</li>
+    </ul>
+    <ul class="bullets">
+      <li>Each updated test and why it changed</li>
+      <li>The decision note updated</li>
+      <li>CI green</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The lab's pull request template has these sections. The reviewer is a second git identity in class; on a hosted service, the review is recorded by the service.</p></aside>
+</section>
+
+<section class="slide" id="merge-by-reviewer" data-lo="LO4" data-minutes="3" data-n="40" data-session="4">
+  <div class="kicker">Segregation of duties</div>
+  <h2>The author never merges their own change to a definition</h2>
+  <pre class="code" data-file="terminal"><code class="language-bash">git switch main
+git -c user.name=<span class="hljs-string">&quot;Participant B&quot;</span> -c user.email=<span class="hljs-string">&quot;participant-b@example.invalid&quot;</span> merge --no-ff cr-desk-01</code></pre>
+  <aside class="notes"><p>In class the reviewer's identity is set on the command line for one command, never in the global configuration. The check reads the merge commit and refuses a merge by the author.</p></aside>
+</section>
+
+<section class="slide" id="check-pr" data-lo="LO4" data-minutes="3" data-n="41" data-session="4">
+  <div class="kicker">Checkpoint</div>
+  <h2>After the desk's edit, an expectation for March fails. What belongs in the pull request?</h2>
+  <div class="quiz" data-type="single" data-lo="LO4" data-id="check-pr-q1">
+    <p class="lead">The expectation pinned 610 resolved tickets; the new rule gives 653.</p>
+    <div class="opts">
+      <div class="opt" data-why="Deleting it leaves the new rule with no test at all" data-k="A">Delete the expectation, since the rule changed</div>
+      <div class="opt" data-why="A wider tolerance hides the change and every later error of the same size" data-k="B">Raise the expectation's tolerance until it passes</div>
+      <div class="opt" data-ok data-k="C">Update its reference SQL to the new rule and explain the change</div>
+      <div class="opt" data-why="A test switched off in CI is a deleted test that still looks present" data-k="D">Mark the expectation as skipped until next month</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The test keeps checking the metric, now against the new rule, and the reviewer sees why it changed.</div>
+  </div>
+  <aside class="notes"><p>Answer: update the reference SQL. Ask what the reviewer should compare: the new reference figure with the after-render figure.</p></aside>
+</section>
+
+<section class="slide" id="live-review-preview" data-lo="LO4" data-minutes="3" data-n="42" data-session="4">
+  <div class="kicker">The capstone's live review</div>
+  <h2>In the capstone review the assessor names a metric, and you change it live</h2>
+  <ul class="bullets">
+    <li>Five minutes: change the definition, update the tests, show every figure that moves</li>
+    <li>The same move as this lab, on your own repository</li>
+    <li>So do the merge yourself today, do not only watch it</li>
+  </ul>
+  <aside class="notes"><p>This is the authenticity check of the assessment: the participant changes a metric the assessor names and traces its effect. Make sure every participant performs the merge in Lab 3.4.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-3-4" data-auto="lab" data-lab="3.4" data-label="Lab 3.4" data-n="43" data-session="4">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 3.4 · 30 min</div><h2>Dashboards as code through a pull request (part 3 of 3)</h2><p class="lead small">Change net sales for change request CR-07 on a branch, show every moved figure, update the pinned tests, get a review and merge</p><a class="nb" href="../labs/D3_4_pull_request.html">D3_4_pull_request.html</a></div><ul class="checklist"><li>Start the lab, render before, branch <span class="min">4 min</span></li><li>Edit net_sales; update the decision note and glossary <span class="min">6 min</span></li><li>Run the tests; update the ones that pinned the old rule <span class="min">7 min</span></li><li>Diff the dashboards and write the pull request <span class="min">8 min</span></li><li>Review with a neighbour and merge <span class="min">5 min</span></li><li class="stretch">✱ Stretch: Say which readers must hear about CR-07 before the merge, and how you would tell them</li></ul></div>
+  <aside class="notes"><p>AI-tutor. Participants start from the reference of Lab 3.3. The request is in <code>requests/CR-07.md</code>. Watch for edits to commission (the request says nothing about it), deleted expectations, and a missing rollup rebuild.</p></aside>
+</section>
+
+<section class="slide" id="wrap-up" data-minutes="2" data-n="44" data-session="4">
+  <div class="kicker">Day 3 · wrap-up</div>
+  <h2>Three things to keep</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Exports are not yet the contract</h4><p class="small mb0">Recompute before you trust a definition read from a file.</p></div>
+    <div class="card c-coral"><h4>Pages only name metrics</h4><p class="small mb0">Certified pages read the layer as a role; CI enforces it.</p></div>
+    <div class="card c-purple"><h4>One edit, every page</h4><p class="small mb0">Through a pull request with the evidence, merged by someone else.</p></div>
+  </div>
+  <aside class="notes"><p>Ask each participant how many files their CR-07 changed, and how many pages moved.</p></aside>
+</section>
+
+<section class="slide dark" id="next" data-label="Next" data-minutes="1" data-n="45" data-session="4">
+  <div class="kicker">Next</div>
+  <h2>Day 4: natural-language querying, measured</h2>
+  <p class="lead">Before then (about 30 minutes): finish any lab of today, and write three questions a manager might type about net revenue that you think a model would answer wrongly.</p>
+  <aside class="notes"><p>Collect the questions at the start of Day 4: they seed the discussion of failure modes. No new installs; a model endpoint is optional, the stand-in runs without one.</p></aside>
+</section>
+</div>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T18:47:58Z","version":"2027.1.1","commit":"474aa00"},"course":{"id":"dev-dat-202","code":"DEV-DAT-202","title":"Analytics Engineering and Semantic Layers","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/dev-dat-202/","repo":"SDAIAAcademy/dev-dat-202","home":"../index.html"},"deck":{"id":"day3","kind":"day","day":3,"label":"Day 3","title":"The semantic layer as the contract","prev":"day2.html","next":"day4.html","md":"day3.md","alt":{}},"sessions":[{"n":1,"label":"Session 1","title":"Open interchange specifications and portability","slide":"s1","outcomes":["Read the interchange document a transformation framework writes","Judge which definitions survive the trip to another tool","Say what the open specification's status means for a team today"],"minutes":60,"lab":{"id":"3.1","title":"Addition: the semantic model in an open interchange document","minutes":35,"href":"../labs/D3_1_interchange.html"}},{"n":2,"label":"Session 2","title":"Version-controlled definitions","slide":"s2","outcomes":["Write a dashboard as a file of tiles that name metrics, not SQL","Render it as a role so the access rules apply to every tile","Lint and render the dashboards in continuous integration"],"minutes":60,"lab":{"id":"3.2","title":"Dashboards as code through a pull request (part 1 of 3)","minutes":35,"href":"../labs/D3_2_dashboards.html"}},{"n":3,"label":"Session 3","title":"Certified versus exploratory content","slide":"s3","outcomes":["State what certifies a dashboard and who may certify it","Move an unreviewed query to an exploratory page with an owner and a review date","Make CI refuse a certified page that bypasses the semantic layer"],"minutes":60,"lab":{"id":"3.3","title":"Dashboards as code through a pull request (part 2 of 3)","minutes":35,"href":"../labs/D3_3_certified.html"}},{"n":4,"label":"Session 4","title":"One metric edit through a pull request","slide":"s4","outcomes":["Carry a change request from a branch to a merge with the evidence a reviewer needs","Show every dashboard figure the change moves, before and after","Keep tests honest when a definition changes: update them, never delete them"],"minutes":60,"lab":{"id":"3.4","title":"Dashboards as code through a pull request (part 3 of 3)","minutes":30,"href":"../labs/D3_4_pull_request.html"}}],"slides":[{"id":"title","n":1,"title":"The semantic layer as the contract","kind":"title","session":0,"hash":"7c2decbc","md":"#### [day3#title] The semantic layer as the contract\n\n*SDAIA Academy · Analytics Engineering and Semantic Layers*\n\nDay 3: What an open interchange document carries, dashboards as code, certified against exploratory content, and one definition changed through review\n\nAI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs · DEV-DAT-202","notes":"Ask who read the front page of the open interchange project, and what they think \"incubating\" means for a team that wants to rely on it. Keep the answers for Session 1.","minutes":1,"lo":[]},{"id":"agenda","n":2,"title":"The semantic layer as the contract","kind":"content","session":0,"hash":"e8290c4c","md":"#### [day3#agenda] The semantic layer as the contract\n\n*Today*\n\n- **Session 1 · Open interchange specifications and portability**: The document a transformation framework exports, what another tool can rebuild from it, and the state of the open specification\n- **Session 2 · Version-controlled definitions**: Dashboards as files of tiles that name metrics, rendered as a role, linted and rendered in CI\n- **Session 3 · Certified versus exploratory content**: What makes a page certified, where unreviewed queries live, and a rule CI enforces\n- **Session 4 · One metric edit through a pull request**: A change request carried from branch to merge, every moved figure shown, tests updated and a second reviewer","notes":"Yesterday: tests, entities, access rules, cost. Today the semantic layer becomes the contract: what leaves it in an open document, dashboards that only read it, the line between certified and exploratory pages, and one definition changed through review so that every page moves at once.","minutes":1,"lo":[]},{"id":"review-day2","n":3,"title":"The support desk's cache keys its answers on the request alone. What can go wrong?","kind":"quiz","session":0,"hash":"a9eea5e7","md":"#### [day3#review-day2] The support desk's cache keys its answers on the request alone. What can go wrong?\n\n*Review of Day 2*\n\n**Question:** The queue Q3 lead and the desk manager ask for the same metric, by month, a minute apart.\n\n- A. The second answer is a minute stale\n- B. The access rules stop working for every request\n- C. The manager is served the Q3 lead's filtered figures, or the reverse\n- D. The cache never answers a second request","notes":"Answer: one role is served the other's figures. The reverse case is a leak: the Q3 lead sees every queue. Bridge into today: everything that serves figures must go through the same rules.","minutes":3,"lo":["LO3"]},{"id":"s1","n":4,"title":"Open interchange specifications and portability","kind":"section","session":1,"hash":"e7110eaa","md":"#### [day3#s1] Open interchange specifications and portability\n\n*Session 1*\n\n- Read the interchange document a transformation framework writes\n- Judge which definitions survive the trip to another tool\n- Say what the open specification's status means for a team today","notes":"","minutes":1,"lo":["LO1"]},{"id":"why-interchange","n":5,"title":"An open interchange document lets another tool read the definitions instead of copying them","kind":"content","session":1,"hash":"63660969","md":"#### [day3#why-interchange] An open interchange document lets another tool read the definitions instead of copying them\n\n*Portability*\n\n- Without it, each BI tool keeps its own copy of each metric: Day 2's drift again\n- With it, one export, many readers, the same definitions\n- Only if the document carries everything the definition depends on\n\n- **The test of a document.** Can someone recompute a metric from the document alone and get the semantic layer's figure?","notes":"The open specification grew out of an industry initiative called Open Semantic Interchange; it now incubates at the Apache Software Foundation as Apache Ossie. Both names appear in the sources; use the current one.","minutes":3,"lo":["LO1"]},{"id":"document-parts","n":6,"title":"Datasets, fields, relationships and metrics written as expressions","kind":"content","session":1,"hash":"43163305","md":"#### [day3#document-parts] Datasets, fields, relationships and metrics written as expressions\n\n*What a document holds*\n\n```json\n// file: support_semantics.json\n{\"datasets\": [{\"name\": \"fct_tickets\", \"fields\": [\"ticket_id\", \"queue\", \"status\"]}],\n \"relationships\": [{\"from\": \"fct_credits.ticket_id\", \"to\": \"fct_tickets.ticket_id\"}],\n \"metrics\": [{\"name\": \"tickets_resolved\",\n              \"expression\": \"COUNT(CASE WHEN status = 'resolved' THEN ticket_id END)\"}]}\n```\n\nA simplified sketch on the desk's tables, not a document of any version of the specification.","notes":"The real export is larger; the lab reads the one dbt writes for the marketplace. Here only the four parts matter: what a reader of the file can know, and therefore what it cannot.","minutes":3,"lo":["LO1"]},{"id":"spec-status","n":7,"title":"The specification is incubating and moving; the exports are early versions of it","kind":"content","session":1,"hash":"bba4af43","md":"#### [day3#spec-status] The specification is incubating and moving; the exports are early versions of it\n\n*Status*\n\n- Apache Ossie (incubating): the core specification's draft is at 0.3.0.dev0, with datasets, relationships and metrics at the top level\n- dbt-core 1.12.8 writes `target/osi_document.json`, version 0.1.1, in an earlier shape\n- So the export is not a document that conforms to the current draft; a reader written for the draft must translate it\n\n> **Perishable.** Both move. Check the versions on the project's pages before each delivery of this session.","notes":"Versions as read when the course was written; the README lists the addresses. Never call the export \"conformant\". For a team today: read the export as a convenience, keep the semantic layer's interface as the source of truth.","minutes":3,"lo":["LO1"]},{"id":"questions-for-export","n":8,"title":"Five questions to ask of every metric in an export","kind":"content","session":1,"hash":"6c4b8f91","md":"#### [day3#questions-for-export] Five questions to ask of every metric in an export\n\n*Reading an export*\n\n- Does every name in the expression exist as a column of a dataset?\n- Does each part of a metric keep its own date?\n- Is a window or a calendar written down, or only the sum?\n\n- Does a field carry its classification, so a reader knows it is personal?\n- Does a relationship say many-to-one, or only which columns match?","notes":"These are the questions the lab answers metric by metric for the marketplace; do not answer them here for dbt's export. Ask the room to guess which question an export is most likely to fail, then leave it open until the debrief.","minutes":4,"lo":["LO1"]},{"id":"recompute","n":9,"title":"Recompute one metric from the document alone, then compare","kind":"content","session":1,"hash":"cc88cc76","md":"#### [day3#recompute] Recompute one metric from the document alone, then compare\n\n*Proof*\n\n1. **Read** the metric's expression and its datasets\n2. **Write** plain SQL from that, nothing else\n3. **Compare** with the semantic layer's figure","notes":"A metric that recomputes to the cent can be read from the file. A metric that cannot is read through the semantic layer's interface until the format carries what it lost.","minutes":2,"lo":["LO1"]},{"id":"perishable","n":10,"title":"For now: read simple metrics from the file; everything else through the layer","kind":"content","session":1,"hash":"a5dc716a","md":"#### [day3#perishable] For now: read simple metrics from the file; everything else through the layer\n\n*Decision*","notes":"This is the course's recommendation as of its writing, not a rule. It is the shape of the recommendation participants write at the end of the lab, with their own evidence.","minutes":1,"lo":["LO1"]},{"id":"check-export","n":11,"title":"Which test shows whether another tool can use an exported metric?","kind":"quiz","session":1,"hash":"0b68c1b2","md":"#### [day3#check-export] Which test shows whether another tool can use an exported metric?\n\n*Checkpoint*\n\n**Question:** The desk exports its semantic model to an interchange document.\n\n- A. Recompute the metric from the document alone and compare with the layer\n- B. Validate the file against the specification's schema\n- C. Check that the metric's name appears in the file\n- D. Open the file in a second tool and look for errors","notes":"Answer: recompute and compare. The schema check is the tempting one; a valid file can be incomplete.","minutes":3,"lo":["LO1"]},{"id":"lab-3-1","n":12,"title":"Addition: the semantic model in an open interchange document","kind":"lab","session":1,"hash":"ed454e82","md":"#### [day3#lab-3-1] Addition: the semantic model in an open interchange document\n\nLab 3.1 · 35 min\n\nRead the interchange document dbt writes, recompute March net sales from it alone, and judge which metrics another tool would get right\n\n[D3_1_interchange.html](https://sdaiaacademy.github.io/dev-dat-202/labs/D3_1_interchange.html)\n\n- [ ] Start the lab and open the interchange document (5 min)\n- [ ] Write March net sales from the document alone (10 min)\n- [ ] Compute net revenue the literal way and compare (6 min)\n- [ ] Fill the portability table (9 min)\n- [ ] Write the recommendation and commit (5 min)\n- [ ] ✱ Stretch: Rewrite the document's net_sales in the specification's flat shape by hand","notes":"An addition to the catalog's lab lines, not scored. AI-tutor. Participants start from the reference of Day 2. The document is written by `dbt parse`. Let participants find what each metric loses; the debrief opens Session 2.","minutes":null,"lo":[]},{"id":"s2","n":13,"title":"Version-controlled definitions","kind":"section","session":2,"hash":"1785489f","md":"#### [day3#s2] Version-controlled definitions\n\n*Session 2*\n\n- Write a dashboard as a file of tiles that name metrics, not SQL\n- Render it as a role so the access rules apply to every tile\n- Lint and render the dashboards in continuous integration","notes":"","minutes":1,"lo":["LO4"]},{"id":"debrief-3-1","n":14,"title":"The export carried the sums and lost what made the other metrics right","kind":"content","session":2,"hash":"9c16b020","md":"#### [day3#debrief-3-1] The export carried the sums and lost what made the other metrics right\n\n*Lab 3.1 debrief*\n\n- Year to date was exported with net sales' expression: right name, wrong figure\n- Net revenue lost each part's own date\n- `order__status` is MetricFlow's name, not a column\n\n- Buyers' personal fields were exported as ordinary dimensions\n- No owners, no access rules, no cardinality on relationships","notes":"Ask which finding worried the room most. Usually the year-to-date metric: a reader would trust it. The personal fields are the finding for the data protection officer.","minutes":3,"lo":["LO1"]},{"id":"dashboard-file","n":15,"title":"A dashboard is a file of tiles, and each tile names metrics, not SQL","kind":"content","session":2,"hash":"815c4e38","md":"#### [day3#dashboard-file] A dashboard is a file of tiles, and each tile names metrics, not SQL\n\n*Dashboards as code*\n\n```yaml\n# file: dashboards/desk_weekly.yml\ndashboard: desk_weekly\ntitle: Support desk, weekly\nstatus: certified\nowner: the support lead\nrole: desk_manager\ntiles:\n  - title: Tickets resolved by week\n    metrics: [tickets_resolved]\n    group_by: [metric_time__week]\n```","notes":"The tool slot's examples (versioned exports of a BI tool, Markdown-and-SQL report generators) share this idea: the page is a text file in the repository. The course's `tools/dash.py` is deliberately small so its rules can be read in a minute.","minutes":3,"lo":["LO4"]},{"id":"render-as-role","n":16,"title":"Every tile is asked as the dashboard's role, so the access rules apply to the page","kind":"content","session":2,"hash":"2990795b","md":"#### [day3#render-as-role] Every tile is asked as the dashboard's role, so the access rules apply to the page\n\n*Rendering*\n\n1. **File** tiles and a role\n2. **Layer** each tile as that role\n3. **Page** Markdown and HTML\n4. **Figures** a JSON file of every value","notes":"The JSON of figures is what makes a pull request reviewable: two renders can be compared value by value. That comes back in Session 4.","minutes":3,"lo":["LO4"]},{"id":"filter-in-role","n":17,"title":"A restriction belongs to the role, not to the page","kind":"content","session":2,"hash":"b89f91e4","md":"#### [day3#filter-in-role] A restriction belongs to the role, not to the page\n\n*Where filters live*\n\n- **On the page.** A tile's `where` limits the Q3 lead's page to Q3. Copy the tile to a new page and the limit is gone.\n- **On the role.** The role's row filter applies to every request as that role, on any page, and cannot be removed by the page.","notes":"A tile's `where` is fine for a question (\"March only\"); it is not a control. Ask which of the two a reviewer must read when the page changes: only the page, because the control is elsewhere and pinned by tests.","minutes":3,"lo":["LO4"]},{"id":"lint-rules","n":18,"title":"Lint refuses a dashboard file that breaks a rule, before anyone reviews it","kind":"content","session":2,"hash":"eb72ea0a","md":"#### [day3#lint-rules] Lint refuses a dashboard file that breaks a rule, before anyone reviews it\n\n*Rules a machine can check*\n\n- A certified dashboard has an owner and a role\n- Every tile of a certified dashboard reads metrics from the semantic layer\n- A tile with SQL of its own makes a page exploratory: owner and review date required\n\n```bash\n# file: terminal\npython tools/dash.py lint\npython tools/dash.py render\n```","notes":"These are the rules in the docstring of `tools/dash.py`. A rule a machine checks is a rule a reviewer does not have to remember.","minutes":3,"lo":["LO4"]},{"id":"ci-renders","n":19,"title":"CI builds, tests, lints and renders, in that order","kind":"content","session":2,"hash":"f9d90024","md":"#### [day3#ci-renders] CI builds, tests, lints and renders, in that order\n\n*Continuous integration*\n\n1. **dbt build** models and tests\n2. **sl.py test** figures per role\n3. **dash.py lint** certification rules\n4. **dash.py render** every page","notes":"The order matters: a page is rendered only from a warehouse whose tests passed. In the lab participants add the last two steps to the CI file.","minutes":3,"lo":["LO4"]},{"id":"review-a-tile","n":20,"title":"A reviewer reads a small diff of names, not a page of SQL","kind":"content","session":2,"hash":"2b27a1bb","md":"#### [day3#review-a-tile] A reviewer reads a small diff of names, not a page of SQL\n\n*Review*\n\n```diff\n// file: dashboards/desk_weekly.yml (diff)\n   - title: Tickets resolved by week\n-    metrics: [tickets_resolved]\n+    metrics: [tickets_resolved, tickets_opened]\n     group_by: [metric_time__week]\n```","notes":"The definitions are reviewed once, where they live. A page change only says which metrics, by which dimensions: anyone can review it.","minutes":3,"lo":["LO4"]},{"id":"check-dashboards","n":21,"title":"Where should \"Q3 tickets only\" live for the queue Q3 lead's page?","kind":"quiz","session":2,"hash":"639dfd46","md":"#### [day3#check-dashboards] Where should \"Q3 tickets only\" live for the queue Q3 lead's page?\n\n*Checkpoint*\n\n**Question:** The Q3 lead must never see another queue's tickets, on any page.\n\n- A. In a where on every tile of the page\n- B. In the metric's filter\n- C. In a mart built for queue Q3\n- D. In the role's row filter in access.yml","notes":"Answer: the role's row filter. Ask what a new page for the Q3 lead needs to be safe: only the role.","minutes":3,"lo":["LO4"]},{"id":"lab-3-2","n":22,"title":"Dashboards as code through a pull request (part 1 of 3)","kind":"lab","session":2,"hash":"497b1e25","md":"#### [day3#lab-3-2] Dashboards as code through a pull request (part 1 of 3)\n\nLab 3.2 · 35 min\n\nWrite the finance and books dashboards as files that read only from the semantic layer, render them as their roles, and add lint and render to CI\n\n[D3_2_dashboards.html](https://sdaiaacademy.github.io/dev-dat-202/labs/D3_2_dashboards.html)\n\n- [ ] Start the lab and render the example (4 min)\n- [ ] Write the finance dashboard (9 min)\n- [ ] Write the books dashboard and render it as its role (9 min)\n- [ ] Compare a tile with the semantic layer's answer (6 min)\n- [ ] Lint and render in CI; commit (7 min)\n- [ ] ✱ Stretch: Add a tile the books role may not see, render, and read what the page shows","notes":"AI-tutor. Participants start from the reference of Lab 3.1. Watch for a role in the dashboard that is not in `access.yml`: every tile is then refused.","minutes":null,"lo":[]},{"id":"s3","n":23,"title":"Certified versus exploratory content","kind":"section","session":3,"hash":"53c1de05","md":"#### [day3#s3] Certified versus exploratory content\n\n*Session 3*\n\n- State what certifies a dashboard and who may certify it\n- Move an unreviewed query to an exploratory page with an owner and a review date\n- Make CI refuse a certified page that bypasses the semantic layer","notes":"","minutes":1,"lo":["LO4"]},{"id":"what-certifies","n":24,"title":"A certified page reads only reviewed definitions, has an owner, and is in the register","kind":"content","session":3,"hash":"4c509f4c","md":"#### [day3#what-certifies] A certified page reads only reviewed definitions, has an owner, and is in the register\n\n*Certified content*\n\n- **Reviewed definitions.** Every tile names metrics from the semantic layer.\n- **An owner.** A role who answers for its figures.\n- **In the register.** Listed with who certified it and when.","notes":"Certified means \"you may put this figure in a report without asking\". Ask the room how they would know a page is certified at work today. Often: they would not.","minutes":3,"lo":["LO4"]},{"id":"who-certifies","n":25,"title":"The author asks for certification; the metric's owner grants it","kind":"content","session":3,"hash":"1e2b1084","md":"#### [day3#who-certifies] The author asks for certification; the metric's owner grants it\n\n*Segregation of duties*\n\n- The analyst who built the page never certifies it\n- The owner checks that every tile answers the question its title asks\n- The register records both, by role, with the date","notes":"The same rule as Day 1's decisions and Day 2's owners: the person who computes is not the person who approves.","minutes":3,"lo":["LO4"]},{"id":"exploratory","n":26,"title":"Unreviewed queries are allowed, on a page that says so, with an owner and a date","kind":"content","session":3,"hash":"c74ef6d6","md":"#### [day3#exploratory] Unreviewed queries are allowed, on a page that says so, with an owner and a date\n\n*Exploratory content*\n\n- `status: exploratory`: never listed as certified\n- An owner who answers questions about it\n- A `review_by` date: by then it is certified or removed\n\n> **Why not forbid them?** New questions start as exploration. Forbidding it moves it to spreadsheets, where nobody can see it.","notes":"The review date is what stops exploratory pages from becoming permanent. Ask who checks it: CI can, when the date is in the file.","minutes":3,"lo":["LO4"]},{"id":"decay","n":27,"title":"A certified page goes wrong one convenient tile at a time","kind":"content","session":3,"hash":"74488d60","md":"#### [day3#decay] A certified page goes wrong one convenient tile at a time\n\n*How certified pages decay*\n\n1. **Certified** metrics only\n2. **A request** \"just add this one number\"\n3. **A SQL tile** on the trusted page, unreviewed\n\n> **What goes wrong.** A rule written only in a wiki. A rule in CI fails the build the day the tile is added.","notes":"In the lab the operations page was certified before CI had the rule. Let participants find why it reached certified status; that is a \"check yourself\" question.","minutes":3,"lo":["LO4"]},{"id":"ci-refuses","n":28,"title":"CI refuses a certified page with a tile that bypasses the semantic layer","kind":"content","session":3,"hash":"d0ad4d37","md":"#### [day3#ci-refuses] CI refuses a certified page with a tile that bypasses the semantic layer\n\n*The rule in CI*\n\n```text\n# file: terminal\nFAIL desk_weekly.yml: tile 'Messages per ticket' has its own SQL; a certified dashboard reads only from the semantic layer\nlint: 2 dashboards, 1 problem\n```\n\nTwo honest fixes: make the tile a metric, through review, or move it to an exploratory page.","notes":"The message format of `tools/dash.py lint`, written out for the desk's page (the desk has no repository; the lab shows the marketplace's real run). The dishonest fix is to mark the whole page exploratory: CI passes and the team loses its certified page.","minutes":3,"lo":["LO4"]},{"id":"unagreed-question","n":29,"title":"Some tiles are not wrong, only not agreed yet","kind":"content","session":3,"hash":"51aabb65","md":"#### [day3#unagreed-question] Some tiles are not wrong, only not agreed yet\n\n*A fair question without a definition*\n\n- **Messages per ticket.** Count automatic replies? Spam tickets? Tickets still open? Until the support lead decides, the figure has no definition.\n- **Where it goes.** An exploratory page, owned, with a review date, and a request to the owner to decide.","notes":"Contrast with an error: an error is fixed, a question without a definition is sent to its owner. Do not delete a tile someone uses without asking them.","minutes":3,"lo":["LO4"]},{"id":"register","n":30,"title":"One table lists every page, its status, its owner and who certified it","kind":"content","session":3,"hash":"2250c02c","md":"#### [day3#register] One table lists every page, its status, its owner and who certified it\n\n*The register*\n\n| Page | Status | Owner | Certified by |\n| --- | --- | --- | --- |\n| desk_weekly | certified | support lead | support lead, on the analyst's request |\n| desk_explore | exploratory, review by a set date | support lead | not certified |","notes":"The register is a file in the repository, reviewed like everything else. The lab fills it for the marketplace's four pages.","minutes":3,"lo":["LO4"]},{"id":"check-certified","n":31,"title":"CI fails: a certified page has a SQL tile the operations team uses daily. What is the right fix?","kind":"quiz","session":3,"hash":"16206df0","md":"#### [day3#check-certified] CI fails: a certified page has a SQL tile the operations team uses daily. What is the right fix?\n\n*Checkpoint*\n\n**Question:** The tile's question has no agreed definition yet.\n\n- A. Mark the whole page exploratory\n- B. Move the tile to an exploratory page with an owner and a review date\n- C. Delete the tile\n- D. Add the page to a list of exceptions in the lint step","notes":"Answer: move it to an exploratory page. The trap answer for most rooms is the first one, because it makes CI green fastest.","minutes":3,"lo":["LO4"]},{"id":"lab-3-3","n":32,"title":"Dashboards as code through a pull request (part 2 of 3)","kind":"lab","session":3,"hash":"795389a9","md":"#### [day3#lab-3-3] Dashboards as code through a pull request (part 2 of 3)\n\nLab 3.3 · 35 min\n\nMake CI pass again by certifying the operations dashboard properly: metrics only, with the unreviewed query moved to an exploratory page\n\n[D3_3_certified.html](https://sdaiaacademy.github.io/dev-dat-202/labs/D3_3_certified.html)\n\n- [ ] Start the lab, run CI and read the failure (4 min)\n- [ ] Read the two SQL tiles: which is an error, which a question (7 min)\n- [ ] Replace the cash tile with cash_collected (7 min)\n- [ ] Move lines per order to an exploratory page (7 min)\n- [ ] Register the dashboards, run CI, commit (10 min)\n- [ ] ✱ Stretch: Turn lines per order into a metric and say which dashboard the tile moves to","notes":"AI-tutor. The starting folder's operations page is certified and has two SQL tiles; CI now refuses it. Do not say what is wrong with either tile; participants find it by reading the SQL and asking the layer.","minutes":null,"lo":[]},{"id":"s4","n":33,"title":"One metric edit through a pull request","kind":"section","session":4,"hash":"3be55f07","md":"#### [day3#s4] One metric edit through a pull request\n\n*Session 4*\n\n- Carry a change request from a branch to a merge with the evidence a reviewer needs\n- Show every dashboard figure the change moves, before and after\n- Keep tests honest when a definition changes: update them, never delete them","notes":"","minutes":1,"lo":["LO4"]},{"id":"change-request","n":34,"title":"A definition changes because its owner asks, in writing, with acceptance criteria","kind":"content","session":4,"hash":"7daaee31","md":"#### [day3#change-request] A definition changes because its owner asks, in writing, with acceptance criteria\n\n*A change request*\n\n- **The desk's request.** \"From next month, spam tickets that an agent closed count as resolved work.\" From: the support lead.\n\n- One edit to the definition; no page file changes\n- Every moved figure shown before and after\n- Tests updated in the same pull request\n- Reviewed and merged by someone else","notes":"The lab's request, CR-07, comes from the finance lead and changes net sales. The desk's request is the parallel; its figures follow.","minutes":3,"lo":["LO4"]},{"id":"one-edit-moves","n":35,"title":"One edit to the metric moves every page that reads it","kind":"content","session":4,"hash":"4866d4d2","md":"#### [day3#one-edit-moves] One edit to the metric moves every page that reads it\n\n*The point of the layer*\n\n| March 2026, tickets_resolved | Before | After |\n| --- | --- | --- |\n| Desk monthly page, March | 610 | 653 |\n| Staffing page, March | 610 | 653 |\n\nThe metric's filter dropped \"not spam\"; no page file changed. From `labs/_tools/slide_examples.py bridge`, steps D0 and D1.","notes":"Before the layer, this request meant finding every query that counted resolved tickets and hoping none was missed. Ask: how many files changed? One.","minutes":3,"lo":["LO4"]},{"id":"pr-flow","n":36,"title":"The pull request carries the evidence a reviewer needs","kind":"content","session":4,"hash":"98054064","md":"#### [day3#pr-flow] The pull request carries the evidence a reviewer needs\n\n*From branch to merge*\n\n1. **Before** render; keep the figures\n2. **Branch** edit, update tests, rebuild\n3. **After** render; diff the figures\n4. **Review** a second person merges\n\n```bash\n# file: terminal\npython tools/dash.py diff figures_before.json site/figures.json\n```","notes":"Render before the branch, or there is nothing to compare with. The diff lists every changed value with its page and tile.","minutes":3,"lo":["LO4"]},{"id":"tests-honest","n":37,"title":"When a definition changes, the tests that pinned the old one fail: update them, never delete them","kind":"content","session":4,"hash":"9373de20","md":"#### [day3#tests-honest] When a definition changes, the tests that pinned the old one fail: update them, never delete them\n\n*Tests after a change*\n\n- A failing expectation is the evidence that the change reached the figures\n- Update its reference SQL to the new rule, in the same pull request\n- A deleted test is a rule nobody checks any more","notes":"Ask which failing test told the participants something they did not already know; it is a \"check yourself\" question of the lab. Usually one they had forgotten existed.","minutes":3,"lo":["LO4"]},{"id":"rebuild-copies","n":38,"title":"Rebuild the rollups before rendering, or the page shows the old rule","kind":"content","session":4,"hash":"c54da357","md":"#### [day3#rebuild-copies] Rebuild the rollups before rendering, or the page shows the old rule\n\n*Copies*","notes":"Day 2's staleness, now with a cost: the page would show yesterday's definition under today's. The CI order (build, rollups, tests, lint, render) prevents it.","minutes":2,"lo":["LO4"]},{"id":"pr-template","n":39,"title":"A reviewer approves what the pull request shows, nothing it only claims","kind":"content","session":4,"hash":"ec86d420","md":"#### [day3#pr-template] A reviewer approves what the pull request shows, nothing it only claims\n\n*The reviewer's checklist*\n\n- The request and its owner\n- The one edit\n- Every changed figure, before and after\n\n- Each updated test and why it changed\n- The decision note updated\n- CI green","notes":"The lab's pull request template has these sections. The reviewer is a second git identity in class; on a hosted service, the review is recorded by the service.","minutes":3,"lo":["LO4"]},{"id":"merge-by-reviewer","n":40,"title":"The author never merges their own change to a definition","kind":"content","session":4,"hash":"dcc85c41","md":"#### [day3#merge-by-reviewer] The author never merges their own change to a definition\n\n*Segregation of duties*\n\n```bash\n# file: terminal\ngit switch main\ngit -c user.name=\"Participant B\" -c user.email=\"participant-b@example.invalid\" merge --no-ff cr-desk-01\n```","notes":"In class the reviewer's identity is set on the command line for one command, never in the global configuration. The check reads the merge commit and refuses a merge by the author.","minutes":3,"lo":["LO4"]},{"id":"check-pr","n":41,"title":"After the desk's edit, an expectation for March fails. What belongs in the pull request?","kind":"quiz","session":4,"hash":"74b88950","md":"#### [day3#check-pr] After the desk's edit, an expectation for March fails. What belongs in the pull request?\n\n*Checkpoint*\n\n**Question:** The expectation pinned 610 resolved tickets; the new rule gives 653.\n\n- A. Delete the expectation, since the rule changed\n- B. Raise the expectation's tolerance until it passes\n- C. Update its reference SQL to the new rule and explain the change\n- D. Mark the expectation as skipped until next month","notes":"Answer: update the reference SQL. Ask what the reviewer should compare: the new reference figure with the after-render figure.","minutes":3,"lo":["LO4"]},{"id":"live-review-preview","n":42,"title":"In the capstone review the assessor names a metric, and you change it live","kind":"content","session":4,"hash":"58907ebe","md":"#### [day3#live-review-preview] In the capstone review the assessor names a metric, and you change it live\n\n*The capstone's live review*\n\n- Five minutes: change the definition, update the tests, show every figure that moves\n- The same move as this lab, on your own repository\n- So do the merge yourself today, do not only watch it","notes":"This is the authenticity check of the assessment: the participant changes a metric the assessor names and traces its effect. Make sure every participant performs the merge in Lab 3.4.","minutes":3,"lo":["LO4"]},{"id":"lab-3-4","n":43,"title":"Dashboards as code through a pull request (part 3 of 3)","kind":"lab","session":4,"hash":"eae169f4","md":"#### [day3#lab-3-4] Dashboards as code through a pull request (part 3 of 3)\n\nLab 3.4 · 30 min\n\nChange net sales for change request CR-07 on a branch, show every moved figure, update the pinned tests, get a review and merge\n\n[D3_4_pull_request.html](https://sdaiaacademy.github.io/dev-dat-202/labs/D3_4_pull_request.html)\n\n- [ ] Start the lab, render before, branch (4 min)\n- [ ] Edit net_sales; update the decision note and glossary (6 min)\n- [ ] Run the tests; update the ones that pinned the old rule (7 min)\n- [ ] Diff the dashboards and write the pull request (8 min)\n- [ ] Review with a neighbour and merge (5 min)\n- [ ] ✱ Stretch: Say which readers must hear about CR-07 before the merge, and how you would tell them","notes":"AI-tutor. Participants start from the reference of Lab 3.3. The request is in `requests/CR-07.md`. Watch for edits to commission (the request says nothing about it), deleted expectations, and a missing rollup rebuild.","minutes":null,"lo":[]},{"id":"wrap-up","n":44,"title":"Three things to keep","kind":"content","session":4,"hash":"cda74807","md":"#### [day3#wrap-up] Three things to keep\n\n*Day 3 · wrap-up*\n\n- **Exports are not yet the contract.** Recompute before you trust a definition read from a file.\n- **Pages only name metrics.** Certified pages read the layer as a role; CI enforces it.\n- **One edit, every page.** Through a pull request with the evidence, merged by someone else.","notes":"Ask each participant how many files their CR-07 changed, and how many pages moved.","minutes":2,"lo":[]},{"id":"next","n":45,"title":"Day 4: natural-language querying, measured","kind":"content","session":4,"hash":"1f8ee821","md":"#### [day3#next] Day 4: natural-language querying, measured\n\n*Next*\n\nBefore then (about 30 minutes): finish any lab of today, and write three questions a manager might type about net revenue that you think a model would answer wrongly.","notes":"Collect the questions at the start of Day 4: they seed the discussion of failure modes. No new installs; a model endpoint is optional, the stand-in runs without one.","minutes":1,"lo":[]}],"activities":[{"id":"review-day2-q1","slide":"review-day2","type":"single","prompt":"The queue Q3 lead and the desk manager ask for the same metric, by month, a minute apart.","options":[{"key":"A","text":"The second answer is a minute stale"},{"key":"B","text":"The access rules stop working for every request"},{"key":"C","text":"The manager is served the Q3 lead's filtered figures, or the reverse"},{"key":"D","text":"The cache never answers a second request"}],"correct":[2],"explanation":"The role changes the answer, so it must be part of the key; so must the access rules and the compiled definitions.","misconceptions":["Freshness is about the data changing; here nothing changed between the two requests","The cache stores results, not rules; the rules still apply to a request that reaches the engine","","A cache with too few keys answers more often, not less"],"lo":["LO3"]},{"id":"check-export-q1","slide":"check-export","type":"single","prompt":"The desk exports its semantic model to an interchange document.","options":[{"key":"A","text":"Recompute the metric from the document alone and compare with the layer"},{"key":"B","text":"Validate the file against the specification's schema"},{"key":"C","text":"Check that the metric's name appears in the file"},{"key":"D","text":"Open the file in a second tool and look for errors"}],"correct":[0],"explanation":"Only a recomputed figure that matches shows that the document carries the whole definition.","misconceptions":["","A file that validates can still hold an expression that gives another figure","The metric's name says nothing about whether its expression is complete","A tool that opens the file without errors can still compute a different figure"],"lo":["LO1"]},{"id":"check-dashboards-q1","slide":"check-dashboards","type":"single","prompt":"The Q3 lead must never see another queue's tickets, on any page.","options":[{"key":"A","text":"In a where on every tile of the page"},{"key":"B","text":"In the metric's filter"},{"key":"C","text":"In a mart built for queue Q3"},{"key":"D","text":"In the role's row filter in access.yml"}],"correct":[3],"explanation":"The role's filter applies to every request as that role, whatever the page says, and is pinned by tests.","misconceptions":["A tile's filter is copied or removed with the tile; it is not a control","The metric serves every role; a queue filter there would hide other queues from everyone","A separate model per queue multiplies definitions, the drift the layer exists to stop",""],"lo":["LO4"]},{"id":"check-certified-q1","slide":"check-certified","type":"single","prompt":"The tile's question has no agreed definition yet.","options":[{"key":"A","text":"Mark the whole page exploratory"},{"key":"B","text":"Move the tile to an exploratory page with an owner and a review date"},{"key":"C","text":"Delete the tile"},{"key":"D","text":"Add the page to a list of exceptions in the lint step"}],"correct":[1],"explanation":"The certified page stays certified, the question stays visible, and its owner has a date to decide it by.","misconceptions":["CI passes, and the team loses its certified page for the sake of one tile","","Deleting a tile the team uses, without asking its owner, moves the question to a spreadsheet","An exception switches off the rule for the page; the next SQL tile passes too"],"lo":["LO4"]},{"id":"check-pr-q1","slide":"check-pr","type":"single","prompt":"The expectation pinned 610 resolved tickets; the new rule gives 653.","options":[{"key":"A","text":"Delete the expectation, since the rule changed"},{"key":"B","text":"Raise the expectation's tolerance until it passes"},{"key":"C","text":"Update its reference SQL to the new rule and explain the change"},{"key":"D","text":"Mark the expectation as skipped until next month"}],"correct":[2],"explanation":"The test keeps checking the metric, now against the new rule, and the reviewer sees why it changed.","misconceptions":["Deleting it leaves the new rule with no test at all","A wider tolerance hides the change and every later error of the same size","","A test switched off in CI is a deleted test that still looks present"],"lo":["LO4"]}],"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":"day3.md","llms":"../llms.txt"},"tasks":[],"tools":[]},"bridge":{"allowedOrigins":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

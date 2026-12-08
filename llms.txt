@@ -1,0 +1,47 @@
+# Analytics Engineering and Semantic Layers
+
+> Define each metric once as tested code, serve it through a semantic model with access rules, ship dashboards through review, and measure natural-language querying before anyone relies on it. SDAIA Academy course DEV-DAT-202, version 2027.1.1, in English.
+
+Each slide is a heading such as "#### [day1#slide-id] Title": cite slides by that id, and each citation is a link (slides/day1.html#slide-id). These files are what a trainee sees: no speaker notes and no answer keys.
+
+## Course
+
+- [Course page](https://sdaiaacademy.github.io/dev-dat-202/index.md): overview, outcomes, schedule and labs; the page itself is https://sdaiaacademy.github.io/dev-dat-202/index.html
+- [The whole course](https://sdaiaacademy.github.io/dev-dat-202/llms-full.txt): every unit, session and slide in one file, about 20,285 tokens
+- [Practice questions](https://sdaiaacademy.github.io/dev-dat-202/practice.html): questions to check yourself, with feedback after each answer
+
+## Slides
+
+- [Day 1: One definition of net revenue](https://sdaiaacademy.github.io/dev-dat-202/slides/day1.md): Three dashboards disagree; reconcile them, then define each metric once as code with its grain and its calendar; sessions: Three dashboards, three numbers, Layered models reviewed through continuous integration, Simple, ratio, cumulative and derived metrics, Grain, time spines and fan-out traps; page: https://sdaiaacademy.github.io/dev-dat-202/slides/day1.html; about 5,070 tokens
+- [Day 2: Tested metrics and the semantic model](https://sdaiaacademy.github.io/dev-dat-202/slides/day2.md): Reconciliation tests and owners, entities and joins, access rules that fail closed, and the cost of a query; sessions: Reconciliation tests, documentation and ownership, Entities, joins and dimensions, Access rules and classification-aware fields, Pre-aggregation, caching and query cost; page: https://sdaiaacademy.github.io/dev-dat-202/slides/day2.html; about 4,862 tokens
+- [Day 3: The semantic layer as the contract](https://sdaiaacademy.github.io/dev-dat-202/slides/day3.md): What an open interchange document carries, dashboards as code, certified against exploratory content, and one definition changed through review; sessions: Open interchange specifications and portability, Version-controlled definitions, Certified versus exploratory content, One metric edit through a pull request; page: https://sdaiaacademy.github.io/dev-dat-202/slides/day3.html; about 4,515 tokens
+- [Day 4: Natural-language querying, measured](https://sdaiaacademy.github.io/dev-dat-202/slides/day4.md): Why text-to-SQL goes wrong, what context helps, accuracy with honest intervals, and which questions to route; sessions: Text-to-SQL failure modes, Context from semantic layer, glossary and examples, Execution accuracy and safeguards, Deciding what to route; page: https://sdaiaacademy.github.io/dev-dat-202/slides/day4.html; about 4,308 tokens
+- [Capstone: Capstone: a new subject area, its evaluation and its memo](https://sdaiaacademy.github.io/dev-dat-202/slides/capstone.md): The supervised check first; then final preparation, and for each participant a ten-minute review: five minutes defending the memo, five minutes changing a metric the assessor names; page: https://sdaiaacademy.github.io/dev-dat-202/slides/capstone.html; about 1,144 tokens
+
+## Labs
+
+- [Lab 1.1: Reconcile three definitions of net revenue (AI-off)](https://sdaiaacademy.github.io/dev-dat-202/labs/D1_1_reconcile.md): Day 1, Session 1, 35 min; page: https://sdaiaacademy.github.io/dev-dat-202/labs/D1_1_reconcile.html
+- [Lab 1.2: Metrics as code with reconciliation tests (part 1 of 4)](https://sdaiaacademy.github.io/dev-dat-202/labs/D1_2_layers.md): Day 1, Session 2, 35 min; page: https://sdaiaacademy.github.io/dev-dat-202/labs/D1_2_layers.html
+- [Lab 1.3: Metrics as code with reconciliation tests (part 2 of 4)](https://sdaiaacademy.github.io/dev-dat-202/labs/D1_3_metric_types.md): Day 1, Session 3, 35 min; page: https://sdaiaacademy.github.io/dev-dat-202/labs/D1_3_metric_types.html
+- [Lab 1.4: Metrics as code with reconciliation tests (part 3 of 4)](https://sdaiaacademy.github.io/dev-dat-202/labs/D1_4_grain.md): Day 1, Session 4, 30 min; page: https://sdaiaacademy.github.io/dev-dat-202/labs/D1_4_grain.html
+- [Lab 2.1: Metrics as code with reconciliation tests (part 4 of 4)](https://sdaiaacademy.github.io/dev-dat-202/labs/D2_1_reconcile_tests.md): Day 2, Session 1, 35 min; page: https://sdaiaacademy.github.io/dev-dat-202/labs/D2_1_reconcile_tests.html
+- [Lab 2.2: Semantic model with role-based access (part 1 of 3)](https://sdaiaacademy.github.io/dev-dat-202/labs/D2_2_entities.md): Day 2, Session 2, 35 min; page: https://sdaiaacademy.github.io/dev-dat-202/labs/D2_2_entities.html
+- [Lab 2.3: Semantic model with role-based access (part 2 of 3)](https://sdaiaacademy.github.io/dev-dat-202/labs/D2_3_access.md): Day 2, Session 3, 35 min; page: https://sdaiaacademy.github.io/dev-dat-202/labs/D2_3_access.html
+- [Lab 2.4: Semantic model with role-based access (part 3 of 3)](https://sdaiaacademy.github.io/dev-dat-202/labs/D2_4_preagg.md): Day 2, Session 4, 30 min; page: https://sdaiaacademy.github.io/dev-dat-202/labs/D2_4_preagg.html
+- [Lab 3.1: Addition: the semantic model in an open interchange document](https://sdaiaacademy.github.io/dev-dat-202/labs/D3_1_interchange.md): Day 3, Session 1, 35 min; page: https://sdaiaacademy.github.io/dev-dat-202/labs/D3_1_interchange.html
+- [Lab 3.2: Dashboards as code through a pull request (part 1 of 3)](https://sdaiaacademy.github.io/dev-dat-202/labs/D3_2_dashboards.md): Day 3, Session 2, 35 min; page: https://sdaiaacademy.github.io/dev-dat-202/labs/D3_2_dashboards.html
+- [Lab 3.3: Dashboards as code through a pull request (part 2 of 3)](https://sdaiaacademy.github.io/dev-dat-202/labs/D3_3_certified.md): Day 3, Session 3, 35 min; page: https://sdaiaacademy.github.io/dev-dat-202/labs/D3_3_certified.html
+- [Lab 3.4: Dashboards as code through a pull request (part 3 of 3)](https://sdaiaacademy.github.io/dev-dat-202/labs/D3_4_pull_request.md): Day 3, Session 4, 30 min; page: https://sdaiaacademy.github.io/dev-dat-202/labs/D3_4_pull_request.html
+- [Lab 4.1: Natural-language querying with and without the semantic layer (part 1 of 3)](https://sdaiaacademy.github.io/dev-dat-202/labs/D4_1_raw_schema.md): Day 4, Session 1, 35 min; page: https://sdaiaacademy.github.io/dev-dat-202/labs/D4_1_raw_schema.html
+- [Lab 4.2: Natural-language querying with and without the semantic layer (part 2 of 3)](https://sdaiaacademy.github.io/dev-dat-202/labs/D4_2_context.md): Day 4, Session 2, 35 min; page: https://sdaiaacademy.github.io/dev-dat-202/labs/D4_2_context.html
+- [Lab 4.3: Natural-language querying with and without the semantic layer (part 3 of 3)](https://sdaiaacademy.github.io/dev-dat-202/labs/D4_3_accuracy.md): Day 4, Session 3, 35 min; page: https://sdaiaacademy.github.io/dev-dat-202/labs/D4_3_accuracy.html
+- [Lab 4.4: Addition: the routing decision memo and the capstone subject area](https://sdaiaacademy.github.io/dev-dat-202/labs/D4_4_routing.md): Day 4, Session 4, 30 min; page: https://sdaiaacademy.github.io/dev-dat-202/labs/D4_4_routing.html
+
+## Context files
+
+- [context/course.md](https://sdaiaacademy.github.io/dev-dat-202/context/course.md): the whole course, for an assistant that takes a file, about 20,285 tokens
+- [context/day1.md](https://sdaiaacademy.github.io/dev-dat-202/context/day1.md): Day 1, about 5,070 tokens
+- [context/day2.md](https://sdaiaacademy.github.io/dev-dat-202/context/day2.md): Day 2, about 4,862 tokens
+- [context/day3.md](https://sdaiaacademy.github.io/dev-dat-202/context/day3.md): Day 3, about 4,515 tokens
+- [context/day4.md](https://sdaiaacademy.github.io/dev-dat-202/context/day4.md): Day 4, about 4,308 tokens
+- [context/capstone.md](https://sdaiaacademy.github.io/dev-dat-202/context/capstone.md): Capstone, about 1,144 tokens

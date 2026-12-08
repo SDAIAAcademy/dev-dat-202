@@ -1,0 +1,21 @@
+# Copied from the old operations page last month. It renders, so somebody marked it certified.
+dashboard: operations
+title: Operations, monthly
+status: certified
+owner: the operations lead
+role: operations_analyst
+tiles:
+  - title: Orders by delivery zone
+    metrics: [orders]
+    group_by: [metric_time__month, order__zone]
+  - title: Cash collected by month
+    sql: |
+      select date_trunc('month', p.paid_date) as month, sum(p.amount) as cash
+      from main.fct_payments p join main.fct_order_lines l on l.order_id = p.order_id
+      group by 1 order by 1
+  - title: Lines per order by zone
+    sql: |
+      select o.zone, count(*) * 1.0 / count(distinct o.order_id) as lines_per_order
+      from main.fct_order_lines l join main.fct_orders o on o.order_id = l.order_id
+      where o.status <> 'cancelled'
+      group by 1 order by 1

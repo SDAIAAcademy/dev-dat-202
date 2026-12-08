@@ -1,0 +1,55 @@
+# Metrics built from other metrics: derived, ratio and cumulative.
+version: 2
+metrics:
+- name: refunds_per_day
+  label: Refunds per day
+  description: Refunds on every day of the calendar, 0 on a day without refunds. For daily charts; filter the dates,
+    or every day of the time spine is returned.
+  type: derived
+  expr: coalesce(refunds_on_calendar, 0)
+  input_metrics:
+  - name: refunds_on_calendar
+  config:
+    meta:
+      owner: the finance lead
+- name: net_revenue
+  label: Net revenue
+  description: Net sales less refunds. Each part keeps its own date, so a refund lowers the month it was paid out
+    in.
+  type: derived
+  expr: net_sales - refunds
+  input_metrics:
+  - name: net_sales
+  - name: refunds
+  config:
+    meta:
+      owner: the finance lead
+- name: average_order_value
+  label: Average order value
+  description: Net sales divided by orders, both excluding cancelled orders.
+  type: ratio
+  numerator: net_sales
+  denominator: orders
+  config:
+    meta:
+      owner: the finance lead
+- name: refund_rate
+  label: Refund rate
+  description: Refunds divided by net sales in the same period. A refund and its sale can fall in different months.
+  type: ratio
+  numerator: refunds
+  denominator: net_sales
+  config:
+    meta:
+      owner: the finance lead
+- name: net_sales_ytd
+  label: Net sales, year to date
+  description: Net sales from the first day of the year to the end of each period. At month grain it reports the
+    last day of the month.
+  type: cumulative
+  input_metric: net_sales
+  grain_to_date: year
+  period_agg: last
+  config:
+    meta:
+      owner: the finance lead

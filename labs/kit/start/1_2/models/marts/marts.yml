@@ -1,0 +1,7 @@
+version: 2
+
+# One entry per mart: its grain in the description, and the tests that prove the grain
+# (unique and not_null on the key of that grain).
+models:
+  - name: fct_order_lines
+    description: "Grain: one row per order line of a real order. Test orders are removed; cancelled orders stay, flagged by status."
