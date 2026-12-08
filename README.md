@@ -44,9 +44,9 @@ stationery, toys and hobby supplies, and three dashboards (finance, the books ca
 operations) report three different net-revenue figures for the same month. The case has no
 proper name: people are roles (the finance lead, the operations lead), sellers, buyers, items and
 places are codes (SEL-017, BUY-00042, ITM-0311, zones Z1 to Z5), and all data is synthetic,
-written by `labs/kit/project/tools/gen_data.py` from a seed (January to June 2026, about 9 MB),
-with six planted problems the labs find (`labs/solutions/answer_key.md`) and more in the
-capstone's extracts. The decks teach on a parallel example, the same marketplace's buyer support
+written by `labs/kit/project/tools/gen_data.py` from a seed (January to June 2026, about 7 MB),
+with six planted problems the labs find (`labs/solutions/answer_key.md`). The capstone's
+extracts are separate data files (`labs/capstone/`). The decks teach on a parallel example, the same marketplace's buyer support
 desk, whose figures come from `labs/_tools/slide_examples.py`, so no slide shows a lab's answer.
 
 <!-- academy:labs -->
@@ -80,8 +80,14 @@ A new marketplace subject area with metrics, semantic model, a dashboard and a q
 
 Each participant extends the analytics repository, as they left it after Lab 4.4, with one new
 subject area of the marketplace: seller payouts and commissions, delivery performance, or
-returns. The extracts for the three areas (`shipments`, `returns`, `payouts`) are written by the
-same generator; each area has planted problems of its own, listed only in the trainer's pack.
+returns. **How participants get the data:** the extracts of the three areas (`shipments`,
+`returns`, `payouts`) are committed in `labs/capstone/` for the cohort, as data only, with the
+capstone brief (`labs/capstone/BRIEF.md`: each area's owner, the rules the owner states, the
+columns). They belong to the lab data of one seed, and `python labs/kit/lab.py capstone` puts
+them and that seed's lab data into the participant's Lab 4.4 folder, so the capstone runs from
+this repository alone, offline. The program that wrote them is not in this repository: the
+Academy keeps it, and replaces the files for a new cohort. Finding what is wrong in the
+extracts is part of the capstone.
 
 **Submission:** Individual. A public GitHub repository link: the analytics repository extended with one new subject area (seller payouts and commissions, delivery performance, or returns), with its metrics and decision notes, reconciliation tests, semantic models, classifications and role rules, one certified dashboard merged through a reviewed pull request, a natural-language querying evaluation of at least 20 questions on the area with its report, the CI logs, and a decision memo. On the capstone day: a ten-minute review, five minutes defending the memo and five minutes in which the participant changes a metric the assessor names and traces its effect to the dashboard.
 
@@ -133,8 +139,10 @@ Decided before the first commit:
 - **Private, kept by the Academy outside this repository:** the change cards of the live review,
   the rubric marking notes, the capstone areas' planted problems and reference figures, and,
   once written, the supervised check's paper and key. Publishing them would answer graded items.
-- The data generator is public, and its code shows how the capstone extracts were made, their
-  planted problems included.
+- The labs' data generator is public and writes the labs' extracts only. The capstone's
+  extracts are public as data (`labs/capstone/`), without the program that wrote them, which
+  the Academy keeps with the capstone's reference figures. Extracts written by earlier versions
+  of the course are retired; only the files in `labs/capstone/` are the capstone's data.
 
 ## Responsible use
 

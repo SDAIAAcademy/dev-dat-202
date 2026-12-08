@@ -2,7 +2,7 @@
 
 The synthetic data (`labs/kit/project/tools/gen_data.py`) carries six planted problems for the
 labs. This table says where each one first shows and where the course comes back to it. The
-capstone extracts have problems of their own; they are listed in the trainer pack, not here.
+capstone's extracts (`labs/capstone/`) are not covered here.
 
 | # | Planted problem | First found | Comes back in |
 |---|---|---|---|

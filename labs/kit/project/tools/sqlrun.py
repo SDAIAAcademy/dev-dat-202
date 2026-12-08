@@ -5,9 +5,9 @@
     python tools/sqlrun.py -c "select * from fct_order_lines limit 5"
 
 The raw CSV files under data/raw are views named raw_<file> (raw_orders, raw_order_lines,
-raw_payments, raw_refunds, raw_items, raw_sellers, raw_buyers, and for the capstone
-raw_shipments, raw_returns, raw_payouts), every column as text, as the source systems export
-them. The warehouse (warehouse.duckdb) is attached read-only, so its
+raw_payments, raw_refunds, raw_items, raw_sellers, raw_buyers), and so are the capstone's
+extracts once the kit has put them under data/capstone (raw_shipments, raw_returns,
+raw_payouts), every column as text, as the source systems export them. The warehouse (warehouse.duckdb) is attached read-only, so its
 tables (fct_order_lines and the rest) can be named directly once dbt has built them.
 Run it from the repository folder. Nothing here needs a network or a model.
 """
@@ -25,7 +25,7 @@ def connect() -> duckdb.DuckDBPyConnection:
     raw = Path("data/raw")
     if not raw.is_dir():
         sys.exit("no data/raw folder: run this from the lab's repository folder (the kit writes the data at start)")
-    for f in sorted(raw.glob("*.csv")):
+    for f in sorted(raw.glob("*.csv")) + sorted(Path("data/capstone").glob("*.csv")):
         con.execute(f"create view raw_{f.stem} as select * from read_csv('{f.as_posix()}', header = true, all_varchar = true)")
     wh = Path("warehouse.duckdb")
     if wh.exists():

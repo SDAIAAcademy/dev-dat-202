@@ -50,10 +50,25 @@ computed from your own seed and never print the expected value.
 | `kit/project/` | The base analytics repository (start of Lab 1.1) |
 | `kit/start/<lab>/` | Each lab's own starting files |
 | `kit/after/<lab>/` | Changes the course makes after a lab (an operations role after Lab 3.2) |
-| `kit/lab.py`, `kit/checks.py`, `kit/truth.py` | Start and check labs; independent figures from the raw extracts |
+| `kit/lab.py`, `kit/checks.py`, `kit/truth.py` | Start and check labs (and `lab.py capstone`); independent figures from the raw extracts |
+| `capstone/` | The capstone's brief (`BRIEF.md`) and its three extracts, written once for the cohort; data only |
 | `solutions/<lab>/` | The reference work of each lab (public: labs are for learning) |
 | `solutions/run.py` | Runs every lab's reference work end to end and checks it |
 | `_tools/` | How the course made its files: semantic YAML stages, the 60 questions, the practice bank, the decks' figures and interval figures |
+
+## The capstone's extracts
+
+The capstone's three extracts (`shipments`, `returns`, `payouts`) are not written by the kit's
+generator: they are committed in `capstone/` as data, with `BRIEF.md`, which gives each subject
+area's owner and stated rules. They belong to the lab data of one seed (in `BRIEF.md` and
+`capstone/extracts.json`), so the kit sets the whole repository up on that seed:
+
+```
+python labs/kit/lab.py capstone         # your 4.4 folder; --to <folder> for another repository
+```
+
+It writes `data/raw/` again with that seed, copies the extracts into `data/capstone/` (committed),
+and adds the seed to the data step of `.github/workflows/ci.yml`.
 
 ## Running the reference work
 

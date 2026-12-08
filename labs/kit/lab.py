@@ -4,6 +4,8 @@
     python labs/kit/lab.py start 2.3            a fresh repository for Lab 2.3: <workspace>/2.3
     python labs/kit/lab.py start 2.3 --discard  throw your 2.3 folder away and start again
     python labs/kit/lab.py check 2.3            is the evidence of the lab there?
+    python labs/kit/lab.py capstone             put the capstone's extracts into your 4.4 folder
+                                                (labs/capstone/BRIEF.md says what it does)
 
 The workspace is the folder dd202-labs beside the course folder; set DD202_WS or pass
 --ws <folder> to put it elsewhere. Each lab folder is a git repository whose first commit,
@@ -19,7 +21,9 @@ lab: the base repository (kit/project), the reference work of every earlier lab
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import re
 import shutil
 import stat
 import sys
@@ -75,12 +79,59 @@ def check(lab: str, ws: Path) -> int:
     return 0 if done else 1
 
 
+CAPSTONE = Path(__file__).resolve().parents[1] / "capstone"
+DATA_STEP = "python tools/gen_data.py data/raw --if-missing"
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def capstone(ws: Path, to: str | None) -> int:
+    """Write the lab data of the capstone's seed into a repository and copy the extracts beside it."""
+    meta = json.loads((CAPSTONE / "extracts.json").read_text(encoding="utf-8"))
+    seed = int(meta["seed"])
+    dst = Path(to) if to else ws / "4.4"
+    if not (dst / ".git").exists() or not (dst / "models" / "sources.yml").exists():
+        raise SystemExit(f"{dst} is not an analytics repository: start Lab 4.4 first, or pass --to <folder>")
+    raw = dst / "data" / "raw"
+    if raw.exists():
+        shutil.rmtree(raw, onerror=_rm_readonly)
+    gen_data.generate(raw, seed=seed)
+    for name, digest in meta["base"].items():
+        if sha256(raw / name) != digest:
+            raise SystemExit(f"data/raw/{name} does not match extracts.json: is tools/gen_data.py the course's own?")
+    cap = dst / "data" / "capstone"
+    cap.mkdir(parents=True, exist_ok=True)
+    for name, digest in meta["files"].items():
+        shutil.copyfile(CAPSTONE / name, cap / name)
+        if sha256(cap / name) != digest:
+            raise SystemExit(f"{name} does not match extracts.json: check out the course again")
+    ci = dst / ".github" / "workflows" / "ci.yml"
+    note = "not found: add --seed to its data step by hand"
+    if ci.exists():
+        text = ci.read_text(encoding="utf-8")
+        new = re.sub(re.escape(DATA_STEP) + r"(?: --seed \d+)?", f"{DATA_STEP} --seed {seed}", text)
+        if new != text or f"{DATA_STEP} --seed {seed}" in text:
+            ci.write_bytes(new.encode("utf-8"))
+            note = f"data step now ends with --seed {seed}"
+        else:
+            note = "has no data step to change: add --seed to it by hand"
+    print(f"capstone data in {dst}")
+    print(f"  data/raw/      lab data written again with seed {seed}")
+    print(f"  data/capstone/ {', '.join(meta['files'])}")
+    print(f"  ci.yml         {note}")
+    print("  next           dbt build, then commit data/capstone and .github/workflows/ci.yml")
+    return 0
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(prog="lab.py")
-    ap.add_argument("action", choices=["list", "start", "check"])
+    ap.add_argument("action", choices=["list", "start", "check", "capstone"])
     ap.add_argument("lab", nargs="?")
     ap.add_argument("--ws")
     ap.add_argument("--discard", action="store_true")
+    ap.add_argument("--to", help="capstone: the repository to put the extracts in (default: the 4.4 folder)")
     a = ap.parse_args(argv[1:])
     ws = C.workspace(a.ws)
     if a.action == "list":
@@ -89,6 +140,8 @@ def main(argv: list[str]) -> int:
             print(f"  {lab}  {C.TITLES[lab]:78} {mark}")
         print(f"workspace: {ws}")
         return 0
+    if a.action == "capstone":
+        return capstone(ws, a.to)
     if not a.lab:
         raise SystemExit("name a lab, for example 1.1")
     if a.action == "start":

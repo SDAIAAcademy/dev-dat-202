@@ -86,7 +86,7 @@ def raw_context(cat: sl.Catalog) -> str:
     hide = withheld_columns(cat)
     lines = ["You write ONE DuckDB SQL query that answers the question, over these tables.",
              "Every column is stored as text. Return only the SQL, in a ```sql block.", ""]
-    for f in sorted(Path("data/raw").glob("*.csv")):
+    for f in sorted(Path("data/raw").glob("*.csv")) + sorted(Path("data/capstone").glob("*.csv")):
         cols = f.open(encoding="utf-8").readline().strip().split(",")
         shown = [c for c in cols if c not in hide]
         lines.append(f"create table raw_{f.stem} ({', '.join(c + ' text' for c in shown)});")
@@ -171,7 +171,7 @@ def raw_connection():
     import duckdb
 
     con = duckdb.connect()
-    for f in sorted(Path("data/raw").glob("*.csv")):
+    for f in sorted(Path("data/raw").glob("*.csv")) + sorted(Path("data/capstone").glob("*.csv")):
         con.execute(f"create view raw_{f.stem} as select * from read_csv('{f.as_posix()}', header = true, all_varchar = true)")
     return con
 

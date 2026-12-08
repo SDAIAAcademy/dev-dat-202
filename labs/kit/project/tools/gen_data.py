@@ -2,9 +2,8 @@
 
     python tools/gen_data.py data/raw [--seed 202] [--scale 1] [--if-missing]
 
-Writes the raw extracts the analytics repository reads: orders, order_lines, payments,
-refunds, items, sellers and buyers (the labs), and shipments, returns and payouts (the
-capstone), January to June 2026, as CSV files with LF line endings.
+Writes the raw extracts the labs read: orders, order_lines, payments, refunds, items,
+sellers and buyers, January to June 2026, as CSV files with LF line endings.
 The same seed gives the same bytes on every computer. A trainer gives each participant a
 seed for the graded runs (DD202_SEED); the planted problems are the same for every seed,
 only the figures move.
@@ -22,8 +21,7 @@ Planted problems of the labs (labs/solutions/answer_key.md says which lab finds 
   4. Cancelled orders keep their lines; they have no payment rows.
   5. Internal test orders (is_test = 1) sit in every extract.
   6. Two kinds of discount: seller-funded discounts and marketplace-funded vouchers.
-The capstone extracts (shipments, returns, payouts) have problems of their own; finding them
-is part of the capstone, so they are not listed here.
+This program writes nothing for the capstone.
 """
 from __future__ import annotations
 
@@ -51,77 +49,6 @@ def write(path: Path, header: list[str], rows: list[list]) -> None:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(header)
         w.writerows(rows)
-
-
-PROMISE_DAYS = {"Z1": 2, "Z2": 2, "Z3": 3, "Z4": 4, "Z5": 5}
-REASONS = ["damaged", "wrong_item", "late", "not_as_described", "changed_mind"]
-
-
-def capstone_extracts(seed: int, orders: list, lines: list, refunds: list, sellers: list, items: list):
-    """Shipments, returns and seller payouts, for the capstone subject areas. A second random
-    stream, so the extracts the labs use are the same with or without these.
-
-    The trainer pack lists the planted problems. Payout rule: per seller and
-    local month of the order, (merchandise value - seller discount) x (1 - commission rate)
-    over real, not-cancelled orders, less (1 - rate) x refunds paid in that local month."""
-    rnd = random.Random(seed * 1000 + 7)
-    shipments, returns, payouts = [], [], []
-    s_id = 0
-    for o in orders:
-        oid, _, placed_s, zone, _, status, _, _ = o
-        if status == "cancelled":
-            continue
-        placed = datetime.strptime(placed_s, "%Y-%m-%d %H:%M:%S")
-        local_day = (placed + timedelta(hours=3)).date()
-        promised = local_day + timedelta(days=PROMISE_DAYS[zone])
-        carrier = rnd.choices(["C1", "C2", "C3"], [0.5, 0.35, 0.15])[0]
-        shipped = placed + timedelta(hours=rnd.randint(4, 40), minutes=rnd.randint(0, 59))
-        if rnd.random() < 0.02:
-            s_id += 1
-            shipments.append([f"SHP-{s_id:07d}", oid, carrier, promised.isoformat(), shipped.strftime("%Y-%m-%d %H:%M:%S"), ""])
-            shipped = shipped + timedelta(days=rnd.randint(1, 3), hours=rnd.randint(0, 10))
-        delivered = ""
-        if status == "delivered":
-            late_p = 0.08 + (0.1 if carrier == "C3" else 0) + (0.08 if zone == "Z5" else 0)
-            days = PROMISE_DAYS[zone] - 1 + (rnd.randint(1, 4) if rnd.random() < late_p else rnd.randint(-1, 0))
-            delivered = (shipped + timedelta(days=max(0, days), hours=rnd.randint(1, 12))).strftime("%Y-%m-%d %H:%M:%S")
-        s_id += 1
-        shipments.append([f"SHP-{s_id:07d}", oid, carrier, promised.isoformat(), shipped.strftime("%Y-%m-%d %H:%M:%S"), delivered])
-
-    for i, r in enumerate(refunds, 1):
-        if rnd.random() < 0.85:
-            when = datetime.strptime(r[4], "%Y-%m-%d %H:%M:%S") - timedelta(days=rnd.randint(1, 5), hours=rnd.randint(0, 12))
-            reason = rnd.choices(REASONS, [0.24, 0.16, 0.14, 0.26, 0.20])[0]
-            returns.append([f"RET-{i:06d}", r[0], reason, when.strftime("%Y-%m-%d %H:%M:%S")])
-
-    rate = {s[0]: float(s[2]) for s in sellers}
-    order_of = {o[0]: o for o in orders}
-    line_of = {ln[0]: ln for ln in lines}
-    due: dict[tuple[str, str], float] = {}
-    for ln in lines:
-        o = order_of[ln[1]]
-        if o[6] == 1 or o[5] == "cancelled":
-            continue
-        month = (datetime.strptime(o[2], "%Y-%m-%d %H:%M:%S") + timedelta(hours=3)).strftime("%Y-%m")
-        k = (ln[3], month)
-        due[k] = due.get(k, 0.0) + (float(ln[5]) * ln[4] - float(ln[6])) * (1 - rate[ln[3]])
-    for r in refunds:
-        if order_of[r[1]][6] == 1:
-            continue
-        seller = line_of[r[2]][3]
-        month = (datetime.strptime(r[4], "%Y-%m-%d %H:%M:%S") + timedelta(hours=3)).strftime("%Y-%m")
-        k = (seller, month)
-        due[k] = due.get(k, 0.0) - float(r[3]) * (1 - rate[seller])
-    keys = sorted(k for k in due if k[1] < "2026-06")
-    twice = set(rnd.sample(keys, 4))
-    for n, k in enumerate(keys, 1):
-        amt = due[k]
-        if k in twice:
-            amt -= round(rnd.uniform(20, 120), 2)
-        y, m = map(int, k[1].split("-"))
-        paid_on = date(y + (m == 12), m % 12 + 1, 10)
-        payouts.append([f"PO-{n:05d}", k[0], k[1], money(amt), paid_on.isoformat()])
-    return shipments, returns, payouts
 
 
 def generate(out: Path, seed: int = 202, scale: int = 1) -> dict:
@@ -221,11 +148,7 @@ def generate(out: Path, seed: int = 202, scale: int = 1) -> dict:
                             if when.date() <= date(2026, 6, 30):
                                 refunds.append([f"REF-{r_id:06d}", oid, l[0], money(amt), when.strftime("%Y-%m-%d %H:%M:%S")])
 
-    shipments, returns, payouts = capstone_extracts(seed, orders, lines, refunds, sellers, items)
     buyers.insert(0, [test_buyer, "internal", "Z1", "test-account@example.invalid", "2000", "DD-000", "2025-01-01"])
-    write(out / "shipments.csv", ["shipment_id", "order_id", "carrier", "promised_on", "shipped_at", "delivered_at"], shipments)
-    write(out / "returns.csv", ["return_id", "refund_id", "reason", "received_at"], returns)
-    write(out / "payouts.csv", ["payout_id", "seller_id", "period", "amount", "paid_on"], payouts)
     write(out / "sellers.csv", ["seller_id", "tier", "commission_rate", "home_zone", "onboarded_on"], sellers)
     write(out / "items.csv", ["item_id", "category", "seller_id", "list_price"], items)
     write(out / "buyers.csv", ["buyer_id", "segment", "zone", "email", "birth_year", "district", "created_on"], buyers)

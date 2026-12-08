@@ -7,7 +7,8 @@ its data is synthetic and generated on your computer.
 |---|---|
 | `legacy/` | The three old dashboard queries, which disagree on net revenue |
 | `models/` | The dbt models: `sources.yml` reads the CSV extracts in `data/raw/` in place |
-| `tools/gen_data.py` | Writes the synthetic extracts (seed 202, or `DD202_SEED`) |
+| `tools/gen_data.py` | Writes the synthetic extracts of the labs (seed 202, or `DD202_SEED`) |
+| `data/capstone/` | The capstone's extracts, once `python labs/kit/lab.py capstone` has copied them from the course (the course's `labs/capstone/BRIEF.md`) |
 | `tools/sqlrun.py` | Runs SQL on the raw extracts and on the warehouse dbt built |
 | `tools/sl.py` | The semantic-layer client: MetricFlow writes the SQL; the course adds access rules, a cache and rollups in the open |
 | `tools/dash.py` | Dashboards as code: lint, render, diff |
