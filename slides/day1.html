@@ -128,9 +128,9 @@ python labs/kit/lab.py list</code></pre>
 
 <!-- Session 2 -->
 
-<section class="slide section" id="s2" data-auto="section" data-session="2" data-minutes="1"></section>
+<section data-label="Session 2 · Layered models" class="slide section" id="s2" data-auto="section" data-session="2" data-minutes="1"></section>
 
-<section class="slide" id="debrief-1-1" data-lo="LO2" data-minutes="3">
+<section data-label="Session 2 · Layered models" class="slide" id="debrief-1-1" data-lo="LO2" data-minutes="3">
   <div class="kicker">Lab 1.1 debrief</div>
   <h2>The finance lead decided the choices; the errors were simply removed</h2>
   <div class="cols cols-2">
@@ -140,7 +140,7 @@ python labs/kit/lab.py list</code></pre>
   <aside class="notes"><p>Ask two participants to read their largest step and whether they filed it as a choice or an error. On the category side, refunds and cancelled orders were the two large steps; on the operations side, the join to lines was by far the largest.</p><p>These decisions are the input of Lab 1.3. Write them on the board and leave them there.</p></aside>
 </section>
 
-<section class="slide" id="three-layers" data-lo="LO2" data-minutes="3">
+<section data-label="Session 2 · Layered models" class="slide" id="three-layers" data-lo="LO2" data-minutes="3">
   <div class="kicker">Layers</div>
   <h2>Each layer has one job, so each mistake has one place to be fixed</h2>
   <div class="flow">
@@ -152,7 +152,7 @@ python labs/kit/lab.py list</code></pre>
   <aside class="notes"><p>A short recap for those who took DEV-DAT-201: the same layers as the dimensional models there. What is new today is that metrics sit on top of the marts as code, not inside each dashboard.</p></aside>
 </section>
 
-<section class="slide" id="types-once" data-lo="LO2" data-minutes="3">
+<section data-label="Session 2 · Layered models" class="slide" id="types-once" data-lo="LO2" data-minutes="3">
   <div class="kicker">Staging</div>
   <h2>Fix types and dates once, at the edge</h2>
   <pre class="code" data-file="models/staging/stg_orders.sql"><code class="language-sql">select
@@ -166,7 +166,7 @@ from {{ source('raw', 'orders') }}</code></pre>
   <aside class="notes"><p>This model is given in the lab's starting folder; participants write the other staging models in the same style. Point at the local date: it is computed once, here, and every later model uses it.</p></aside>
 </section>
 
-<section class="slide" id="grain-tested" data-lo="LO2" data-minutes="3">
+<section data-label="Session 2 · Layered models" class="slide" id="grain-tested" data-lo="LO2" data-minutes="3">
   <div class="kicker">Grain</div>
   <h2>State what one row is, then prove it with two tests</h2>
   <pre class="code" data-file="models/marts/support.yml"><code class="language-yaml">models:
@@ -179,7 +179,7 @@ from {{ source('raw', 'orders') }}</code></pre>
   <aside class="notes"><p>The support desk again, not the marketplace's marts: participants write those in the lab. Ask: where would a duplicate key come from? Answer: a join that is not many-to-one, which is the next slide.</p></aside>
 </section>
 
-<section class="slide" id="many-to-one" data-lo="LO2" data-minutes="3">
+<section data-label="Session 2 · Layered models" class="slide" id="many-to-one" data-lo="LO2" data-minutes="3">
   <div class="kicker">Intermediate</div>
   <h2>Every join in the intermediate layer must be many-to-one</h2>
   <ul class="bullets">
@@ -191,7 +191,7 @@ from {{ source('raw', 'orders') }}</code></pre>
   <aside class="notes"><p>The row count check is one line in the lab. Common failure in the lab: joining items on the line's seller instead of the item, which duplicates rows for sellers with many items.</p></aside>
 </section>
 
-<section class="slide" id="ci-same-file" data-lo="LO2" data-minutes="3">
+<section data-label="Session 2 · Layered models" class="slide" id="ci-same-file" data-lo="LO2" data-minutes="3">
   <div class="kicker">Continuous integration</div>
   <h2>The same workflow file runs on your computer and on every pull request</h2>
   <div class="cols cols-2">
@@ -207,7 +207,7 @@ from {{ source('raw', 'orders') }}</code></pre>
   <aside class="notes"><p>Show one failing run if time allows: break a test on purpose (a unique test on a non-unique column), run <code>ci_local.py</code>, read the log from the bottom, undo the break.</p></aside>
 </section>
 
-<section class="slide" id="review-gate" data-lo="LO2" data-minutes="3">
+<section data-label="Session 2 · Layered models" class="slide" id="review-gate" data-lo="LO2" data-minutes="3">
   <div class="kicker">Review</div>
   <h2>A change reaches the main branch only after CI passes and someone else reads it</h2>
   <div class="flow">
@@ -219,7 +219,7 @@ from {{ source('raw', 'orders') }}</code></pre>
   <aside class="notes"><p>Today the labs commit on a branch; Day 3 completes the loop with a reviewer who merges. In the labs the reviewer is a second git identity; in an organisation it is a second person.</p></aside>
 </section>
 
-<section class="slide" id="check-layers" data-lo="LO2" data-minutes="3">
+<section data-label="Session 2 · Layered models" class="slide" id="check-layers" data-lo="LO2" data-minutes="3">
   <div class="kicker">Checkpoint</div>
   <h2>Where should the support desk remove test tickets?</h2>
   <div class="quiz" data-type="single" data-lo="LO2">
@@ -241,9 +241,9 @@ from {{ source('raw', 'orders') }}</code></pre>
 
 <!-- Session 3 -->
 
-<section class="slide section" id="s3" data-auto="section" data-session="3" data-minutes="1"></section>
+<section data-label="Session 3 · Metric types" class="slide section" id="s3" data-auto="section" data-session="3" data-minutes="1"></section>
 
-<section class="slide" id="define-once" data-lo="LO2" data-minutes="3">
+<section data-label="Session 3 · Metric types" class="slide" id="define-once" data-lo="LO2" data-minutes="3">
   <div class="kicker">Metrics as code</div>
   <h2>A metric defined once is a name every consumer can ask for</h2>
   <div class="cols cols-2">
@@ -257,7 +257,7 @@ from {{ source('raw', 'orders') }}</code></pre>
   <aside class="notes"><p>Name the tools as examples: dbt Core with the DuckDB adapter, MetricFlow. Other semantic layers exist; the ideas carry over. In the lab, <code>tools/sl.py</code> hands requests to MetricFlow and adds access rules and a cache that MetricFlow does not have.</p></aside>
 </section>
 
-<section class="slide" id="simple-metric" data-lo="LO2" data-minutes="3">
+<section data-label="Session 3 · Metric types" class="slide" id="simple-metric" data-lo="LO2" data-minutes="3">
   <div class="kicker">Simple metrics</div>
   <h2>A simple metric is an aggregation, an expression and a filter</h2>
   <pre class="code" data-file="models/marts/support.yml"><code class="language-yaml">- name: fct_tickets
@@ -273,7 +273,7 @@ from {{ source('raw', 'orders') }}</code></pre>
   <aside class="notes"><p>The support desk's metric, not one of the lab's. The entity prefix is how the engine knows which semantic model the dimension comes from; it matters on Day 2 when there are several.</p></aside>
 </section>
 
-<section class="slide" id="four-types" data-lo="LO2" data-minutes="4">
+<section data-label="Session 3 · Metric types" class="slide" id="four-types" data-lo="LO2" data-minutes="4">
   <div class="kicker">Four types</div>
   <h2>Ratio, derived and cumulative metrics are built from simple ones</h2>
   <table class="t small">
@@ -287,7 +287,7 @@ from {{ source('raw', 'orders') }}</code></pre>
   <aside class="notes"><p>Ask what the ratio means: resolved in March over opened in March are two different sets of tickets. A ratio of two metrics with different dates needs a sentence in its decision note.</p></aside>
 </section>
 
-<section class="slide" id="ratio-of-sums" data-lo="LO2" data-minutes="3">
+<section data-label="Session 3 · Metric types" class="slide" id="ratio-of-sums" data-lo="LO2" data-minutes="3">
   <div class="kicker">Ratios</div>
   <h2>A ratio metric divides two sums; it never averages ratios</h2>
   <div class="cols cols-2">
@@ -298,7 +298,7 @@ from {{ source('raw', 'orders') }}</code></pre>
   <aside class="notes"><p>Figures from <code>slide_examples.py types</code>. Ask: why is an average order value a ratio metric, not the average of a column? Leave the answer for the lab's "check yourself".</p></aside>
 </section>
 
-<section class="slide" id="cumulative" data-lo="LO2" data-minutes="3">
+<section data-label="Session 3 · Metric types" class="slide" id="cumulative" data-lo="LO2" data-minutes="3">
   <div class="kicker">Cumulative metrics</div>
   <h2>A cumulative metric needs a window, or a grain to date, and a rule for coarser grains</h2>
   <pre class="code" data-file="models/marts/support_metrics.yml"><code class="language-yaml">- name: tickets_opened_mtd
@@ -309,7 +309,7 @@ from {{ source('raw', 'orders') }}</code></pre>
   <aside class="notes"><p>Without <code>period_agg</code>, a query at a coarser grain than the day reports the first day's value (the default), which surprises everyone once. The lab's stretch asks participants to see it for themselves; do not show the output here.</p></aside>
 </section>
 
-<section class="slide" id="decision-note" data-lo="LO2" data-minutes="3">
+<section data-label="Session 3 · Metric types" class="slide" id="decision-note" data-lo="LO2" data-minutes="3">
   <div class="kicker">Decision notes</div>
   <h2>Every metric carries a note a reviewer can approve without asking you</h2>
   <div class="cols cols-2">
@@ -325,7 +325,7 @@ from {{ source('raw', 'orders') }}</code></pre>
   <aside class="notes"><p>The note is the evidence for LO2 alongside passing tests. A reviewer reads the note and the YAML side by side and checks that they say the same thing.</p></aside>
 </section>
 
-<section class="slide" id="parse-validates" data-lo="LO2" data-minutes="2">
+<section data-label="Session 3 · Metric types" class="slide" id="parse-validates" data-lo="LO2" data-minutes="2">
   <div class="kicker">Feedback</div>
   <h2>dbt parse validates the semantic manifest before anything runs</h2>
   <ul class="bullets">
@@ -336,7 +336,7 @@ from {{ source('raw', 'orders') }}</code></pre>
   <aside class="notes"><p>Run <code>dbt parse</code> on a broken metric once with the room and read the error aloud. The errors are precise; participants who read them fix the YAML in one try.</p></aside>
 </section>
 
-<section class="slide" id="check-types" data-lo="LO2" data-minutes="3">
+<section data-label="Session 3 · Metric types" class="slide" id="check-types" data-lo="LO2" data-minutes="3">
   <div class="kicker">Checkpoint</div>
   <h2>Which type fits "share of tickets reopened within seven days"?</h2>
   <div class="quiz" data-type="single" data-lo="LO2">
@@ -455,7 +455,10 @@ after joining messages:  178 rows, total 5,150.24  (2.36 times)</code></pre>
       <li>MetricFlow reads only that file</li>
       <li>A key that parses but does not arrive in the manifest changes nothing</li>
     </ul>
-    <pre class="code" data-file="terminal"><code class="language-bash">python -c "import json; m = json.load(open('target/semantic_manifest.json')); print([x['name'] for x in m['metrics']])"</code></pre>
+    <pre class="code s" data-file="python"><code class="language-python">import json
+m = json.load(open("target/semantic_manifest.json"))
+[x for x in m["metrics"]
+ if x["name"] == "tickets_resolved"]</code></pre>
   </div>
   <aside class="notes"><p>The habit to build: after a change, find your metric in the compiled artifact and check every key you wrote. Do not say what participants will find in Lab 1.4; the debrief on Day 2 can.</p></aside>
 </section>

@@ -24,9 +24,9 @@
 
 <!-- Session 1 -->
 
-<section class="slide section" id="s1" data-auto="section" data-session="1" data-minutes="1"></section>
+<section data-label="Session 1 · Open interchange" class="slide section" id="s1" data-auto="section" data-session="1" data-minutes="1"></section>
 
-<section class="slide" id="why-interchange" data-lo="LO1" data-minutes="3">
+<section data-label="Session 1 · Open interchange" class="slide" id="why-interchange" data-lo="LO1" data-minutes="3">
   <div class="kicker">Portability</div>
   <h2>An open interchange document lets another tool read the definitions instead of copying them</h2>
   <div class="cols cols-2">
@@ -40,7 +40,7 @@
   <aside class="notes"><p>The open specification grew out of an industry initiative called Open Semantic Interchange; it now incubates at the Apache Software Foundation as Apache Ossie. Both names appear in the sources; use the current one.</p></aside>
 </section>
 
-<section class="slide" id="document-parts" data-lo="LO1" data-minutes="3">
+<section data-label="Session 1 · Open interchange" class="slide" id="document-parts" data-lo="LO1" data-minutes="3">
   <div class="kicker">What a document holds</div>
   <h2>Datasets, fields, relationships and metrics written as expressions</h2>
   <pre class="code" data-file="support_semantics.json"><code class="language-json">{"datasets": [{"name": "fct_tickets", "fields": ["ticket_id", "queue", "status"]}],
@@ -51,7 +51,7 @@
   <aside class="notes"><p>The real export is larger; the lab reads the one dbt writes for the marketplace. Here only the four parts matter: what a reader of the file can know, and therefore what it cannot.</p></aside>
 </section>
 
-<section class="slide" id="spec-status" data-lo="LO1" data-minutes="3">
+<section data-label="Session 1 · Open interchange" class="slide" id="spec-status" data-lo="LO1" data-minutes="3">
   <div class="kicker">Status</div>
   <h2>The specification is incubating and moving; the exports are early versions of it</h2>
   <ul class="bullets">
@@ -63,7 +63,7 @@
   <aside class="notes"><p>Versions as read when the course was written; the README lists the addresses. Never call the export "conformant". For a team today: read the export as a convenience, keep the semantic layer's interface as the source of truth.</p></aside>
 </section>
 
-<section class="slide" id="questions-for-export" data-lo="LO1" data-minutes="4">
+<section data-label="Session 1 · Open interchange" class="slide" id="questions-for-export" data-lo="LO1" data-minutes="4">
   <div class="kicker">Reading an export</div>
   <h2>Five questions to ask of every metric in an export</h2>
   <div class="cols cols-2">
@@ -80,7 +80,7 @@
   <aside class="notes"><p>These are the questions the lab answers metric by metric for the marketplace; do not answer them here for dbt's export. Ask the room to guess which question an export is most likely to fail, then leave it open until the debrief.</p></aside>
 </section>
 
-<section class="slide" id="recompute" data-lo="LO1" data-minutes="2">
+<section data-label="Session 1 · Open interchange" class="slide" id="recompute" data-lo="LO1" data-minutes="2">
   <div class="kicker">Proof</div>
   <h2>Recompute one metric from the document alone, then compare</h2>
   <div class="flow">
@@ -91,13 +91,13 @@
   <aside class="notes"><p>A metric that recomputes to the cent can be read from the file. A metric that cannot is read through the semantic layer's interface until the format carries what it lost.</p></aside>
 </section>
 
-<section class="slide" id="perishable" data-lo="LO1" data-minutes="1">
+<section data-label="Session 1 · Open interchange" class="slide" id="perishable" data-lo="LO1" data-minutes="1">
   <div class="kicker">Decision</div>
   <h2>For now: read simple metrics from the file; everything else through the layer</h2>
   <aside class="notes"><p>This is the course's recommendation as of its writing, not a rule. It is the shape of the recommendation participants write at the end of the lab, with their own evidence.</p></aside>
 </section>
 
-<section class="slide" id="check-export" data-lo="LO1" data-minutes="3">
+<section data-label="Session 1 · Open interchange" class="slide" id="check-export" data-lo="LO1" data-minutes="3">
   <div class="kicker">Checkpoint</div>
   <h2>Which test shows whether another tool can use an exported metric?</h2>
   <div class="quiz" data-type="single" data-lo="LO1">
@@ -119,9 +119,9 @@
 
 <!-- Session 2 -->
 
-<section class="slide section" id="s2" data-auto="section" data-session="2" data-minutes="1"></section>
+<section data-label="Session 2 · Dashboard definitions" class="slide section" id="s2" data-auto="section" data-session="2" data-minutes="1"></section>
 
-<section class="slide" id="debrief-3-1" data-lo="LO1" data-minutes="3">
+<section data-label="Session 2 · Dashboard definitions" class="slide" id="debrief-3-1" data-lo="LO1" data-minutes="3">
   <div class="kicker">Lab 3.1 debrief</div>
   <h2>The export carried the sums and lost what made the other metrics right</h2>
   <div class="cols cols-2">
@@ -138,7 +138,7 @@
   <aside class="notes"><p>Ask which finding worried the room most. Usually the year-to-date metric: a reader would trust it. The personal fields are the finding for the data protection officer.</p></aside>
 </section>
 
-<section class="slide" id="dashboard-file" data-lo="LO4" data-minutes="3">
+<section data-label="Session 2 · Dashboard definitions" class="slide" id="dashboard-file" data-lo="LO4" data-minutes="3">
   <div class="kicker">Dashboards as code</div>
   <h2>A dashboard is a file of tiles, and each tile names metrics, not SQL</h2>
   <pre class="code" data-file="dashboards/desk_weekly.yml"><code class="language-yaml">dashboard: desk_weekly
@@ -153,7 +153,7 @@ tiles:
   <aside class="notes"><p>The tool slot's examples (versioned exports of a BI tool, Markdown-and-SQL report generators) share this idea: the page is a text file in the repository. The course's <code>tools/dash.py</code> is deliberately small so its rules can be read in a minute.</p></aside>
 </section>
 
-<section class="slide" id="render-as-role" data-lo="LO4" data-minutes="3">
+<section data-label="Session 2 · Dashboard definitions" class="slide" id="render-as-role" data-lo="LO4" data-minutes="3">
   <div class="kicker">Rendering</div>
   <h2>Every tile is asked as the dashboard's role, so the access rules apply to the page</h2>
   <div class="flow">
@@ -165,7 +165,7 @@ tiles:
   <aside class="notes"><p>The JSON of figures is what makes a pull request reviewable: two renders can be compared value by value. That comes back in Session 4.</p></aside>
 </section>
 
-<section class="slide" id="filter-in-role" data-lo="LO4" data-minutes="3">
+<section data-label="Session 2 · Dashboard definitions" class="slide" id="filter-in-role" data-lo="LO4" data-minutes="3">
   <div class="kicker">Where filters live</div>
   <h2>A restriction belongs to the role, not to the page</h2>
   <div class="cols cols-2">
@@ -175,7 +175,7 @@ tiles:
   <aside class="notes"><p>A tile's <code>where</code> is fine for a question ("March only"); it is not a control. Ask which of the two a reviewer must read when the page changes: only the page, because the control is elsewhere and pinned by tests.</p></aside>
 </section>
 
-<section class="slide" id="lint-rules" data-lo="LO4" data-minutes="3">
+<section data-label="Session 2 · Dashboard definitions" class="slide" id="lint-rules" data-lo="LO4" data-minutes="3">
   <div class="kicker">Rules a machine can check</div>
   <h2>Lint refuses a dashboard file that breaks a rule, before anyone reviews it</h2>
   <ul class="bullets">
@@ -188,7 +188,7 @@ python tools/dash.py render</code></pre>
   <aside class="notes"><p>These are the rules in the docstring of <code>tools/dash.py</code>. A rule a machine checks is a rule a reviewer does not have to remember.</p></aside>
 </section>
 
-<section class="slide" id="ci-renders" data-lo="LO4" data-minutes="3">
+<section data-label="Session 2 · Dashboard definitions" class="slide" id="ci-renders" data-lo="LO4" data-minutes="3">
   <div class="kicker">Continuous integration</div>
   <h2>CI builds, tests, lints and renders, in that order</h2>
   <div class="flow">
@@ -200,7 +200,7 @@ python tools/dash.py render</code></pre>
   <aside class="notes"><p>The order matters: a page is rendered only from a warehouse whose tests passed. In the lab participants add the last two steps to the CI file.</p></aside>
 </section>
 
-<section class="slide" id="review-a-tile" data-lo="LO4" data-minutes="3">
+<section data-label="Session 2 · Dashboard definitions" class="slide" id="review-a-tile" data-lo="LO4" data-minutes="3">
   <div class="kicker">Review</div>
   <h2>A reviewer reads a small diff of names, not a page of SQL</h2>
   <pre class="code" data-file="dashboards/desk_weekly.yml (diff)"><code class="language-diff">   - title: Tickets resolved by week
@@ -210,7 +210,7 @@ python tools/dash.py render</code></pre>
   <aside class="notes"><p>The definitions are reviewed once, where they live. A page change only says which metrics, by which dimensions: anyone can review it.</p></aside>
 </section>
 
-<section class="slide" id="check-dashboards" data-lo="LO4" data-minutes="3">
+<section data-label="Session 2 · Dashboard definitions" class="slide" id="check-dashboards" data-lo="LO4" data-minutes="3">
   <div class="kicker">Checkpoint</div>
   <h2>Where should "Q3 tickets only" live for the queue Q3 lead's page?</h2>
   <div class="quiz" data-type="single" data-lo="LO4">

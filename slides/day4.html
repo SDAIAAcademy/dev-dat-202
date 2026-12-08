@@ -116,9 +116,9 @@ group by 1</code></pre>
 
 <!-- Session 2 -->
 
-<section class="slide section" id="s2" data-auto="section" data-session="2" data-minutes="1"></section>
+<section data-label="Session 2 · Context for the model" class="slide section" id="s2" data-auto="section" data-session="2" data-minutes="1"></section>
 
-<section class="slide" id="debrief-4-1" data-lo="LO5" data-minutes="3">
+<section data-label="Session 2 · Context for the model" class="slide" id="debrief-4-1" data-lo="LO5" data-minutes="3">
   <div class="kicker">Lab 4.1 debrief</div>
   <h2>Most wrong answers over raw tables were plausible, and broke a rule the model was never told</h2>
   <ul class="bullets">
@@ -129,7 +129,7 @@ group by 1</code></pre>
   <aside class="notes"><p>Ask two participants for an answer where they disagreed with the harness's category. With the stand-in, say again that which questions fail is scripted; the kinds of failure are the lesson, not the rate.</p></aside>
 </section>
 
-<section class="slide" id="context-parts" data-lo="LO5" data-minutes="3">
+<section data-label="Session 2 · Context for the model" class="slide" id="context-parts" data-lo="LO5" data-minutes="3">
   <div class="kicker">Context</div>
   <h2>Give the model the semantic layer's names, not the tables</h2>
   <div class="cols cols-2">
@@ -144,7 +144,7 @@ group by 1</code></pre>
   <aside class="notes"><p>The harness prints the context: <code>python tools/nlq_eval.py context --condition semantic</code>. Show it once on screen after the lab starts, not before.</p></aside>
 </section>
 
-<section class="slide" id="public-only" data-lo="LO5" data-minutes="3">
+<section data-label="Session 2 · Context for the model" class="slide" id="public-only" data-lo="LO5" data-minutes="3">
   <div class="kicker">What a model may be shown</div>
   <h2>Only names and descriptions of public fields, never a row</h2>
   <ul class="bullets">
@@ -155,7 +155,7 @@ group by 1</code></pre>
   <aside class="notes"><p>Quote the guideline's wording; do not merge its level names with the Data Classification Policy's. The guidelines are as published on SDAIA's website when this course was written; check the current version before quoting them at work.</p></aside>
 </section>
 
-<section class="slide" id="withheld-by-code" data-lo="LO5" data-minutes="3">
+<section data-label="Session 2 · Context for the model" class="slide" id="withheld-by-code" data-lo="LO5" data-minutes="3">
   <div class="kicker">By rule and by code</div>
   <h2>The harness reads the labels and leaves out every restricted or personal field</h2>
   <pre class="code" data-file="tools/nlq_eval.py"><code class="language-python">def withheld_columns(cat):
@@ -165,7 +165,7 @@ group by 1</code></pre>
   <aside class="notes"><p>The rule lives with the labels of Day 2, so there is one place to change it. Ask: is "the model never sees a row" a promise of the model or a rule of the harness? A rule of the harness: results stay on the computer.</p></aside>
 </section>
 
-<section class="slide" id="glossary" data-lo="LO5" data-minutes="3">
+<section data-label="Session 2 · Context for the model" class="slide" id="glossary" data-lo="LO5" data-minutes="3">
   <div class="kicker">Glossary</div>
   <h2>A glossary maps the words people type to the metrics that answer them</h2>
   <pre class="code" data-file="nlq/glossary.yml"><code class="language-yaml">terms:
@@ -175,7 +175,7 @@ group by 1</code></pre>
   <aside class="notes"><p>The desk's glossary, not the lab's. A word with no entry is guessed at. In the lab two terms are missing; participants find which questions need them.</p></aside>
 </section>
 
-<section class="slide" id="example-leakage" data-lo="LO5" data-minutes="3">
+<section data-label="Session 2 · Context for the model" class="slide" id="example-leakage" data-lo="LO5" data-minutes="3">
   <div class="kicker">Examples</div>
   <h2>A worked example that repeats a test question gives the model the answer</h2>
   <div class="cols cols-2">
@@ -185,7 +185,7 @@ group by 1</code></pre>
   <aside class="notes"><p>Leakage is the evaluation's own failure mode: it inflates the figure the routing decision rests on. Replace a leaking example with one on another month or metric.</p></aside>
 </section>
 
-<section class="slide" id="what-leaves" data-lo="LO5" data-minutes="3">
+<section data-label="Session 2 · Context for the model" class="slide" id="what-leaves" data-lo="LO5" data-minutes="3">
   <div class="kicker">What leaves the computer</div>
   <h2>The question and the public context leave; rows and results never do</h2>
   <div class="flow">
@@ -196,7 +196,7 @@ group by 1</code></pre>
   <aside class="notes"><p>The endpoint sees names and the question; the figure is computed on the participant's computer and compared with the reference there. The lab's context review writes this down for the data protection officer.</p></aside>
 </section>
 
-<section class="slide" id="check-context" data-lo="LO5" data-minutes="3">
+<section data-label="Session 2 · Context for the model" class="slide" id="check-context" data-lo="LO5" data-minutes="3">
   <div class="kicker">Checkpoint</div>
   <h2>Which item may go into the desk model's context?</h2>
   <div class="quiz" data-type="single" data-lo="LO5">

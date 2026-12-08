@@ -126,7 +126,7 @@
           }
         },
         {
-          "title": "Layered models reviewed through CI",
+          "title": "Layered models reviewed through continuous integration",
           "summary": "Staging, intermediate and mart layers, each with one job, a stated grain and tests, run by CI on every change",
           "outcomes": [
             "Split a transformation into staging, intermediate and mart layers with one job each",
@@ -489,7 +489,7 @@
           }
         },
         {
-          "title": "Version-controlled dashboard definitions",
+          "title": "Version-controlled definitions",
           "summary": "Dashboards as files of tiles that name metrics, rendered as a role, linted and rendered in CI",
           "outcomes": [
             "Write a dashboard as a file of tiles that name metrics, not SQL",

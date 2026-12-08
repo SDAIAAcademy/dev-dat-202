@@ -30,9 +30,9 @@ Participants take over the analytics of a fictional online marketplace whose thr
 
 | Unit | Title | Sessions | Slides |
 |---|---|---|---|
-| Day 1 | One definition of net revenue | Three dashboards, three numbers; Layered models reviewed through CI; Simple, ratio, cumulative and derived metrics; Grain, time spines and fan-out traps | [`slides/day1.html`](slides/day1.html) |
+| Day 1 | One definition of net revenue | Three dashboards, three numbers; Layered models reviewed through continuous integration; Simple, ratio, cumulative and derived metrics; Grain, time spines and fan-out traps | [`slides/day1.html`](slides/day1.html) |
 | Day 2 | Tested metrics and the semantic model | Reconciliation tests, documentation and ownership; Entities, joins and dimensions; Access rules and classification-aware fields; Pre-aggregation, caching and query cost | [`slides/day2.html`](slides/day2.html) |
-| Day 3 | The semantic layer as the contract | Open interchange specifications and portability; Version-controlled dashboard definitions; Certified versus exploratory content; One metric edit through a pull request | [`slides/day3.html`](slides/day3.html) |
+| Day 3 | The semantic layer as the contract | Open interchange specifications and portability; Version-controlled definitions; Certified versus exploratory content; One metric edit through a pull request | [`slides/day3.html`](slides/day3.html) |
 | Day 4 | Natural-language querying, measured | Text-to-SQL failure modes; Context from semantic layer, glossary and examples; Execution accuracy and safeguards; Deciding what to route | [`slides/day4.html`](slides/day4.html) |
 | Capstone | Capstone: a new subject area, its evaluation and its memo |  | [`slides/capstone.html`](slides/capstone.html) |
 <!-- /academy:units -->

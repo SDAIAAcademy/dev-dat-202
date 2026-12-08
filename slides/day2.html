@@ -24,9 +24,9 @@
 
 <!-- Session 1 -->
 
-<section class="slide section" id="s1" data-auto="section" data-session="1" data-minutes="1"></section>
+<section data-label="Session 1 · Reconciliation tests" class="slide section" id="s1" data-auto="section" data-session="1" data-minutes="1"></section>
 
-<section class="slide" id="debrief-1-4" data-lo="LO2" data-minutes="3">
+<section data-label="Session 1 · Reconciliation tests" class="slide" id="debrief-1-4" data-lo="LO2" data-minutes="3">
   <div class="kicker">Lab 1.4 debrief</div>
   <h2>A key that parses is not a key that arrives</h2>
   <div class="cols cols-2">
@@ -40,7 +40,7 @@
   <aside class="notes"><p>Ask who found it, and how. This is the course's own finding, against the pinned version; it is the reason Day 1 ended on reading the compiled artifact. Also ask which test would have stopped the payments fan-out: a unique test on the payment key.</p></aside>
 </section>
 
-<section class="slide" id="reconcile-idea" data-lo="LO2" data-minutes="3">
+<section data-label="Session 1 · Reconciliation tests" class="slide" id="reconcile-idea" data-lo="LO2" data-minutes="3">
   <div class="kicker">Reconciliation tests</div>
   <h2>A reconciliation test recomputes a total from the source and compares, month by month</h2>
   <div class="flow">
@@ -52,7 +52,7 @@
   <aside class="notes"><p>A singular test in <code>tests/</code> is the simplest form. The lab writes three: net sales, refunds and cash collected, each against its raw extract.</p></aside>
 </section>
 
-<section class="slide" id="independent-source" data-lo="LO2" data-minutes="3">
+<section data-label="Session 1 · Reconciliation tests" class="slide" id="independent-source" data-lo="LO2" data-minutes="3">
   <div class="kicker">Independence</div>
   <h2>The source side must not reuse the model it is testing</h2>
   <div class="cols cols-2">
@@ -63,7 +63,7 @@
   <aside class="notes"><p>Ask: what does the test report when a month is missing from the mart? With a full join, a row with an empty side. With an inner join, nothing: the test passes.</p></aside>
 </section>
 
-<section class="slide" id="prove-it-fails" data-lo="LO2" data-minutes="3">
+<section data-label="Session 1 · Reconciliation tests" class="slide" id="prove-it-fails" data-lo="LO2" data-minutes="3">
   <div class="kicker">A test must be able to fail</div>
   <h2>Break the model on purpose, and watch the test catch it</h2>
   <pre class="code s" data-file="terminal"><code class="language-text">fct_tickets: 0 months differ
@@ -75,7 +75,7 @@ fct_tickets_broken: 3 months differ
   <aside class="notes"><p>Real output of <code>labs/_tools/slide_examples.py reconcile</code>. The lab's check does the same to the participant's repository: it puts test orders back and expects a reconciliation test to fail. A test that cannot fail is decoration.</p></aside>
 </section>
 
-<section class="slide" id="tolerance" data-lo="LO2" data-minutes="2">
+<section data-label="Session 1 · Reconciliation tests" class="slide" id="tolerance" data-lo="LO2" data-minutes="2">
   <div class="kicker">Tolerances</div>
   <h2>Money reconciles to the cent; anything looser is a stated decision</h2>
   <ul class="bullets">
@@ -86,7 +86,7 @@ fct_tickets_broken: 3 months differ
   <aside class="notes"><p>Floating-point drift is the usual reason given for a tolerance. Casting money to a decimal type, as staging does, removes it.</p></aside>
 </section>
 
-<section class="slide" id="owners-in-ci" data-lo="LO2" data-minutes="2">
+<section data-label="Session 1 · Reconciliation tests" class="slide" id="owners-in-ci" data-lo="LO2" data-minutes="2">
   <div class="kicker">Ownership</div>
   <h2>Every metric has an owner and a description, and CI refuses one without</h2>
   <pre class="code" data-file="terminal"><code class="language-bash">python tools/sl.py validate    # every metric owned and described</code></pre>
@@ -97,7 +97,7 @@ fct_tickets_broken: 3 months differ
   <aside class="notes"><p>The lab adds the validate step to the CI file. The owner field is what makes Day 3's review possible: it says who must read a change.</p></aside>
 </section>
 
-<section class="slide" id="check-reconcile" data-lo="LO2" data-minutes="3">
+<section data-label="Session 1 · Reconciliation tests" class="slide" id="check-reconcile" data-lo="LO2" data-minutes="3">
   <div class="kicker">Checkpoint</div>
   <h2>Why does this test pass while the mart is wrong?</h2>
   <div class="quiz" data-type="single" data-lo="LO2">
