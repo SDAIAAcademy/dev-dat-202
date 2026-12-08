@@ -23,7 +23,7 @@ cd ..
 python labs/kit/lab.py list</code></pre>
   </div>
   <div class="callout tip mt"><b>Proof.</b> <code>lab.py list</code> prints sixteen labs. Each lab starts in its own folder from a reference, so a lab you miss never blocks the next one.</div>
-  <aside class="notes"><p>Do this before Session 1 ends, not during Lab 1.1. The kit writes lab folders into <code>dd202-labs</code> beside the course folder; set <code>DD202_WS</code> to put them elsewhere.</p><p>Common failures: uv not on the path after install (open a new terminal); a proxy blocks the first download (set the proxy variables or install on another network before Day 1); on Windows, long paths (run <code>git config core.longpaths true</code> inside the course folder, never globally).</p></aside>
+  <aside class="notes"><p>Do this before Session 1 ends, not during Lab 1.1. The kit writes lab folders into <code>dd202-labs</code> beside the course folder; set <code>DD202_WS</code> to put them elsewhere.</p><p>Common failures: uv not on the path after install (open a new terminal); a proxy blocks the first download (set the proxy variables or install on another network before Day 1); on Windows, long paths (run <code>git config core.longpaths true</code> inside the course folder, never globally); Windows PowerShell refusing to run <code>Activate.ps1</code> because scripts are disabled (run <code>Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass</code> in that terminal, then activate again; <code>labs/README.md</code> has the lines).</p></aside>
 </section>
 
 <!-- Session 1 -->

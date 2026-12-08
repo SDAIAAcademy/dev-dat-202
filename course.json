@@ -62,7 +62,7 @@
   ],
   "case_study": {
     "name": "The online marketplace",
-    "summary": "A fictional online marketplace that sells books, stationery, toys and hobby supplies from about sixty third-party sellers, whose finance, books category and operations dashboards report three different net-revenue figures for the same month. Every lab works on one analytics repository and on synthetic orders, lines, payments, refunds, shipments and payouts for January to June 2026, generated on the participant's computer from a seed; buyers, sellers, items and orders are letter-prefixed codes, and people in the case are roles."
+    "summary": "A fictional online marketplace that sells books, stationery, toys and hobby supplies from about sixty third-party sellers, whose finance, books category and operations dashboards report three different net-revenue figures for the same month. Every lab works on one analytics repository and on synthetic orders, lines, payments, refunds, shipments, returns and payouts for January to June 2026, generated on the participant's computer from a seed; buyers, sellers, items and orders are letter-prefixed codes, and people in the case are roles."
   },
   "format": "intensive",
   "format_note": "Intensive: 4 teaching days and a capstone day, with guided pre-work and a tracked follow-up task",
@@ -896,7 +896,7 @@
       "group": "National references",
       "items": [
         {
-          "title": "SDAIA (NDMO): Data Management and Personal Data Protection Standards, version 1.0, 2020 (Business Intelligence and Analytics domain)",
+          "title": "SDAIA (NDMO): Data Management and Personal Data Protection Standards, version 1.5, 2021 (Business Intelligence and Analytics domain)",
           "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/DataManagementPersonalDataProtectionStandards.pdf"
         },
         {

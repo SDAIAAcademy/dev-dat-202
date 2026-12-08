@@ -15,8 +15,8 @@ sources:
       - name: sellers
       - name: buyers
       - name: shipments
-        description: Capstone. One row per shipment attempt (UTC times; promised_on is a local date).
+        description: Capstone extract, as the delivery system exports it.
       - name: returns
-        description: Capstone. One row per returned item, linked to its refund.
+        description: Capstone extract, as the returns desk exports it.
       - name: payouts
-        description: Capstone. One row per seller and month paid out.
+        description: Capstone extract, as the seller payments system exports it.

@@ -18,6 +18,14 @@ source labs/.venv/bin/activate          # Linux and macOS
 labs\.venv\Scripts\Activate.ps1         # Windows PowerShell
 ```
 
+If Windows PowerShell answers that running scripts is disabled on this system, allow scripts for
+this terminal only, then activate again:
+
+```
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+labs\.venv\Scripts\Activate.ps1
+```
+
 ## Each lab
 
 ```

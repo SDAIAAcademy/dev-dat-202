@@ -14,8 +14,8 @@ by carrier.
   to the buyer.
 - `on_time_rate` (ratio): `deliveries_on_time` over `deliveries`.
 
-Each definition is checked against the extract before it is written down: what one row of the
-shipments file is, and which clock each date column uses.
+Each definition is checked against the extract before it is written down, with the questions
+of Day 1 (grain, filters, clock, joins).
 
 ## The role that reads them, and what it must not see
 

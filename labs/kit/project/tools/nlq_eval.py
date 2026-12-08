@@ -7,8 +7,8 @@
     python tools/nlq_eval.py report runs/raw.jsonl runs/semantic.jsonl --out reports/nlq_report.md
     python tools/nlq_eval.py probe --out runs/probes.jsonl         can a question get round the access rules?
 
-The model under test sits behind any OpenAI-compatible chat endpoint (a hosted model on a free
-tier, or a model served on your own computer). Set, in the environment or in a .env file:
+The model under test sits behind any OpenAI-compatible chat endpoint (in this course a hosted
+model on a free tier; no model is downloaded). Set, in the environment or in a .env file:
 
     NLQ_BASE_URL   for example the /v1 address of the service
     NLQ_MODEL      the model's id on that service

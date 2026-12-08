@@ -133,9 +133,10 @@ Decided before the first commit:
 - **Private, kept by the Academy outside this repository:** the change cards of the live review,
   the rubric marking notes, the capstone areas' planted problems and reference figures, and,
   once written, the supervised check's paper and key. Publishing them would answer graded items.
-- The data generator is public, so a participant who reads it can see how the capstone extracts
-  were made. The capstone scores what is built on them and how it is defended, not a list of
-  findings.
+- The data generator is public, and its code shows how the capstone extracts were made, their
+  planted problems included: reading it is allowed. The first rubric criterion credits handling
+  each problem in the definitions and the tests, and the live review asks the participant to
+  explain them.
 
 ## Responsible use
 
@@ -238,7 +239,7 @@ Each line is a capability; the examples are interchangeable.
 
 ### National references
 
-- [SDAIA (NDMO): Data Management and Personal Data Protection Standards, version 1.0, 2020 (Business Intelligence and Analytics domain)](https://sdaia.gov.sa/en/SDAIA/about/Documents/DataManagementPersonalDataProtectionStandards.pdf)
+- [SDAIA (NDMO): Data Management and Personal Data Protection Standards, version 1.5, 2021 (Business Intelligence and Analytics domain)](https://sdaia.gov.sa/en/SDAIA/about/Documents/DataManagementPersonalDataProtectionStandards.pdf)
 - [SDAIA (NDMO): Data Classification Policy, version 1, 2020](https://sdaia.gov.sa/en/SDAIA/about/Documents/DataClassificationPolicy.pdf)
 - [SDAIA: Generative Artificial Intelligence Guidelines for Government, version 1, May 2025](https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf)
 

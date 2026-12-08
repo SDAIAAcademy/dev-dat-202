@@ -79,7 +79,7 @@ def lint() -> int:
             problems.append(f"{p.name}: the dashboard key '{name}' differs from the file name")
     for x in problems:
         print("FAIL", x)
-    print(f"lint: {len(boards)} dashboards, {len(problems)} problems")
+    print(f"lint: {len(boards)} dashboards, {len(problems)} problem{'' if len(problems) == 1 else 's'}")
     return 1 if problems else 0
 
 

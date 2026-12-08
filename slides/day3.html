@@ -286,7 +286,7 @@ python tools/dash.py render</code></pre>
   <div class="kicker">The rule in CI</div>
   <h2>CI refuses a certified page with a tile that bypasses the semantic layer</h2>
   <pre class="code s" data-file="terminal"><code class="language-text">FAIL desk_weekly.yml: tile 'Messages per ticket' has its own SQL; a certified dashboard reads only from the semantic layer
-lint: 2 dashboards, 1 problems</code></pre>
+lint: 2 dashboards, 1 problem</code></pre>
   <p class="lead mt">Two honest fixes: make the tile a metric, through review, or move it to an exploratory page.</p>
   <aside class="notes"><p>The message format of <code>tools/dash.py lint</code>, written out for the desk's page (the desk has no repository; the lab shows the marketplace's real run). The dishonest fix is to mark the whole page exploratory: CI passes and the team loses its certified page.</p></aside>
 </section>
